@@ -156,6 +156,7 @@ context={
 }
 body=Template((ROOT/'templates/home.html').read_text()).substitute(context)
 body=body.replace('20261125-5','20261202')
+body=body.replace('aria-label="Explore ', 'aria-label="Case study: ')
 schema={'@context':'https://schema.org','@type':'Person','name':profile['displayName'],'url':'https://kaus-thetaa.github.io/','email':profile['publicEmail'],'sameAs':[profile['github'],profile['linkedin'],profile['instagram']],'affiliation':{'@type':'CollegeOrUniversity','name':'MIT Manipal'},'description':'Computer Science and Engineering student building AI and software systems.'}
 write('index.html',head('Kaustubh Chaturvedi — ML, software & a curious mind','ML engineer and CSE student at MIT Manipal. Explore the systems I build, my engineering and leadership journey, and what comes next.').replace('</head>','<script type="application/ld+json">'+json.dumps(schema)+'</script></head>')+body)
 for p in projects:

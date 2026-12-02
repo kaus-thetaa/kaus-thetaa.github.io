@@ -118,8 +118,8 @@ if(journey){
 }
 
 const time=document.querySelector('#local-time');if(time)time.textContent=new Intl.DateTimeFormat('en-GB',{timeZone:'Asia/Kolkata',hour:'2-digit',minute:'2-digit'}).format(new Date())+' IST';
-let lenis;
-function motion(){lenis?.destroy();lenis=null;if(reduced.matches)return;if(window.Lenis)lenis=new Lenis({duration:.8,smoothWheel:true,syncTouch:false,anchors:true,autoRaf:true});}
+let lenis,motionGeneration=0;
+function motion(){const generation=++motionGeneration;lenis?.destroy();lenis=null;if(reduced.matches)return;if(window.Lenis){lenis=new Lenis({duration:.8,smoothWheel:true,syncTouch:false,anchors:true,autoRaf:false});const tick=time=>{if(generation!==motionGeneration)return;if(!document.hidden)lenis?.raf(time);requestAnimationFrame(tick);};requestAnimationFrame(tick);}}
 function initMotion(){if(!reduced.matches)setTimeout(()=>loadMotionLibraries().then(motion).catch(()=>{}),1800);}
 if(document.readyState==='complete')initMotion();else window.addEventListener('load',initMotion,{once:true});reduced.addEventListener('change',motion);
 
