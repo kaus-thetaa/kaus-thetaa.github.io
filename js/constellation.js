@@ -1,3 +1,4 @@
+import {requestFrame as requestAnimationFrame,cancelFrame as cancelAnimationFrame} from './frame.js';
 export function startConstellation(canvas,reduced){
   const context=canvas.getContext('2d');
   if(!context)return;
@@ -14,7 +15,7 @@ export function startConstellation(canvas,reduced){
     nodes.forEach(node=>{node.style.setProperty('--node-dx','0px');node.style.setProperty('--node-dy','0px');});
     positions=nodes.map(node=>{
       const rect=node.getBoundingClientRect();
-      return{x:rect.left-bounds.left+rect.width/2,y:rect.top-bounds.top+rect.height/2,dx:0,dy:0};
+      return{x:rect.left-bounds.left+rect.width/2,y:rect.top-bounds.top+rect.height/2,dx:0,dy:0,vx:0,vy:0};
     });
     const pairs=new Set();
     positions.forEach((point,index)=>{
@@ -51,14 +52,15 @@ export function startConstellation(canvas,reduced){
     let moving=false;
     const points=positions.map((point,index)=>{
       let targetX=0,targetY=0;
-      if(pointer&&!reduced.matches){
+      if(pointer&&!reduced.matches&&!nodes[index].matches('a')){
         const dx=point.x-pointer.x,dy=point.y-pointer.y,distance=Math.hypot(dx,dy)||1;
         const force=Math.max(0,1-distance/300)*18;
         targetX=dx/distance*force;
         targetY=dy/distance*force;
       }
-      point.dx+=(targetX-point.dx)*.1;
-      point.dy+=(targetY-point.dy)*.1;
+      point.vx=(point.vx+(targetX-point.dx)*.045)*.82;
+      point.vy=(point.vy+(targetY-point.dy)*.045)*.82;
+      point.dx+=point.vx;point.dy+=point.vy;
       if(Math.abs(targetX-point.dx)+Math.abs(targetY-point.dy)>.25)moving=true;
       const x=point.x+point.dx,y=point.y+point.dy;
       nodes[index].style.setProperty('--node-dx',`${point.dx.toFixed(2)}px`);
@@ -116,6 +118,7 @@ export function startConstellation(canvas,reduced){
   intersection.observe(stage);
   stage.addEventListener('pointermove',move);
   stage.addEventListener('pointerleave',leave);
+  nodes.filter(node=>node.matches('button')).forEach((node,index)=>node.addEventListener('click',()=>{node.style.color=node.style.color?'':'#9cdcfe';if(!reduced.matches){positions[index].vy-=8;schedule();}}));
   pulseButton?.addEventListener('click',signal);
   document.addEventListener('visibilitychange',visibility);
   reduced.addEventListener('change',preference);

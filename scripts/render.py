@@ -6,6 +6,7 @@ ROOT = Path(__file__).resolve().parent.parent
 ESC = html.escape
 profile = json.loads((ROOT / 'data/profile.json').read_text())
 projects = json.loads((ROOT / 'data/projects.json').read_text())['projects']
+projects += json.loads((ROOT / 'data/project-additions.json').read_text())['projects']
 timeline = json.loads((ROOT / 'data/timeline.json').read_text())
 if any(not p.get('confirmed') or '[verify]' in json.dumps(p) for p in projects):
     raise SystemExit('Confirm or remove unverified projects before rendering.')
@@ -19,9 +20,13 @@ ARROW = '<svg class="arrow" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 1
 def link(url, label, cls=''):
     return f'<a class="{cls}" href="{ESC(url)}" rel="noopener">{ESC(label)}{ARROW}</a>'
 
-def head(title, description, path='/', image='og.jpg'):
+def base_head(title, description, path='/', image='og.jpg'):
+    if not (ROOT/'assets'/image).exists(): image='og.jpg'
     return f'''<!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#101110"><title>{ESC(title)}</title><meta name="description" content="{ESC(description)}"><link rel="canonical" href="https://kaus-thetaa.github.io{path}"><meta property="og:title" content="{ESC(title)}"><meta property="og:description" content="{ESC(description)}"><meta property="og:type" content="website"><meta property="og:url" content="https://kaus-thetaa.github.io{path}"><meta property="og:image" content="https://kaus-thetaa.github.io/assets/{image}"><meta name="twitter:card" content="summary_large_image"><link rel="icon" href="/assets/favicon.svg" type="image/svg+xml"><link rel="preload" href="/assets/fonts/body.woff2" as="font" type="font/woff2" crossorigin><link rel="stylesheet" href="/css/tokens.css"><link rel="stylesheet" href="/css/style.css?v=20261125-9"></head><body><a class="skip-link" href="#main">Skip to content</a>'''
+
+def head(*args,**kwargs):
+    return base_head(*args,**kwargs).replace('</head>','<link rel="stylesheet" href="/css/effects.css?v=20261202"></head>').replace('20261125-5','20261202')
 
 def nav():
     return f'''<header class="site-header shell"><a class="brand" href="/" aria-label="KC — Kaustubh Chaturvedi home">K<span>C</span><span class="brand-dot">.</span></a><span class="header-location">Independent mind.<br>Manipal, India <span id="local-time"></span></span><nav aria-label="Main navigation"><a href="/#work">Work</a><a href="/#journey">Journey</a><a href="/#about">About</a><a href="/#contact">Let’s talk {ARROW}</a></nav></header>'''
@@ -31,6 +36,9 @@ def footer():
 
 def artwork(p):
     slug=p['slug']
+    if (ROOT/'assets/projects'/f'{slug}.png').exists():
+        extras={'digicam':['digicam-code','digicam-display'],'stockbin':['stockbin-sheet']}.get(slug,[])
+        return f'<div class="project-art product-screen"><img src="/assets/projects/{slug}.png" alt="{ESC(p["title"])} project screenshot or prototype" loading="lazy"></div>'+('' if not extras else '<div class="project-evidence">'+''.join(f'<img src="/assets/projects/{name}.png" alt="{ESC(name.replace("-"," "))} development evidence" loading="lazy">' for name in extras)+'</div>')
     labels=''.join(f'<span>{ESC(s)}</span>' for s in p['diagram'])
     if slug=='ai-os':
         art='''<div class="ai-files" aria-hidden="true"><div class="document doc-back"><span>Index</span><i></i><i></i><i></i><b>01—</b></div><div class="document doc-front"><span>Local intelligence</span><strong>Aa</strong><i></i><i></i><small>Your files, understood.</small></div><div class="query-chip">Find it by meaning.<span>Local / private</span></div></div>'''
@@ -147,6 +155,7 @@ context={
  'year_links':''.join(f'<a href="#year-{g["year"]}" class="year-link">{g["year"]}</a>' for g in timeline['groups']),
 }
 body=Template((ROOT/'templates/home.html').read_text()).substitute(context)
+body=body.replace('20261125-5','20261202')
 schema={'@context':'https://schema.org','@type':'Person','name':profile['displayName'],'url':'https://kaus-thetaa.github.io/','email':profile['publicEmail'],'sameAs':[profile['github'],profile['linkedin'],profile['instagram']],'affiliation':{'@type':'CollegeOrUniversity','name':'MIT Manipal'},'description':'Computer Science and Engineering student building AI and software systems.'}
 write('index.html',head('Kaustubh Chaturvedi — ML, software & a curious mind','ML engineer and CSE student at MIT Manipal. Explore the systems I build, my engineering and leadership journey, and what comes next.').replace('</head>','<script type="application/ld+json">'+json.dumps(schema)+'</script></head>')+body)
 for p in projects:

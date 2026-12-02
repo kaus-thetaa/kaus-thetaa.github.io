@@ -1,4 +1,5 @@
 // An illustrative neural network, not a trained model or project result.
+import {requestFrame as requestAnimationFrame,cancelFrame as cancelAnimationFrame} from './frame.js';
 export function startSculpture(canvas, reduced) {
   const ctx = canvas.getContext('2d');
   if (!ctx) return;

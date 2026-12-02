@@ -1,7 +1,10 @@
 import {getJSON,getNow,safeURL,sendMessage,loadMotionLibraries} from './api.js';
 import {startSculpture} from './sculpture.js';
 import {startConstellation} from './constellation.js';
+import {requestFrame as requestAnimationFrame} from './frame.js';
 const reduced=matchMedia('(prefers-reduced-motion: reduce)');
+const portrait=document.querySelector('.about-portrait');
+if(portrait&&!reduced.matches&&!matchMedia('(pointer:coarse)').matches){const observer=new IntersectionObserver(([entry])=>{if(entry.isIntersecting){observer.disconnect();import('./liquid.js').then(m=>m.startLiquid(portrait,reduced)).catch(()=>{});}},{rootMargin:'200px'});observer.observe(portrait);}
 const intro=document.querySelector('#intro-sequence');
 let introSeen=false;
 if(intro&&!reduced.matches){
@@ -24,6 +27,7 @@ if(intro&&!reduced.matches&&!introSeen){
   const onIntroKey=event=>{if(event.key==='Escape')finish();};
   const introTimer=window.setTimeout(finish,2300);
   skip.addEventListener('click',finish);
+  intro.addEventListener('click',finish);
   window.addEventListener('keydown',onIntroKey);
   intro.hidden=false;
   requestAnimationFrame(()=>intro.classList.add('is-active'));
@@ -34,7 +38,7 @@ document.querySelectorAll('[data-film-track]').forEach(track=>{
   if(!video)return;
   let queued=false,pendingTime=null;
   const updateControls=()=>{
-    video.controls=false;
+    video.controls=reduced.matches||matchMedia('(pointer: coarse)').matches;
     if(reduced.matches)video.pause();
     else schedule();
   };
@@ -46,7 +50,7 @@ document.querySelectorAll('[data-film-track]').forEach(track=>{
   };
   const scrub=()=>{
     queued=false;
-    if(reduced.matches||!Number.isFinite(video.duration)||video.duration<=0||!video.paused)return;
+    if(reduced.matches||matchMedia('(pointer:coarse)').matches||!Number.isFinite(video.duration)||video.duration<=0||!video.paused)return;
     const trackTop=track.getBoundingClientRect().top+scrollY;
     const travel=Math.max(1,track.offsetHeight-innerHeight*.65);
     const start=trackTop-innerHeight*.2;
@@ -119,6 +123,7 @@ function motion(){lenis?.destroy();lenis=null;if(reduced.matches)return;if(windo
 function initMotion(){if(!reduced.matches)setTimeout(()=>loadMotionLibraries().then(motion).catch(()=>{}),1800);}
 if(document.readyState==='complete')initMotion();else window.addEventListener('load',initMotion,{once:true});reduced.addEventListener('change',motion);
 
+async function populateRemoteContent(){
 const [profile,github]=await Promise.all([getJSON('data/profile.json',{}),getJSON('data/github.json',{repos:[]})]);
 const nowMount=document.querySelector('#now-content');
 if(nowMount){const now=await getNow(profile.nowCsvUrl);if(now.items?.length){nowMount.replaceChildren();const item=now.items[0],title=document.createElement('strong'),status=document.createElement('p');title.textContent=item.title;status.textContent=item.status;nowMount.append(title,status);}}
@@ -129,6 +134,8 @@ if(formMount && profile.contactEndpoint && safeURL(profile.contactEndpoint)){
   const form=formMount.querySelector('form');form.addEventListener('submit',async event=>{event.preventDefault();if(!form.reportValidity())return;const button=form.querySelector('button'),status=form.querySelector('.form-status');button.disabled=true;button.textContent='Sending message…';status.textContent='';try{await sendMessage(profile.contactEndpoint,Object.fromEntries(new FormData(form)));status.dataset.error='false';status.textContent='Message sent. Thanks for getting in touch.';form.reset();}catch(error){status.dataset.error='true';status.textContent=error.message;}finally{button.disabled=false;button.textContent='Send message';}});
 }
 
+}
+populateRemoteContent().catch(()=>{});
 const syntaxSection=document.querySelector('.syntax-section');
 if(syntaxSection){
   if(!reduced.matches&&'IntersectionObserver' in window){
