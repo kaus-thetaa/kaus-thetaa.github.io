@@ -1,37 +1,37 @@
 {
-  "updated": "2026-12-01T17:30:36.340Z",
+  "updated": "2026-12-02T12:01:38.119Z",
   "publicRepoCount": 19,
   "repos": [
-    {
-      "name": "kaus-thetaa",
-      "description": null,
-      "language": "Python",
-      "topics": [],
-      "stars": 0,
-      "pushed_at": "2026-11-30T15:34:11Z",
-      "url": "https://github.com/kaus-thetaa/kaus-thetaa",
-      "archived": false,
-      "latestCommit": {
-        "message": "chore: refresh LeetCode isometric graphs",
-        "date": "2026-11-30T15:34:10Z",
-        "url": "https://github.com/kaus-thetaa/kaus-thetaa/commit/04242eb4249146f5794271a4a81893d6183e1e2f",
-        "repo": "kaus-thetaa"
-      }
-    },
     {
       "name": "kaus-thetaa.github.io",
       "description": "Kaustubh Chaturvedi: ML, software and embedded systems portfolio",
       "language": "HTML",
       "topics": [],
       "stars": 0,
-      "pushed_at": "2026-11-30T09:58:19Z",
+      "pushed_at": "2026-12-02T12:01:22Z",
       "url": "https://github.com/kaus-thetaa/kaus-thetaa.github.io",
       "archived": false,
       "latestCommit": {
-        "message": "Update public GitHub activity",
-        "date": "2026-11-30T09:58:18Z",
-        "url": "https://github.com/kaus-thetaa/kaus-thetaa.github.io/commit/225951dd20022c123454f863a28d66f9fb4ee82f",
+        "message": "Unify smooth scrolling scheduler and clarify project links",
+        "date": "2026-12-02T12:01:18Z",
+        "url": "https://github.com/kaus-thetaa/kaus-thetaa.github.io/commit/a7e3d790ac3bc86119b75164331c2d00c506e28a",
         "repo": "kaus-thetaa.github.io"
+      }
+    },
+    {
+      "name": "kaus-thetaa",
+      "description": null,
+      "language": "Python",
+      "topics": [],
+      "stars": 0,
+      "pushed_at": "2026-12-01T22:43:08Z",
+      "url": "https://github.com/kaus-thetaa/kaus-thetaa",
+      "archived": false,
+      "latestCommit": {
+        "message": "chore: refresh LeetCode isometric graphs",
+        "date": "2026-12-01T22:43:07Z",
+        "url": "https://github.com/kaus-thetaa/kaus-thetaa/commit/a31e08fa7b3b2f590029f0abb06cbf0add84b2ab",
+        "repo": "kaus-thetaa"
       }
     },
     {
