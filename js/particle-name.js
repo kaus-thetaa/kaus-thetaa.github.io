@@ -13,26 +13,33 @@ export function particleName(title, reduced) {
   stage.append(canvas);
 
   let dots = [];
+  let start = 0;
   let frame = 0;
   let pointer = null;
   let visible = false;
+  let stageWidth = 0;
+  let stageHeight = 0;
   const wake = () => {
     if (!frame && visible && !reduced.matches) frame = requestFrame(draw);
   };
 
   function build() {
     const bounds = title.getBoundingClientRect();
-    if (!bounds.width || !bounds.height) return;
+    const stageBounds = stage.getBoundingClientRect();
+    if (!bounds.width || !bounds.height || !stageBounds.width || !stageBounds.height) return;
+    const assembling = !title.classList.contains('has-particles');
     const scale = Math.min(devicePixelRatio, 2);
     mask.width = Math.ceil(bounds.width);
     mask.height = Math.ceil(bounds.height);
-    canvas.width = Math.ceil(bounds.width * scale);
-    canvas.height = Math.ceil(bounds.height * scale);
+    stageWidth = stageBounds.width;
+    stageHeight = stageBounds.height;
+    canvas.width = Math.ceil(stageWidth * scale);
+    canvas.height = Math.ceil(stageHeight * scale);
     context.setTransform(scale, 0, 0, scale, 0, 0);
-    canvas.style.left = `${title.offsetLeft}px`;
-    canvas.style.top = `${title.offsetTop}px`;
-    canvas.style.width = `${bounds.width}px`;
-    canvas.style.height = `${bounds.height}px`;
+    canvas.style.left = '0px';
+    canvas.style.top = '0px';
+    canvas.style.width = `${stageWidth}px`;
+    canvas.style.height = `${stageHeight}px`;
 
     const style = getComputedStyle(title);
     raster.font = `${style.fontWeight} ${style.fontSize} ${style.fontFamily}`;
@@ -51,12 +58,18 @@ export function particleName(title, reduced) {
     const pixels = raster.getImageData(0, 0, mask.width, mask.height).data;
     dots = [];
     const step = Math.max(2, Math.sqrt(mask.width * mask.height / 29000));
+    const titleX = bounds.left - stageBounds.left;
+    const titleY = bounds.top - stageBounds.top;
     for (let y = 0; y < mask.height; y += step) {
       for (let x = 0; x < mask.width; x += step) {
         if (pixels[(Math.floor(y) * mask.width + Math.floor(x)) * 4 + 3] < 150) continue;
+        const angle = Math.random() * Math.PI * 2;
+        const distance = assembling ? 40 + Math.random() * 140 : 0;
         dots.push({
-          x: x + Math.random() * step,
-          y: y + Math.random() * step,
+          x: titleX + x + Math.random() * step,
+          y: titleY + y + Math.random() * step,
+          scatterX: Math.cos(angle) * distance,
+          scatterY: Math.sin(angle) * distance,
           seed: Math.random(),
           size: step * .73,
           dx: 0,
@@ -68,6 +81,7 @@ export function particleName(title, reduced) {
     }
     if (dots.length) {
       pointer = null;
+      start = assembling ? 0 : performance.now() - 1700;
       wake();
     }
   }
@@ -75,10 +89,12 @@ export function particleName(title, reduced) {
   function draw(now) {
     frame = 0;
     if (!visible || document.hidden || reduced.matches) return;
+    if (!start) start = now;
+    const assembling = Math.max(0, 1 - (now - start) / 1700) ** 3;
     if (pointer && now - pointer.time > 180) pointer = null;
     const interacting = Boolean(pointer);
     let settling = false;
-    context.clearRect(0, 0, mask.width, mask.height);
+    context.clearRect(0, 0, stageWidth, stageHeight);
 
     for (const dot of dots) {
       let targetX = 0;
@@ -113,15 +129,18 @@ export function particleName(title, reduced) {
       const size = dot.size * (.68 + settled * .32);
       context.fillStyle = color;
       context.fillRect(
-        dot.x + dot.dx,
-        dot.y + dot.dy,
+        dot.x + dot.scatterX * assembling + dot.dx,
+        dot.y + dot.scatterY * assembling + dot.dy,
         size,
         size
       );
     }
 
-    if (dots.length) title.classList.add('has-particles');
-    if (settling || interacting) wake();
+    if (dots.length && !title.classList.contains('has-particles')) {
+      title.classList.add('has-particles');
+      requestAnimationFrame(() => canvas.classList.add('is-visible'));
+    }
+    if (assembling || settling || interacting) wake();
   }
 
   function move(event) {
@@ -161,5 +180,7 @@ export function particleName(title, reduced) {
   document.fonts.ready.then(() => {
     const resize = new ResizeObserver(build);
     resize.observe(title);
+    resize.observe(stage);
+    build();
   });
 }

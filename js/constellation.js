@@ -204,7 +204,7 @@ export function startConstellation(canvas,reduced){
   reduced.addEventListener('change',preference);
   const pulseTimer=window.setInterval(()=>{
     if(visible&&!document.hidden&&!reduced.matches)pulseNetwork(routes[selected]||routes.findLast(route=>route.length>3));
-  },8500);
+  },6000);
   measure();
   return()=>{
     clearInterval(pulseTimer);

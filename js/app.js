@@ -1,6 +1,7 @@
 import {getJSON,getNow,safeURL,sendMessage} from './api.js';
-import {startSculpture} from './sculpture.js';
-import {startConstellation} from './constellation.js?v=connections-1';
+import {particleName} from './particle-name.js?v=particle-assembly-1';
+import {startSculpture} from './sculpture.js?v=signal-frequency-1';
+import {startConstellation} from './constellation.js?v=signal-frequency-1';
 import {requestFrame as requestAnimationFrame} from './frame.js';
 const reduced=matchMedia('(prefers-reduced-motion: reduce)');
 const portrait=document.querySelector('.about-portrait');
@@ -8,14 +9,7 @@ if(portrait&&!reduced.matches){const observer=new IntersectionObserver(([entry])
 const hero=document.querySelector('.hero-stage');
 if(hero&&!reduced.matches){
   if(!location.hash)hero.classList.add('hero-arriving');
-  const observer=new IntersectionObserver(([entry])=>{
-    if(!entry.isIntersecting)return;
-    observer.disconnect();
-    import('./particle-name.js?v=final-polish-1')
-      .then(({particleName})=>particleName(hero.querySelector('h1'),reduced))
-      .catch(error=>console.error('Name particle effect failed to load.',error));
-  });
-  observer.observe(hero);
+  particleName(hero.querySelector('h1'),reduced);
 }
 
 document.querySelectorAll('[data-film-track]').forEach(track=>{
