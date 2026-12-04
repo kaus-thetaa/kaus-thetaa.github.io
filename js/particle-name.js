@@ -1,6 +1,6 @@
 import {requestFrame} from './frame.js';
 
-export function particleName(title, reduced) {
+export function particleName(title, reduced, playArrival, onSettled) {
   const stage = title.parentElement;
   const canvas = document.createElement('canvas');
   const context = canvas.getContext('2d');
@@ -8,21 +8,23 @@ export function particleName(title, reduced) {
   const raster = mask.getContext('2d', { willReadFrequently: true });
   if (!context || !raster) {
     title.classList.remove('particle-title-active');
+    onSettled();
     return;
   }
 
-  title.classList.add('particle-title-active');
   canvas.className = 'particle-name';
   canvas.setAttribute('aria-hidden', 'true');
   stage.append(canvas);
 
   let dots = [];
+  let reported = false;
   let start = 0;
   let frame = 0;
   let pointer = null;
   let visible = false;
   let stageWidth = 0;
   let stageHeight = 0;
+  const arrivalDuration = 920;
   const wake = () => {
     if (!frame && visible && !reduced.matches) frame = requestFrame(draw);
   };
@@ -31,7 +33,6 @@ export function particleName(title, reduced) {
     const bounds = title.getBoundingClientRect();
     const stageBounds = stage.getBoundingClientRect();
     if (!bounds.width || !bounds.height || !stageBounds.width || !stageBounds.height) return;
-    const assembling = !title.classList.contains('has-particles');
     const scale = Math.min(devicePixelRatio, 2);
     mask.width = Math.ceil(bounds.width);
     mask.height = Math.ceil(bounds.height);
@@ -74,18 +75,17 @@ export function particleName(title, reduced) {
     for (let y = 0; y < mask.height; y += step) {
       for (let x = 0; x < mask.width; x += step) {
         if (pixels[(Math.floor(y) * mask.width + Math.floor(x)) * 4 + 3] < 150) continue;
-        const angle = Math.random() * Math.PI * 2;
-        const distance = assembling ? 40 + Math.random() * 140 : 0;
-        const dotX = x + Math.random() * step;
-        const dotY = y + Math.random() * step;
+        const dotX = x + Math.random() * step * .35;
+        const dotY = y + Math.random() * step * .35;
         dots.push({
           x: titleX + dotX,
           y: titleY + dotY,
-          scatterX: Math.cos(angle) * distance,
-          scatterY: Math.sin(angle) * distance,
+          delay: x / mask.width * .48 + y / mask.height * .1,
+          scatterX: -step * (4 + Math.random() * 13),
+          scatterY: step * (Math.random() - .5) * 8,
           isPeriod: Boolean(period && dotX >= period.left && dotX <= period.right && dotY >= period.top && dotY <= period.bottom),
           seed: Math.random(),
-          size: step * .73,
+          size: step * .9,
           dx: 0,
           dy: 0,
           vx: 0,
@@ -95,16 +95,15 @@ export function particleName(title, reduced) {
     }
     if (dots.length) {
       pointer = null;
-      start = assembling ? 0 : performance.now() - 1700;
       wake();
     }
   }
 
   function draw(now) {
     frame = 0;
-    if (!visible || document.hidden || reduced.matches) return;
+    if (!visible || !dots.length || document.hidden || reduced.matches) return;
     if (!start) start = now;
-    const assembling = Math.max(0, 1 - (now - start) / 1700) ** 3;
+    const progress = playArrival ? Math.min(1, (now - start) / arrivalDuration) : 1;
     if (pointer && now - pointer.time > 180) pointer = null;
     const interacting = Boolean(pointer);
     let settling = false;
@@ -140,20 +139,26 @@ export function particleName(title, reduced) {
       const displacement = Math.hypot(dot.dx, dot.dy);
       const settled = 1 - Math.min(1, displacement / 20);
       const size = dot.size * (.68 + settled * .32);
+      const drift = progress === 1 ? 0 : (1 - Math.max(0, Math.min(1, (progress - dot.delay) / .42))) ** 3;
+      context.globalAlpha = 1 - drift * .52;
       context.fillStyle = dot.isPeriod ? '#b9e9ba' : dot.seed > .91 ? '#ce9178' : dot.seed > .8 ? '#9cdcfe' : dot.seed > .67 ? '#dcdcaa' : '#edece3';
       context.fillRect(
-        dot.x + dot.scatterX * assembling + dot.dx,
-        dot.y + dot.scatterY * assembling + dot.dy,
+        dot.x + dot.scatterX * drift + dot.dx,
+        dot.y + dot.scatterY * drift + dot.dy,
         size,
         size
       );
     }
 
     if (dots.length && !title.classList.contains('has-particles')) {
-      title.classList.add('has-particles');
+      title.classList.add('has-particles', 'particle-title-active');
       canvas.classList.add('is-visible');
     }
-    if (assembling || settling || interacting) wake();
+    if (dots.length && progress === 1 && !settling && !interacting && !reported) {
+      reported = true;
+      onSettled();
+    }
+    if (progress < 1 || settling || interacting) wake();
   }
 
   function move(event) {
@@ -194,6 +199,5 @@ export function particleName(title, reduced) {
     const resize = new ResizeObserver(build);
     resize.observe(title);
     resize.observe(stage);
-    build();
   });
 }

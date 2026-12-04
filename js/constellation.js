@@ -24,12 +24,14 @@ export function startConstellation(canvas,reduced){
     const bounds=stage.getBoundingClientRect();
     width=bounds.width;
     height=bounds.height;
+    const fixedLayout=reduced.matches||width<620;
+    if(fixedLayout)pointer=null;
     nodes.forEach(node=>{node.style.setProperty('--node-dx','0px');node.style.setProperty('--node-dy','0px');});
     positions=nodes.map((node,index)=>{
       const rect=node.getBoundingClientRect();
       const phase=index*2.399;
-      const restX=reduced.matches?0:Math.sin(phase*1.3)*Math.min(width*.018,16);
-      const restY=reduced.matches?0:Math.cos(phase*1.8)*Math.min(height*.02,14);
+      const restX=fixedLayout?0:Math.sin(phase*1.3)*Math.min(width*.018,16);
+      const restY=fixedLayout?0:Math.cos(phase*1.8)*Math.min(height*.02,14);
       node.style.setProperty('--node-dx',`${restX}px`);
       node.style.setProperty('--node-dy',`${restY}px`);
       return{x:rect.left-bounds.left+rect.width/2,y:rect.top-bounds.top+rect.height/2,restX,restY,dx:restX,dy:restY,vx:0,vy:0};
@@ -147,7 +149,7 @@ export function startConstellation(canvas,reduced){
 
   function schedule(){if(!frame&&visible)frame=requestAnimationFrame(draw);}
   function move(event){
-    if(reduced.matches)return;
+    if(reduced.matches||width<620||event.pointerType==='touch')return;
     const bounds=stage.getBoundingClientRect();
     pointer={x:event.clientX-bounds.left,y:event.clientY-bounds.top};
     schedule();

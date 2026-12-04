@@ -26,13 +26,13 @@ def base_head(title, description, path='/', image='og.jpg'):
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#101110"><title>{ESC(title)}</title><meta name="description" content="{ESC(description)}"><link rel="canonical" href="https://kaus-thetaa.github.io{path}"><meta property="og:title" content="{ESC(title)}"><meta property="og:description" content="{ESC(description)}"><meta property="og:type" content="website"><meta property="og:url" content="https://kaus-thetaa.github.io{path}"><meta property="og:image" content="https://kaus-thetaa.github.io/assets/{image}"><meta name="twitter:card" content="summary_large_image"><link rel="icon" href="/assets/favicon.svg" type="image/svg+xml"><link rel="preload" href="/assets/fonts/body.woff2" as="font" type="font/woff2" crossorigin><link rel="stylesheet" href="/css/tokens.css"><link rel="stylesheet" href="/css/style.css?v=20261214"></head><body><a class="skip-link" href="#main">Skip to content</a>'''
 
 def head(*args,**kwargs):
-    return base_head(*args,**kwargs).replace('</head>','<link rel="stylesheet" href="/css/effects.css?v=particle-title-green-3"><noscript><style>.hero-stage .particle-title-active{color:inherit;text-shadow:none}.hero-stage .particle-title-active .title-period{color:var(--phosphor)}</style></noscript></head>')
+    return base_head(*args,**kwargs).replace('</head>','<link rel="stylesheet" href="/css/effects.css?v=arrival-screen-1"></head>')
 
 def nav():
     return f'''<header class="site-header shell"><a class="brand" href="/" aria-label="KC — Kaustubh Chaturvedi home">K<span>C</span><span class="brand-dot">.</span></a><span class="header-location">Independent mind.<br>Manipal, India <span id="local-time"></span></span><nav aria-label="Main navigation"><a href="/#work">Work</a><a href="/#journey">Journey</a><a href="/#about">About</a><a href="/#contact">Let’s talk {ARROW}</a></nav></header>'''
 
 def footer():
-    return f'''<footer class="site-footer shell"><div><span>Kaustubh Chaturvedi</span><span>Made with curiosity & code.</span><button class="surprise-trigger" id="open-surprise" type="button">One more thing?</button></div><div>{link(profile['zanskar'],'Zanskar')}{link(profile['github'],'GitHub')}<a href="#main">Back to top {ARROW}</a></div></footer><dialog class="surprise-dialog" id="surprise-dialog" aria-labelledby="surprise-title"><div class="surprise-dialog__top"><span>Bonus track / no redirects</span><button class="surprise-close" id="close-surprise" type="button" aria-label="Close surprise">×</button></div><div class="surprise-dialog__content"><div class="surprise-poster" aria-hidden="true"><span>♪</span><span>unexpected<br>but not unwelcome</span><i></i></div><div><h2 id="surprise-title">You found the<br><em>bonus track.</em></h2><p>Stay right here. The work will still be waiting when you get back.</p><div class="surprise-video" id="surprise-video"></div></div></div></dialog><script type="module" src="/js/app.js?v=particle-title-green-3"></script></body></html>'''
+    return f'''<footer class="site-footer shell"><div><span>Kaustubh Chaturvedi</span><span>Made with curiosity & code.</span><button class="surprise-trigger" id="open-surprise" type="button">One more thing?</button></div><div>{link(profile['zanskar'],'Zanskar')}{link(profile['github'],'GitHub')}<a href="#main">Back to top {ARROW}</a></div></footer><dialog class="surprise-dialog" id="surprise-dialog" aria-labelledby="surprise-title"><div class="surprise-dialog__top"><span>Bonus track / no redirects</span><button class="surprise-close" id="close-surprise" type="button" aria-label="Close surprise">×</button></div><div class="surprise-dialog__content"><div class="surprise-poster" aria-hidden="true"><span>♪</span><span>unexpected<br>but not unwelcome</span><i></i></div><div><h2 id="surprise-title">You found the<br><em>bonus track.</em></h2><p>Stay right here. The work will still be waiting when you get back.</p><div class="surprise-video" id="surprise-video"></div></div></div></dialog><script type="module" src="/js/app.js?v=arrival-screen-1"></script></body></html>'''
 
 def project_image(slug):
     return ROOT/'assets/projects'/f'{slug}.png'
@@ -178,6 +178,7 @@ def syntax_field():
     return ''.join('<div class="syntax-column">'+''.join(f'<div class="syntax-line" style="--line:{index}">'+highlight(line)+'</div>' for index,line in enumerate(lines[offset:]+lines[:offset]))+'</div>' for offset in [0,8,16,24])
 
 context={
+ 'linkedin_url':ESC(profile['linkedin']),
  'syntax_field':syntax_field(),
  'sculpture_excerpt':'\n'.join(highlight(line.removeprefix('  ')) for line in sculpture_excerpt.rstrip().splitlines()),
  'network_previews':network_previews(),

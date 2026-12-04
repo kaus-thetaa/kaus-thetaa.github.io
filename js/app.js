@@ -1,15 +1,24 @@
 import {getJSON,getNow,safeURL,sendMessage} from './api.js';
-import {particleName} from './particle-name.js?v=particle-title-green-3';
+import {particleName} from './particle-name.js?v=arrival-screen-1';
 import {startSculpture} from './sculpture.js?v=signal-frequency-1';
-import {startConstellation} from './constellation.js?v=signal-frequency-1';
+import {startConstellation} from './constellation.js?v=stable-nodes-1';
 import {requestFrame as requestAnimationFrame} from './frame.js';
 const reduced=matchMedia('(prefers-reduced-motion: reduce)');
 const portrait=document.querySelector('.about-portrait');
 if(portrait&&!reduced.matches){const observer=new IntersectionObserver(([entry])=>{if(entry.isIntersecting){observer.disconnect();import('./liquid.js?v=20261205').then(m=>m.startLiquid(portrait,reduced)).catch(error=>console.error('Portrait liquid effect failed to load.',error));}},{rootMargin:'200px'});observer.observe(portrait);}
 const hero=document.querySelector('.hero-stage');
 if(hero&&!reduced.matches){
-  if(!location.hash)hero.classList.add('hero-arriving');
-  particleName(hero.querySelector('h1'),reduced);
+  const screen=document.querySelector('#arrival-screen');
+  const playArrival=screen.open;
+  if(playArrival)hero.classList.add('hero-arriving');
+  particleName(hero.querySelector('h1'),reduced,playArrival,()=>{
+    if(!screen.open)return;
+    const exit=screen.animate(
+      [{clipPath:'inset(0)'},{clipPath:'inset(0 0 100% 0)'}],
+      {duration:320,easing:'cubic-bezier(.65,0,.35,1)',fill:'forwards'}
+    );
+    exit.finished.then(()=>{if(screen.open)screen.close();});
+  });
 }
 
 document.querySelectorAll('[data-film-track]').forEach(track=>{
@@ -105,21 +114,73 @@ if(revealTargets.length&&!reduced.matches&&'IntersectionObserver' in window){
   revealObserverTargets.forEach((targets,target)=>revealObserver.observe(target));
 }
 
-const workItems=[...document.querySelectorAll('.work-item')];
-document.querySelectorAll('[data-filter]').forEach(button=>button.addEventListener('click',()=>{
-  const positions=new Map(workItems.map(item=>[item,item.getBoundingClientRect()]));
-  document.querySelectorAll('[data-filter]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.filter===button.dataset.filter)));
-  document.querySelector('.work-gallery').classList.toggle('is-filtered',button.dataset.filter!=='All');
-  let count=0;
-  workItems.forEach(item=>{item.hidden=button.dataset.filter!=='All'&&!item.dataset.categories.split(' ').includes(button.dataset.filter);if(!item.hidden)count++;});
-  const status=document.querySelector('#project-count');if(status)status.textContent=`${count} project${count===1?'':'s'}`;
-  if(button.closest('.constellation-section')){
-    const matchingFilter=document.querySelector('.work-toolbar button[aria-pressed="true"]');
-    matchingFilter?.focus({preventScroll:true});
-    document.querySelector('#work-title').scrollIntoView({behavior:reduced.matches?'instant':'smooth'});
+function workURL(href, filter) {
+  const url = new URL(href, location.href);
+  if (filter === 'All') url.searchParams.delete('work');
+  else url.searchParams.set('work', filter);
+  return url;
+}
+
+const initialFilter = new URL(location.href).searchParams.get('work');
+const gallery = document.querySelector('.work-gallery');
+if (gallery) {
+  const items = [...gallery.querySelectorAll('.work-item')];
+  const buttons = [...document.querySelectorAll('[data-filter]')];
+  const status = document.querySelector('#project-count');
+
+  function showWork(filter, animate = false) {
+    const positions = animate && !reduced.matches
+      ? new Map(items.map(item => [item, item.getBoundingClientRect()]))
+      : null;
+    buttons.forEach(button => button.setAttribute('aria-pressed', String(button.dataset.filter === filter)));
+    gallery.classList.toggle('is-filtered', filter !== 'All');
+    let count = 0;
+    for (const item of items) {
+      item.hidden = filter !== 'All' && !item.dataset.categories.split(' ').includes(filter);
+      if (!item.hidden) count++;
+    }
+    status.textContent = `${count} project${count === 1 ? '' : 's'}`;
+    for (const link of gallery.querySelectorAll('a[href^="/projects/"]')) {
+      const url = workURL(link.href, filter);
+      link.setAttribute('href', url.pathname + url.search + url.hash);
+    }
+    if (positions) {
+      for (const item of items.filter(item => !item.hidden)) {
+        const previous = positions.get(item);
+        if (!previous.height) continue;
+        const next = item.getBoundingClientRect();
+        item.animate([
+          { transform: `translate(${previous.left - next.left}px,${previous.top - next.top}px)`, opacity: .6 },
+          { transform: 'none', opacity: 1 }
+        ], { duration: 500, easing: 'cubic-bezier(.22,1,.36,1)' });
+      }
+    }
   }
-  if(!reduced.matches)workItems.filter(i=>!i.hidden).forEach(item=>{const old=positions.get(item),next=item.getBoundingClientRect();if(old.height)item.animate([{transform:`translate(${old.left-next.left}px,${old.top-next.top}px)`,opacity:.6},{transform:'translate(0,0)',opacity:1}],{duration:500,easing:'cubic-bezier(.22,1,.36,1)'});});
-}));
+
+  if (buttons.some(button => button.dataset.filter === initialFilter)) showWork(initialFilter);
+  window.addEventListener('popstate', () => {
+    const filter = new URL(location.href).searchParams.get('work');
+    showWork(buttons.some(button => button.dataset.filter === filter) ? filter : 'All');
+  });
+  for (const button of buttons) {
+    button.addEventListener('click', () => {
+      const filter = button.dataset.filter;
+      showWork(filter, true);
+      const url = workURL(location.href, filter);
+      url.hash = 'work';
+      history.replaceState(history.state, '', url);
+      if (button.closest('.constellation-section')) {
+        document.querySelector('.work-toolbar button[aria-pressed="true"]').focus({ preventScroll: true });
+        document.querySelector('#work-title').scrollIntoView({ behavior: reduced.matches ? 'instant' : 'smooth' });
+      }
+    });
+  }
+}
+
+const returnLinks = document.querySelectorAll('.case-page .back-link, body:has(.case-page) nav a[href="/#work"]');
+if (initialFilter) {
+  returnLinks.forEach(link => { link.href = workURL(link.href, initialFilter); });
+}
 
 const journey=document.querySelector('.journey-layout');
 if(journey){

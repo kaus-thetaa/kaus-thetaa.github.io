@@ -1,4 +1,24 @@
 .about-portrait{position:relative;isolation:isolate}
+.arrival-screen:not([open]){display:none}
+.arrival-screen[open]{
+  position:fixed;inset:0;box-sizing:border-box;width:100%;height:100%;max-width:none;max-height:none;
+  margin:0;padding:0;border:0;overflow:hidden;display:grid;align-content:center;
+  background:radial-gradient(ellipse at 76% 35%,#18201e 0%,transparent 53%),var(--panel);color:var(--text);
+}
+.arrival-screen::backdrop{background:transparent}
+html:has(.arrival-screen[open]){overflow:hidden}
+.arrival-signature{margin-inline:auto;width:min(82%,1120px);font-size:clamp(46px,min(13vw,23vh),182px);line-height:.91;letter-spacing:-.08em}
+.arrival-signature>span{display:block;animation:arrival-type 540ms var(--ease) both}
+.arrival-signature>span+span{margin-left:.55em;animation-delay:90ms}
+.arrival-signature i{color:var(--phosphor);font-style:normal}
+.arrival-footer{position:absolute;inset:auto max(5vw,20px) max(4vh,env(safe-area-inset-bottom),16px);display:flex;align-items:center;justify-content:space-between;gap:20px;border-top:1px solid var(--line);padding-top:10px}
+.arrival-status{position:relative;display:flex;align-items:center;gap:12px;color:var(--muted);font:11px/1.4 ui-monospace,monospace}
+.arrival-track{width:32px;height:2px;background:var(--line);overflow:hidden}
+.arrival-track::after{content:'';display:block;height:100%;width:65%;background:var(--phosphor);animation:arrival-signal 940ms ease-in-out infinite}
+.arrival-footer button{display:flex;gap:12px;align-items:center;min-height:44px;background:none;border:0;color:var(--text);padding:0 8px;font-size:12px}
+.arrival-footer button span{color:var(--phosphor)}
+@keyframes arrival-type{from{transform:translateY(.22em);clip-path:inset(0 0 100% 0)}to{transform:none;clip-path:inset(-.1em)}}
+@keyframes arrival-signal{from{transform:translateX(-110%)}to{transform:translateX(160%)}}
 .liquid-portrait{position:absolute;inset:0;width:100%;height:400px;pointer-events:none;border-radius:3px}
 .intro-sequence.is-exiting{clip-path:polygon(0 0,0 100%,0 100%,0 0,100% 0,100% 100%,0 100%,0 100%,100% 100%,100% 0);animation:path-open .75s cubic-bezier(.22,1,.36,1) forwards}
 @keyframes path-open{0%{clip-path:polygon(0 0,0 100%,49.8% 100%,49.8% 0,50.2% 0,50.2% 100%,0 100%,0 100%,100% 100%,100% 0)}100%{clip-path:polygon(0 0,0 100%,0 100%,0 0,100% 0,100% 100%,0 100%,0 100%,100% 100%,100% 0)}}
@@ -57,14 +77,14 @@
   #work .work-meta>p{font-size:13px}
 }
 .particle-name{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:3;opacity:0}
-.particle-name.is-visible{animation:particles-enter 360ms ease-out both}
-@keyframes particles-enter{from{opacity:0}to{opacity:1}}
+.particle-name.is-visible{opacity:1}
 .hero-stage .particle-title-active{color:transparent;text-shadow:none}
 .hero-stage .particle-title-active .title-period{color:transparent}
 .mobile-work-shortcut{display:none}
 @media(max-width:700px){
   .mobile-work-shortcut{display:flex;width:fit-content;gap:14px;margin:12px 0 0 auto;border-color:var(--line)}
   .hero-bottom .action-link{display:none}
+  .hero-bottom>p:nth-child(2){grid-column:1/-1;max-width:none}
 }
 .hero-stage .has-particles{color:transparent;text-shadow:none}
 .hero-stage .has-particles .title-period{color:transparent}
@@ -151,7 +171,7 @@
 @media(prefers-reduced-motion:reduce){.particle-name{display:none}.hero-stage .particle-title-active,.hero-stage .has-particles{color:inherit}.hero-stage .particle-title-active .title-period,.hero-stage .has-particles .title-period{color:var(--phosphor)}}
 @media(forced-colors:active){.particle-name{display:none}.hero-stage .particle-title-active,.hero-stage .particle-title-active .title-period,.hero-stage .has-particles,.hero-stage .has-particles .title-period{color:CanvasText}}
 .hero-preparing::after,.hero-arriving::after{content:'';position:absolute;inset:0;pointer-events:none;z-index:4;background:linear-gradient(90deg,transparent 0%,#b9e9ba18 75%,#b9e9ba80 100%);transform-origin:left;transform:scaleX(.24);height:1px;top:auto;bottom:0}
-.hero-arriving::after{animation:hero-scan 360ms var(--ease) both}
+.hero-arriving::after{animation:hero-scan 920ms var(--ease) both}
 .hero-arriving .hero-sculpture canvas{animation:hero-settle 360ms var(--ease) both}
 @keyframes hero-scan{from{transform:scaleX(.24);opacity:1}65%{transform:scaleX(1);opacity:1}to{transform:scaleX(1);opacity:0}}
 @keyframes hero-settle{from{transform:translateX(14px);clip-path:inset(0 0 0 58%)}to{transform:none;clip-path:inset(0)}}

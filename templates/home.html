@@ -1,9 +1,38 @@
+<dialog class="arrival-screen" id="arrival-screen" aria-label="Portfolio introduction">
+  <div class="arrival-signature" aria-hidden="true">
+    <span>Kaustubh</span><span>Chaturvedi<i>.</i></span>
+  </div>
+  <div class="arrival-footer">
+    <div class="arrival-status"><span class="arrival-track" aria-hidden="true"></span>Loading portfolio</div>
+    <form method="dialog"><button type="submit" autofocus>Skip intro <span aria-hidden="true">↗</span></button></form>
+  </div>
+</dialog>
+<script>
+  {
+    const screen = document.getElementById('arrival-screen');
+    const motion = matchMedia('(prefers-reduced-motion: reduce)');
+    const returning = performance.getEntriesByType('navigation')[0]?.type === 'back_forward';
+    if (!location.hash && !returning && !motion.matches && screen.showModal) {
+      screen.showModal();
+      // Release the page even if a font or the main script never arrives.
+      const dismiss = () => { if (screen.open) screen.close(); };
+      const deadline = setTimeout(dismiss, 4500);
+      motion.addEventListener('change', dismiss);
+      window.addEventListener('pagehide', dismiss);
+      screen.addEventListener('close', () => {
+        clearTimeout(deadline);
+        motion.removeEventListener('change', dismiss);
+        window.removeEventListener('pagehide', dismiss);
+      }, { once: true });
+    }
+  }
+</script>
 $nav
 <main id="main">
 <section class="hero shell" aria-labelledby="hero-title">
   <div class="hero-kicker"><span>CSE student & ML engineer</span><span class="availability"><i></i> Open to AI/ML internships</span><span>Portfolio / 2026</span></div>
   <a class="action-link mobile-work-shortcut" href="#work">Selected work <span aria-hidden="true">↓</span></a>
-  <div class="hero-stage"><h1 id="hero-title" class="particle-title-active"><span>Kaustubh</span><span>Chaturvedi<span class="title-period">.</span></span></h1><div class="hero-sculpture"><canvas id="sculpture" aria-hidden="true"></canvas><span class="sculpture-label">Input / hidden layers / output</span></div></div>
+  <div class="hero-stage"><h1 id="hero-title"><span>Kaustubh</span><span>Chaturvedi<span class="title-period">.</span></span></h1><div class="hero-sculpture"><canvas id="sculpture" aria-hidden="true"></canvas><span class="sculpture-label">Input / hidden layers / output</span></div></div>
   <div class="hero-bottom"><p>I build intelligent systems.<br>And care how they meet the world.</p><p>Machine learning. Useful software.<br>A little hardware. A lot of curiosity.</p><a class="action-link" href="#work">Meet the work <svg class="arrow" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v16m-7-7 7 7 7-7"/></svg></a></div>
 </section>
 <section class="work-section shell" id="work" aria-labelledby="work-title">
@@ -35,7 +64,7 @@ $nav
       <button class="constellation-node" data-branch="embedded" style="--node-x:82%;--node-y:11%" type="button" data-filter="Embedded" aria-pressed="false">Embedded</button>
       <a class="constellation-node" data-branch="ml" style="--node-x:25%;--node-y:21%" href="/projects/ai-os/">AI-OS</a>
       <a class="constellation-node" data-branch="software" style="--node-x:58%;--node-y:18%" href="/projects/stockbin/">Stockbin</a>
-      <a class="constellation-node" data-branch="embedded" style="--node-x:77%;--node-y:26%" href="/projects/digicam/">Digicam</a>
+      <a class="constellation-node" data-branch="embedded" style="--node-x:77%;--node-y:24%" href="/projects/digicam/">Digicam</a>
       <a class="constellation-node" data-branch="ml" style="--node-x:18%;--node-y:34%" href="/projects/orbit-gesture-studio/">ORBIT</a>
       <a class="constellation-node" data-branch="software" style="--node-x:53%;--node-y:31%" href="/projects/veilrelay/">VeilRelay</a>
       <button class="constellation-node" data-branch="embedded" style="--node-x:82%;--node-y:37%" type="button" data-filter="Flight" aria-pressed="false">Flight systems</button>
@@ -49,7 +78,7 @@ $nav
       <a class="constellation-node" data-branch="creative" style="--node-x:49%;--node-y:69%" href="$zanskar_url">Zanskar</a>
       <a class="constellation-node" data-branch="embedded" style="--node-x:78%;--node-y:74%" href="/projects/ground-station/">Ground Station</a>
       <a class="constellation-node" data-branch="creative" style="--node-x:18%;--node-y:83%" href="https://github.com/kaus-thetaa">GitHub</a>
-      <a class="constellation-node" data-branch="people" style="--node-x:54%;--node-y:81%" href="https://linkedin.com/in/kaustubh-chaturvedi">LinkedIn</a>
+      <a class="constellation-node" data-branch="people" style="--node-x:54%;--node-y:81%" href="$linkedin_url">LinkedIn</a>
       <a class="constellation-node" data-branch="creative" style="--node-x:82%;--node-y:83%" href="https://instagram.com/itskaustheta">Instagram</a>
     </div>
   </div>
