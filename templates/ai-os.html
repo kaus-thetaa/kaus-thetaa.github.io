@@ -1,0 +1,45 @@
+<main id="main" class="case-page ai-case shell">
+  <a class="back-link" href="/#work">Back to the work</a>
+  <header class="case-heading">
+    <span>ML / Software</span>
+    <h1>AI-OS</h1>
+    <p>Search your files by meaning, on your own machine.</p>
+    $source
+  </header>
+  <figure class="ai-case-screen">
+    <a href="/assets/projects/ai-os.png" aria-label="Open the full AI-OS screenshot">$artwork</a>
+    <figcaption>AI-OS searching locally indexed documents. <a href="/assets/projects/ai-os.png">Open full screenshot</a></figcaption>
+  </figure>
+  <section class="ai-case-example" aria-labelledby="ai-example-title">
+    <div>
+      <h2 id="ai-example-title">Find a file without knowing its name.</h2>
+      <p>I built AI-OS as a Windows assistant for searching, summarizing and organizing local files. Here’s one search from the prototype.</p>
+    </div>
+    <dl class="ai-search-result">
+      <dt>Search query</dt>
+      <dd><code>rock</code></dd>
+      <dt>Top result</dt>
+      <dd>Team 207’s technical report for IREC 2025</dd>
+    </dl>
+  </section>
+  <section class="ai-case-flow" aria-labelledby="ai-flow-title">
+    <h2 id="ai-flow-title">From files to results</h2>
+    <ol>
+      <li><strong>Index</strong><span>Extract text from local documents.</span></li>
+      <li><strong>Embed</strong><span>Represent the text with a sentence-transformer model.</span></li>
+      <li><strong>Retrieve</strong><span>Use ChromaDB to find passages close to the query.</span></li>
+    </ol>
+  </section>
+  <div class="case-layout ai-case-notes">
+    <article>
+      <h2>What stays on the machine</h2>
+      <p>Search runs against a local index. Language tasks use Phi-3 Mini through Ollama. For file actions, the interface separates the proposed change from applying it. Duplicate removal uses the recycle bin.</p>
+    </article>
+    <aside>
+      <h2>What it needs</h2>
+      <p>Windows and a locally installed model. Performance depends on the available hardware.</p>
+      <ul class="stack-tags">$stack</ul>
+    </aside>
+  </div>
+  <div class="case-next"><h2>Something on your mind?</h2>$contact</div>
+</main>

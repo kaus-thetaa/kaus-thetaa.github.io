@@ -23,20 +23,23 @@ def link(url, label, cls=''):
 def base_head(title, description, path='/', image='og.jpg'):
     if not (ROOT/'assets'/image).exists(): image='og.jpg'
     return f'''<!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#101110"><title>{ESC(title)}</title><meta name="description" content="{ESC(description)}"><link rel="canonical" href="https://kaus-thetaa.github.io{path}"><meta property="og:title" content="{ESC(title)}"><meta property="og:description" content="{ESC(description)}"><meta property="og:type" content="website"><meta property="og:url" content="https://kaus-thetaa.github.io{path}"><meta property="og:image" content="https://kaus-thetaa.github.io/assets/{image}"><meta name="twitter:card" content="summary_large_image"><link rel="icon" href="/assets/favicon.svg" type="image/svg+xml"><link rel="preload" href="/assets/fonts/body.woff2" as="font" type="font/woff2" crossorigin><link rel="stylesheet" href="/css/tokens.css"><link rel="stylesheet" href="/css/style.css?v=20261125-9"></head><body><a class="skip-link" href="#main">Skip to content</a>'''
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#101110"><title>{ESC(title)}</title><meta name="description" content="{ESC(description)}"><link rel="canonical" href="https://kaus-thetaa.github.io{path}"><meta property="og:title" content="{ESC(title)}"><meta property="og:description" content="{ESC(description)}"><meta property="og:type" content="website"><meta property="og:url" content="https://kaus-thetaa.github.io{path}"><meta property="og:image" content="https://kaus-thetaa.github.io/assets/{image}"><meta name="twitter:card" content="summary_large_image"><link rel="icon" href="/assets/favicon.svg" type="image/svg+xml"><link rel="preload" href="/assets/fonts/body.woff2" as="font" type="font/woff2" crossorigin><link rel="stylesheet" href="/css/tokens.css"><link rel="stylesheet" href="/css/style.css?v=20261213"></head><body><a class="skip-link" href="#main">Skip to content</a>'''
 
 def head(*args,**kwargs):
-    return base_head(*args,**kwargs).replace('</head>','<link rel="stylesheet" href="/css/effects.css?v=20261202"></head>').replace('20261125-5','20261202')
+    return base_head(*args,**kwargs).replace('</head>','<link rel="stylesheet" href="/css/effects.css?v=syntax-motion-2"></head>')
 
 def nav():
     return f'''<header class="site-header shell"><a class="brand" href="/" aria-label="KC — Kaustubh Chaturvedi home">K<span>C</span><span class="brand-dot">.</span></a><span class="header-location">Independent mind.<br>Manipal, India <span id="local-time"></span></span><nav aria-label="Main navigation"><a href="/#work">Work</a><a href="/#journey">Journey</a><a href="/#about">About</a><a href="/#contact">Let’s talk {ARROW}</a></nav></header>'''
 
 def footer():
-    return f'''<footer class="site-footer shell"><div><span>Kaustubh Chaturvedi</span><span>Made with curiosity & code.</span><button class="surprise-trigger" id="open-surprise" type="button">One more thing?</button></div><div>{link(profile['zanskar'],'Zanskar')}{link(profile['github'],'GitHub')}<a href="#main">Back to top {ARROW}</a></div></footer><dialog class="surprise-dialog" id="surprise-dialog" aria-labelledby="surprise-title"><div class="surprise-dialog__top"><span>Bonus track / no redirects</span><button class="surprise-close" id="close-surprise" type="button" aria-label="Close surprise">×</button></div><div class="surprise-dialog__content"><div class="surprise-poster" aria-hidden="true"><span>♪</span><span>unexpected<br>but not unwelcome</span><i></i></div><div><h2 id="surprise-title">You found the<br><em>bonus track.</em></h2><p>Stay right here. The work will still be waiting when you get back.</p><div class="surprise-video" id="surprise-video"></div></div></div></dialog><script type="module" src="/js/app.js?v=20261125-5"></script></body></html>'''
+    return f'''<footer class="site-footer shell"><div><span>Kaustubh Chaturvedi</span><span>Made with curiosity & code.</span><button class="surprise-trigger" id="open-surprise" type="button">One more thing?</button></div><div>{link(profile['zanskar'],'Zanskar')}{link(profile['github'],'GitHub')}<a href="#main">Back to top {ARROW}</a></div></footer><dialog class="surprise-dialog" id="surprise-dialog" aria-labelledby="surprise-title"><div class="surprise-dialog__top"><span>Bonus track / no redirects</span><button class="surprise-close" id="close-surprise" type="button" aria-label="Close surprise">×</button></div><div class="surprise-dialog__content"><div class="surprise-poster" aria-hidden="true"><span>♪</span><span>unexpected<br>but not unwelcome</span><i></i></div><div><h2 id="surprise-title">You found the<br><em>bonus track.</em></h2><p>Stay right here. The work will still be waiting when you get back.</p><div class="surprise-video" id="surprise-video"></div></div></div></dialog><script type="module" src="/js/app.js?v=syntax-motion-2"></script></body></html>'''
+
+def project_image(slug):
+    return ROOT/'assets/projects'/f'{slug}.png'
 
 def artwork(p):
     slug=p['slug']
-    if (ROOT/'assets/projects'/f'{slug}.png').exists():
+    if project_image(slug).is_file():
         extras={'digicam':['digicam-code','digicam-display'],'stockbin':['stockbin-sheet']}.get(slug,[])
         return f'<div class="project-art product-screen"><img src="/assets/projects/{slug}.png" alt="{ESC(p["title"])} project screenshot or prototype" loading="lazy"></div>'+('' if not extras else '<div class="project-evidence">'+''.join(f'<img src="/assets/projects/{name}.png" alt="{ESC(name.replace("-"," "))} development evidence" loading="lazy">' for name in extras)+'</div>')
     labels=''.join(f'<span>{ESC(s)}</span>' for s in p['diagram'])
@@ -56,14 +59,30 @@ def artwork(p):
 
 def project_markup():
     output=[]
-    for i,p in enumerate(projects):
+    featured=['ai-os','digicam','stockbin']
+    priority={slug:index for index,slug in enumerate(featured)}
+    ordered_projects=sorted(projects,key=lambda p: priority.get(p['slug'],len(featured)))
+    for p in ordered_projects:
+        slug=p['slug']
+        layout='work-lead' if slug==featured[0] else 'work-feature' if slug in priority else 'work-compact'
+        description=p['built'] if layout=='work-lead' else p['subtitle']
         project_links=[link(p['repoUrl'],'View repository')]
         if p.get('demo'):
             project_links.insert(0,link(p['demo'],'Live demo'))
+        if layout=='work-lead':
+            project_links.insert(0,link(f'/projects/{slug}/','Read case study','work-case-link'))
         actions=''.join(project_links)
         status='In progress' if p.get('status')=='building' else 'Ready to explore'
-        output.append(f'''<article class="work-item work-item-{i+1}" data-categories="{' '.join(p['category'])}"><a class="work-media" href="/projects/{p['slug']}/" aria-label="Explore {ESC(p['title'])}">{artwork(p)}<span class="media-open" aria-hidden="true">Case study {ARROW}</span></a><div class="work-meta"><div><span class="work-category">{' / '.join(p['category'])} <i>·</i> {status}</span><h3><a href="/projects/{p['slug']}/">{ESC(p['title'])}</a></h3></div><p>{ESC(p['subtitle'])}</p></div><div class="work-actions">{actions}</div></article>''')
+        output.append(f'''<article class="work-item {layout}" data-categories="{' '.join(p['category'])}"><a class="work-media" href="/projects/{p['slug']}/" aria-label="Explore {ESC(p['title'])}">{artwork(p)}<span class="media-open" aria-hidden="true">Case study {ARROW}</span></a><div class="work-meta"><div><span class="work-category">{' / '.join(p['category'])} <i>·</i> {status}</span><h3><a href="/projects/{p['slug']}/">{ESC(p['title'])}</a></h3></div><p>{ESC(description)}</p></div><div class="work-actions">{actions}</div></article>''')
     return ''.join(output)
+
+def network_previews():
+    previews=[]
+    for p in projects:
+        slug=ESC(p['slug'])
+        visual=f'<img src="/assets/projects/{slug}.png" alt="" decoding="async">' if project_image(p['slug']).is_file() else artwork(p)
+        previews.append(f'''<article data-project-preview="{slug}"><div class="network-preview-media" aria-hidden="true">{visual}</div><div class="network-preview-copy"><p class="network-preview-meta">{ESC(' / '.join(p['category']))}</p><h3 tabindex="-1">{ESC(p['title'])}</h3><p>{ESC(p['built'])}</p>{link(f'/projects/{slug}/','Open case study','action-link')}</div></article>''')
+    return ''.join(previews)
 
 def timeline_markup():
     groups=[]
@@ -124,29 +143,44 @@ def timeline_markup():
                 photo=f'''<div class="journey-gallery" data-gallery aria-label="{ESC(entry["organization"])} photographs"><div class="journey-slides">{slides}</div><div class="gallery-controls"><span class="gallery-count" aria-live="polite">01 / {len(image_items):02d}</span><div><button type="button" data-gallery-prev aria-label="Previous photograph">←</button><button type="button" data-gallery-next aria-label="Next photograph">→</button></div></div></div>'''
 
             films=''.join(
-                f'''<figure class="journey-film"><div class="journey-film-track" data-film-track><div class="journey-film-stage"><video class="scroll-film" src="{ESC(item["src"])}" muted playsinline preload="auto" aria-label="{ESC(entry["organization"])} launch film"></video></div></div><figcaption>{ESC(item["caption"])}</figcaption></figure>'''
+                f'''<figure class="journey-film"><div class="journey-film-track" data-film-track><div class="journey-film-stage"><video class="scroll-film" src="{ESC(item["src"])}" controls muted playsinline preload="none" {'poster="/assets/photos/irec-launch-poster.webp"' if entry['organization']=='thrustMIT' else ''} aria-label="{ESC(entry["organization"])} launch film"></video><div class="film-scrub-ui" hidden><span>Scroll to follow the launch</span><button type="button" data-film-play>Play launch</button></div></div></div><figcaption>{ESC(item["caption"])}</figcaption></figure>'''
                 for item in film_items
             )
+            media=photo+films
+            if entry['organization']=='thrustMIT' and films:
+                workbench={'src':'/assets/photos/hardware-lab.webp','alt':'Laptop and development boards on an electronics workbench','width':1600,'height':2134}
+                media=f'''<div class="launch-story" id="thrustmit-launch">
+                  <figure class="launch-still">{image_markup(workbench)}<figcaption><strong>At the workbench</strong> Embedded systems testing with the code, breadboards and development boards together.</figcaption></figure>
+                  <h5>Liftoff at IREC</h5>
+                  {films}
+                  <figure class="launch-still"><img src="/assets/photos/thrustmit-rocket.webp" width="1600" height="1200" loading="lazy" decoding="async" alt="Kaustubh holding the thrustMIT Vyom rocket at a campus display"><figcaption><strong>With Vyom</strong> At a thrustMIT display.</figcaption></figure>
+                  <details class="launch-gallery"><summary>More thrustMIT photos</summary>{photo}</details>
+                </div>'''
             org=link(entry['url'],entry['organization']) if entry.get('url') else e['organization']
-            entries.append(f'''<li class="journey-entry {e.get('emphasis','')}"><div class="journey-date"><time datetime="{e['start']}">{e['dateLabel']}</time>{'<span class="ongoing">Current role</span>' if ongoing else ''}</div><p class="journey-org">{org}</p><h4>{e['role']}</h4><p class="journey-description">{e['description']}</p><span class="journey-category">{e['type']}</span>{photo}{films}</li>''')
+            entries.append(f'''<li class="journey-entry {e.get('emphasis','')}"><div class="journey-date"><time datetime="{e['start']}">{e['dateLabel']}</time>{'<span class="ongoing">Current role</span>' if ongoing else ''}</div><p class="journey-org">{org}</p><h4>{e['role']}</h4><p class="journey-description">{e['description']}</p><span class="journey-category">{e['type']}</span>{media}</li>''')
         year=ESC(group['year'])
         groups.append(f'<section class="journey-year-group" id="year-{year}" data-year="{year}" aria-labelledby="label-{year}"><h3 id="label-{year}">{year}</h3><ol>{"".join(entries)}</ol></section>')
     return ''.join(groups)
 
+sculpture_source=(ROOT/'js/sculpture.js').read_text()
+sculpture_excerpt=sculpture_source[sculpture_source.index('  function easeToward'):sculpture_source.index('  function project')]
+
+def highlight(line):
+    tokens=re.split(r"(//.*|\"[^\"]*\"|'[^']*'|\b(?:const|let|function|return|if|for|of|true|false)\b|\b\d+(?:\.\d+)?\b)",line)
+    result=[]
+    for token in tokens:
+        cls='comment' if token.startswith('//') else 'string' if token.startswith(("'",'"')) else 'keyword' if token in ['const','let','function','return','if','for','of','true','false'] else 'number' if re.fullmatch(r'\d+(?:\.\d+)?',token) else 'plain'
+        result.append(f'<span class="syntax-{cls}">{ESC(token)}</span>')
+    return ''.join(result)
+
 def syntax_field():
-    source=(ROOT/'js/sculpture.js').read_text()
-    lines=source.splitlines()[7:39]
-    def highlight(line):
-        tokens=re.split(r"(//.*|\"[^\"]*\"|'[^']*'|\b(?:const|let|function|return|if|for|of|true|false)\b|\b\d+(?:\.\d+)?\b)",line)
-        result=[]
-        for token in tokens:
-            cls='comment' if token.startswith('//') else 'string' if token.startswith(("'",'"')) else 'keyword' if token in ['const','let','function','return','if','for','of','true','false'] else 'number' if re.fullmatch(r'\d+(?:\.\d+)?',token) else 'plain'
-            result.append(f'<span class="syntax-{cls}">{ESC(token)}</span>')
-        return ''.join(result)
+    lines=sculpture_source.splitlines()[9:41]
     return ''.join('<div class="syntax-column">'+''.join(f'<div class="syntax-line" style="--line:{index}">'+highlight(line)+'</div>' for index,line in enumerate(lines[offset:]+lines[:offset]))+'</div>' for offset in [0,8,16,24])
 
 context={
  'syntax_field':syntax_field(),
+ 'sculpture_excerpt':'\n'.join(highlight(line.removeprefix('  ')) for line in sculpture_excerpt.rstrip().splitlines()),
+ 'network_previews':network_previews(),
  'nav':nav(),'footer':footer(),'arrow':ARROW,'project_items':project_markup(),'timeline_groups':timeline_markup(),
  'project_total':f'{len(projects):02d}',
  'github':link(profile['github'],'GitHub'),'zanskar':link(profile['zanskar'],'Zanskar'),
@@ -154,12 +188,20 @@ context={
  'email':ESC(profile['publicEmail']),
  'year_links':''.join(f'<a href="#year-{g["year"]}" class="year-link">{g["year"]}</a>' for g in timeline['groups']),
 }
-body=Template((ROOT/'templates/home.html').read_text()).substitute(context)
+body=Template((ROOT/'templates/home.html').read_text()).substitute(context,zanskar_url=ESC(profile['zanskar']))
 body=body.replace('20261125-5','20261202')
 body=body.replace('aria-label="Explore ', 'aria-label="Case study: ')
 schema={'@context':'https://schema.org','@type':'Person','name':profile['displayName'],'url':'https://kaus-thetaa.github.io/','email':profile['publicEmail'],'sameAs':[profile['github'],profile['linkedin'],profile['instagram']],'affiliation':{'@type':'CollegeOrUniversity','name':'MIT Manipal'},'description':'Computer Science and Engineering student building AI and software systems.'}
 write('index.html',head('Kaustubh Chaturvedi — ML, software & a curious mind','ML engineer and CSE student at MIT Manipal. Explore the systems I build, my engineering and leadership journey, and what comes next.').replace('</head>','<script type="application/ld+json">'+json.dumps(schema)+'</script></head>')+body)
 for p in projects:
+    if p['slug']=='ai-os':
+        case=Template((ROOT/'templates/ai-os.html').read_text()).substitute(
+            artwork=artwork(p), source=link(p['repoUrl'],'View source','action-link'),
+            stack=''.join('<li>'+ESC(s)+'</li>' for s in p['stack']),
+            contact=link('mailto:'+profile['publicEmail'],'Let’s talk','action-link'),
+        )
+        write('projects/ai-os/index.html',head(p['title']+' — Kaustubh Chaturvedi',p['problem'],'/projects/ai-os/','ai-os-og.jpg')+nav()+case+footer())
+        continue
     write('projects/'+p['slug']+'/index.html',head(p['title']+' — Kaustubh Chaturvedi',p['problem'],'/projects/'+p['slug']+'/',p['slug']+'-og.jpg')+nav()+f'''<main id="main" class="case-page shell"><a class="back-link" href="/#work">Back to the work</a><header class="case-heading"><span>{' / '.join(p['category'])}</span><h1>{ESC(p['title'])}</h1><p>{ESC(p['subtitle'])}</p></header>{artwork(p)}<div class="case-layout"><article><h2>The problem.</h2><p>{ESC(p['problem'])}</p><h2>What I built.</h2><p>{ESC(p['built'])}</p><p>{ESC(p['detail'])}</p><h2>What it does.</h2><p>{ESC(p['result'])}</p><h2>The constraints.</h2><p>{ESC(p['limit'])}</p><p class="source-note">{link(p['sourceUrl'],'Read the project documentation')}</p></article><aside><h2>Inside the system</h2><ol class="architecture">{''.join('<li>'+ESC(s)+'</li>' for s in p['diagram'])}</ol><p class="small">Conceptual architecture</p><ul class="stack-tags">{''.join('<li>'+ESC(s)+'</li>' for s in p['stack'])}</ul>{link(p['repoUrl'],'View source','action-link')}{link(p['demo'],'Open simulation','action-link') if p.get('demo') else ''}</aside></div><div class="case-next"><h2>Something on your mind?</h2>{link('mailto:'+profile['publicEmail'],'Let’s talk','action-link')}</div></main>'''+footer())
 write('404.html',head('Page not found — Kaustubh Chaturvedi','This page could not be found.')+nav()+'<main id="main" class="not-found shell"><span>404</span><h1>A small<br>wrong turn.</h1><a class="action-link" href="/">Back to the portfolio '+ARROW+'</a></main>'+footer())
 write('robots.txt','User-agent: *\nAllow: /\nSitemap: https://kaus-thetaa.github.io/sitemap.xml\n')

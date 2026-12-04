@@ -1,0 +1,165 @@
+import {requestFrame} from './frame.js';
+
+export function particleName(title, reduced) {
+  const stage = title.parentElement;
+  const canvas = document.createElement('canvas');
+  const context = canvas.getContext('2d');
+  const mask = document.createElement('canvas');
+  const raster = mask.getContext('2d', { willReadFrequently: true });
+  if (!context || !raster) return;
+
+  canvas.className = 'particle-name';
+  canvas.setAttribute('aria-hidden', 'true');
+  stage.append(canvas);
+
+  let dots = [];
+  let frame = 0;
+  let pointer = null;
+  let visible = false;
+  const wake = () => {
+    if (!frame && visible && !reduced.matches) frame = requestFrame(draw);
+  };
+
+  function build() {
+    const bounds = title.getBoundingClientRect();
+    if (!bounds.width || !bounds.height) return;
+    const scale = Math.min(devicePixelRatio, 2);
+    mask.width = Math.ceil(bounds.width);
+    mask.height = Math.ceil(bounds.height);
+    canvas.width = Math.ceil(bounds.width * scale);
+    canvas.height = Math.ceil(bounds.height * scale);
+    context.setTransform(scale, 0, 0, scale, 0, 0);
+    canvas.style.left = `${title.offsetLeft}px`;
+    canvas.style.top = `${title.offsetTop}px`;
+    canvas.style.width = `${bounds.width}px`;
+    canvas.style.height = `${bounds.height}px`;
+
+    const style = getComputedStyle(title);
+    raster.font = `${style.fontWeight} ${style.fontSize} ${style.fontFamily}`;
+    raster.letterSpacing = style.letterSpacing;
+    raster.textBaseline = 'alphabetic';
+    raster.fillStyle = '#fff';
+    for (const line of title.children) {
+      const box = line.getBoundingClientRect();
+      const metrics = raster.measureText(line.textContent);
+      const baseline = (box.height + metrics.fontBoundingBoxAscent - metrics.fontBoundingBoxDescent) / 2;
+      const transform = getComputedStyle(line).transform;
+      const shift = transform === 'none' ? 0 : new DOMMatrixReadOnly(transform).m42;
+      raster.fillText(line.textContent, box.left - bounds.left, box.top - bounds.top - shift + baseline);
+    }
+
+    const pixels = raster.getImageData(0, 0, mask.width, mask.height).data;
+    dots = [];
+    const step = Math.max(2, Math.sqrt(mask.width * mask.height / 29000));
+    for (let y = 0; y < mask.height; y += step) {
+      for (let x = 0; x < mask.width; x += step) {
+        if (pixels[(Math.floor(y) * mask.width + Math.floor(x)) * 4 + 3] < 150) continue;
+        dots.push({
+          x: x + Math.random() * step,
+          y: y + Math.random() * step,
+          seed: Math.random(),
+          size: step * .73,
+          dx: 0,
+          dy: 0,
+          vx: 0,
+          vy: 0
+        });
+      }
+    }
+    if (dots.length) {
+      pointer = null;
+      wake();
+    }
+  }
+
+  function draw(now) {
+    frame = 0;
+    if (!visible || document.hidden || reduced.matches) return;
+    if (pointer && now - pointer.time > 180) pointer = null;
+    const interacting = Boolean(pointer);
+    let settling = false;
+    context.clearRect(0, 0, mask.width, mask.height);
+
+    for (const dot of dots) {
+      let targetX = 0;
+      let targetY = 0;
+      if (pointer) {
+        const dx = dot.x - pointer.x;
+        const dy = dot.y - pointer.y;
+        const distance = Math.hypot(dx, dy) || 1;
+        const reach = Math.max(0, 1 - distance / 220);
+        const speed = Math.min(1, Math.hypot(pointer.vx, pointer.vy));
+        const spread = reach * reach * (44 + speed * 58);
+        targetX = dx / distance * spread + pointer.vx * reach * 25;
+        targetY = dy / distance * spread + pointer.vy * reach * 25;
+      }
+
+      dot.vx = (dot.vx + (targetX - dot.dx) * .12) * .76;
+      dot.vy = (dot.vy + (targetY - dot.dy) * .12) * .76;
+      dot.dx += dot.vx;
+      dot.dy += dot.vy;
+      if (Math.abs(dot.dx) + Math.abs(dot.dy) + Math.abs(dot.vx) + Math.abs(dot.vy) > .08) {
+        settling = true;
+      } else if (!pointer) {
+        dot.dx = 0;
+        dot.dy = 0;
+        dot.vx = 0;
+        dot.vy = 0;
+      }
+
+      const color = dot.seed > .91 ? '#ce9178' : dot.seed > .8 ? '#9cdcfe' : dot.seed > .67 ? '#dcdcaa' : '#edece3';
+      const displacement = Math.hypot(dot.dx, dot.dy);
+      const settled = 1 - Math.min(1, displacement / 20);
+      const size = dot.size * (.68 + settled * .32);
+      context.fillStyle = color;
+      context.fillRect(
+        dot.x + dot.dx,
+        dot.y + dot.dy,
+        size,
+        size
+      );
+    }
+
+    if (dots.length) title.classList.add('has-particles');
+    if (settling || interacting) wake();
+  }
+
+  function move(event) {
+    const bounds = canvas.getBoundingClientRect();
+    const x = event.clientX - bounds.left;
+    const y = event.clientY - bounds.top;
+    const now = performance.now();
+    const elapsed = pointer ? Math.max(1, now - pointer.time) : 16;
+    pointer = {
+      x,
+      y,
+      vx: pointer ? Math.max(-1, Math.min(1, (x - pointer.x) / elapsed)) : 0,
+      vy: pointer ? Math.max(-1, Math.min(1, (y - pointer.y) / elapsed)) : 0,
+      time: now
+    };
+    wake();
+  }
+
+  function leave() {
+    pointer = null;
+    wake();
+  }
+
+  stage.addEventListener('pointermove', event => {
+    if (event.pointerType !== 'touch') move(event);
+  }, { passive: true });
+  stage.addEventListener('pointerdown', move, { passive: true });
+  stage.addEventListener('pointerleave', leave);
+  stage.addEventListener('pointerup', leave);
+  stage.addEventListener('pointercancel', leave);
+  new IntersectionObserver(([entry]) => {
+    visible = entry.isIntersecting;
+    wake();
+  }).observe(stage);
+  document.addEventListener('visibilitychange', wake);
+  reduced.addEventListener('change', wake);
+  document.fonts.ready.then(() => {
+    const resize = new ResizeObserver(build);
+    resize.observe(title);
+  });
+}

@@ -4,7 +4,7 @@ export function startSculpture(canvas, reduced) {
   const ctx = canvas.getContext('2d');
   if (!ctx) return;
   let width=0, height=0, frame=0, visible=true, x=0, y=0, targetX=0, targetY=0, pulseStart=-Infinity;
-  const stage=canvas.closest('.hero-stage'), button=document.querySelector('#send-signal');
+  const stage=canvas.closest('.hero-stage');
   const layers=[4,7,7,4,2];
   const nodes=layers.flatMap((count,layer)=>Array.from({length:count},(_,i)=>({layer,position:[(layer-2)*.8,(i-(count-1)/2)*.35,Math.sin(i*2.4+layer)*.4]})));
   function easeToward(current, target) {
@@ -46,7 +46,7 @@ export function startSculpture(canvas, reduced) {
   function leave(){targetX=0;targetY=0;schedule();}
   function preference(){x=y=targetX=targetY=0;pulseStart=-Infinity;schedule();}
   const pulseTimer=window.setInterval(()=>{if(visible&&!document.hidden&&!reduced.matches)sendSignal();},11000);
-  stage.addEventListener('pointermove',move);stage.addEventListener('pointerleave',leave);button?.addEventListener('click',sendSignal);reduced.addEventListener('change',preference);
+  stage.addEventListener('pointermove',move);stage.addEventListener('pointerleave',leave);reduced.addEventListener('change',preference);
   resize();
-  return ()=>{clearInterval(pulseTimer);resizeObserver.disconnect();intersection.disconnect();cancelAnimationFrame(frame);stage.removeEventListener('pointermove',move);stage.removeEventListener('pointerleave',leave);button?.removeEventListener('click',sendSignal);reduced.removeEventListener('change',preference);};
+  return ()=>{clearInterval(pulseTimer);resizeObserver.disconnect();intersection.disconnect();cancelAnimationFrame(frame);stage.removeEventListener('pointermove',move);stage.removeEventListener('pointerleave',leave);reduced.removeEventListener('change',preference);};
 }
