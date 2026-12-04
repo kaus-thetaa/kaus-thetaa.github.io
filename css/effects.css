@@ -59,7 +59,8 @@
 .particle-name{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:3;opacity:0}
 .particle-name.is-visible{animation:particles-enter 360ms ease-out both}
 @keyframes particles-enter{from{opacity:0}to{opacity:1}}
-.hero-stage h1,.hero-stage h1 .title-period{transition:color 360ms ease}
+.hero-stage .particle-title-active{color:transparent;text-shadow:none}
+.hero-stage .particle-title-active .title-period{color:transparent}
 .mobile-work-shortcut{display:none}
 @media(max-width:700px){
   .mobile-work-shortcut{display:flex;width:fit-content;gap:14px;margin:12px 0 0 auto;border-color:var(--line)}
@@ -147,8 +148,8 @@
   .surprise-poster>span:first-child,.surprise-poster i{animation:none}
 }
 @media(max-width:700px){.constellation-stage{min-height:760px;margin-inline:0}.constellation-node{max-width:29%;white-space:normal;text-align:center}}
-@media(prefers-reduced-motion:reduce){.particle-name{display:none}.hero-stage h1,.hero-stage h1 .title-period{transition:none}.hero-stage .has-particles{color:inherit}.hero-stage .has-particles .title-period{color:var(--phosphor)}}
-@media(forced-colors:active){.particle-name{display:none}.hero-stage .has-particles,.hero-stage .has-particles .title-period{color:CanvasText}}
+@media(prefers-reduced-motion:reduce){.particle-name{display:none}.hero-stage .particle-title-active,.hero-stage .has-particles{color:inherit}.hero-stage .particle-title-active .title-period,.hero-stage .has-particles .title-period{color:var(--phosphor)}}
+@media(forced-colors:active){.particle-name{display:none}.hero-stage .particle-title-active,.hero-stage .particle-title-active .title-period,.hero-stage .has-particles,.hero-stage .has-particles .title-period{color:CanvasText}}
 .hero-preparing::after,.hero-arriving::after{content:'';position:absolute;inset:0;pointer-events:none;z-index:4;background:linear-gradient(90deg,transparent 0%,#b9e9ba18 75%,#b9e9ba80 100%);transform-origin:left;transform:scaleX(.24);height:1px;top:auto;bottom:0}
 .hero-arriving::after{animation:hero-scan 360ms var(--ease) both}
 .hero-arriving .hero-sculpture canvas{animation:hero-settle 360ms var(--ease) both}

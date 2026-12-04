@@ -1,5 +1,5 @@
 import {getJSON,getNow,safeURL,sendMessage} from './api.js';
-import {particleName} from './particle-name.js?v=particle-assembly-1';
+import {particleName} from './particle-name.js?v=particle-title-green-3';
 import {startSculpture} from './sculpture.js?v=signal-frequency-1';
 import {startConstellation} from './constellation.js?v=signal-frequency-1';
 import {requestFrame as requestAnimationFrame} from './frame.js';

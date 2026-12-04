@@ -2,9 +2,39 @@ const {chromium}=require('playwright');
 const {default:AxeBuilder}=require('@axe-core/playwright');
 const assert=require('node:assert/strict');
 (async()=>{const browser=await chromium.launch({executablePath:'/opt/google/chrome/chrome',args:['--no-sandbox','--enable-unsafe-swiftshader']});const context=await browser.newContext({viewport:{width:1440,height:1000}});const page=await context.newPage();const errors=[];page.on('pageerror',e=>errors.push(e.message));
-await page.goto('http://127.0.0.1:8000/');await page.locator('.hero-arriving').waitFor();assert(await page.locator('#hero-title').isVisible());
+await page.goto('http://127.0.0.1:8000/');await page.locator('.hero-arriving').waitFor();await page.locator('#hero-title.particle-title-active').waitFor();assert(await page.locator('#hero-title').isVisible());assert.equal(await page.locator('#hero-title').evaluate(title=>getComputedStyle(title).color),'rgba(0, 0, 0, 0)','solid title should stay hidden during particle intro');
 assert.equal(await page.locator('.signal-button').count(),0);
-await page.locator('.hero-stage').scrollIntoViewIfNeeded();const particleCanvas=page.locator('.particle-name');await page.locator('.particle-name.is-visible').waitFor();const firstScatter=await particleCanvas.evaluate(canvas=>canvas.toDataURL());await page.waitForTimeout(650);assert.notEqual(await particleCanvas.evaluate(canvas=>canvas.toDataURL()),firstScatter,'intro particles should assemble into the name');await page.waitForTimeout(1200);const particleRest=await particleCanvas.evaluate(canvas=>canvas.toDataURL()),titleBox=await page.locator('#hero-title').boundingBox();await page.mouse.move(titleBox.x+titleBox.width*.18,titleBox.y+titleBox.height*.48,{steps:10});await page.mouse.move(titleBox.x+titleBox.width*.82,titleBox.y+titleBox.height*.52,{steps:14});await page.waitForTimeout(220);assert.notEqual(await particleCanvas.evaluate(canvas=>canvas.toDataURL()),particleRest);await page.waitForTimeout(1000);assert.equal(await particleCanvas.evaluate(canvas=>canvas.toDataURL()),particleRest);
+await page.locator('.hero-stage').scrollIntoViewIfNeeded();
+const particleCanvas=page.locator('.particle-name');
+await page.locator('.particle-name.is-visible').waitFor();
+const firstScatter=await particleCanvas.evaluate(canvas=>canvas.toDataURL());
+await page.waitForTimeout(650);
+assert.notEqual(await particleCanvas.evaluate(canvas=>canvas.toDataURL()),firstScatter,'intro particles should assemble into the name');
+await page.waitForTimeout(1200);
+const particleRest=await particleCanvas.evaluate(canvas=>canvas.toDataURL());
+const particleColors=await particleCanvas.evaluate(canvas=>{
+  const data=canvas.getContext('2d').getImageData(0,0,canvas.width,canvas.height).data;
+  const canvasBounds=canvas.getBoundingClientRect(),periodBounds=document.querySelector('.title-period').getBoundingClientRect();
+  const scale=canvas.width/canvasBounds.width;
+  let green=0,other=0,outsidePeriod=0;
+  for(let i=0;i<data.length;i+=4){
+    if(data[i+3]<128)continue;
+    const isGreen=Math.abs(data[i]-185)<=4&&Math.abs(data[i+1]-233)<=4&&Math.abs(data[i+2]-186)<=4;
+    if(!isGreen){other++;continue;}
+    green++;
+    const x=canvasBounds.left+(i/4%canvas.width)/scale,y=canvasBounds.top+Math.floor(i/4/canvas.width)/scale;
+    if(x<periodBounds.left-4||x>periodBounds.right+4||y<periodBounds.top-4||y>periodBounds.bottom+4)outsidePeriod++;
+  }
+  return{green,other,outsidePeriod};
+});
+assert(particleColors.green>0&&particleColors.other>0&&particleColors.outsidePeriod===0,'only the title period should be theme green');
+const titleBox=await page.locator('#hero-title').boundingBox();
+await page.mouse.move(titleBox.x+titleBox.width*.18,titleBox.y+titleBox.height*.48,{steps:10});
+await page.mouse.move(titleBox.x+titleBox.width*.82,titleBox.y+titleBox.height*.52,{steps:14});
+await page.waitForTimeout(220);
+assert.notEqual(await particleCanvas.evaluate(canvas=>canvas.toDataURL()),particleRest);
+await page.waitForTimeout(1000);
+assert.equal(await particleCanvas.evaluate(canvas=>canvas.toDataURL()),particleRest);
 await page.locator('.constellation-stage').scrollIntoViewIfNeeded();const networkBox=await page.locator('.constellation-stage').boundingBox(),networkNode=page.locator('.constellation-node').first();const nodeBefore=await networkNode.evaluate(node=>node.style.getPropertyValue('--node-dx'));await page.mouse.move(networkBox.x+networkBox.width*.17,networkBox.y+networkBox.height*.29,{steps:10});await page.waitForTimeout(300);const nodeAfter=await networkNode.evaluate(node=>node.style.getPropertyValue('--node-dx'));assert.notEqual(nodeAfter,nodeBefore);
 assert.equal(await page.locator('#network-pulse').count(),0);
 assert.equal(await page.locator('.work-item').count(),8);await page.locator('.about-portrait').scrollIntoViewIfNeeded();await page.waitForSelector('.liquid-portrait');const box=await page.locator('.about-portrait img').boundingBox();await page.mouse.move(box.x+40,box.y+50);await page.mouse.move(box.x+150,box.y+180,{steps:12});await page.waitForTimeout(500);await page.screenshot({path:'artifacts/effects-portrait.png'});

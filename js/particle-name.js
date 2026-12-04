@@ -6,8 +6,12 @@ export function particleName(title, reduced) {
   const context = canvas.getContext('2d');
   const mask = document.createElement('canvas');
   const raster = mask.getContext('2d', { willReadFrequently: true });
-  if (!context || !raster) return;
+  if (!context || !raster) {
+    title.classList.remove('particle-title-active');
+    return;
+  }
 
+  title.classList.add('particle-title-active');
   canvas.className = 'particle-name';
   canvas.setAttribute('aria-hidden', 'true');
   stage.append(canvas);
@@ -60,16 +64,26 @@ export function particleName(title, reduced) {
     const step = Math.max(2, Math.sqrt(mask.width * mask.height / 29000));
     const titleX = bounds.left - stageBounds.left;
     const titleY = bounds.top - stageBounds.top;
+    const periodBounds = title.querySelector('.title-period')?.getBoundingClientRect();
+    const period = periodBounds ? {
+      left: periodBounds.left - bounds.left,
+      top: periodBounds.top - bounds.top,
+      right: periodBounds.right - bounds.left,
+      bottom: periodBounds.bottom - bounds.top
+    } : null;
     for (let y = 0; y < mask.height; y += step) {
       for (let x = 0; x < mask.width; x += step) {
         if (pixels[(Math.floor(y) * mask.width + Math.floor(x)) * 4 + 3] < 150) continue;
         const angle = Math.random() * Math.PI * 2;
         const distance = assembling ? 40 + Math.random() * 140 : 0;
+        const dotX = x + Math.random() * step;
+        const dotY = y + Math.random() * step;
         dots.push({
-          x: titleX + x + Math.random() * step,
-          y: titleY + y + Math.random() * step,
+          x: titleX + dotX,
+          y: titleY + dotY,
           scatterX: Math.cos(angle) * distance,
           scatterY: Math.sin(angle) * distance,
+          isPeriod: Boolean(period && dotX >= period.left && dotX <= period.right && dotY >= period.top && dotY <= period.bottom),
           seed: Math.random(),
           size: step * .73,
           dx: 0,
@@ -123,11 +137,10 @@ export function particleName(title, reduced) {
         dot.vy = 0;
       }
 
-      const color = dot.seed > .91 ? '#ce9178' : dot.seed > .8 ? '#9cdcfe' : dot.seed > .67 ? '#dcdcaa' : '#edece3';
       const displacement = Math.hypot(dot.dx, dot.dy);
       const settled = 1 - Math.min(1, displacement / 20);
       const size = dot.size * (.68 + settled * .32);
-      context.fillStyle = color;
+      context.fillStyle = dot.isPeriod ? '#b9e9ba' : dot.seed > .91 ? '#ce9178' : dot.seed > .8 ? '#9cdcfe' : dot.seed > .67 ? '#dcdcaa' : '#edece3';
       context.fillRect(
         dot.x + dot.scatterX * assembling + dot.dx,
         dot.y + dot.scatterY * assembling + dot.dy,
@@ -138,7 +151,7 @@ export function particleName(title, reduced) {
 
     if (dots.length && !title.classList.contains('has-particles')) {
       title.classList.add('has-particles');
-      requestAnimationFrame(() => canvas.classList.add('is-visible'));
+      canvas.classList.add('is-visible');
     }
     if (assembling || settling || interacting) wake();
   }
