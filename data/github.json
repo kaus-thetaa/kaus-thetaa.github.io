@@ -1,37 +1,53 @@
 {
-  "updated": "2026-12-04T17:32:02.586Z",
+  "updated": "2026-12-05T09:13:39.014Z",
   "publicRepoCount": 19,
   "repos": [
-    {
-      "name": "kaus-thetaa.github.io",
-      "description": "Kaustubh Chaturvedi: ML, software and embedded systems portfolio",
-      "language": "HTML",
-      "topics": [],
-      "stars": 0,
-      "pushed_at": "2026-12-04T17:31:47Z",
-      "url": "https://github.com/kaus-thetaa/kaus-thetaa.github.io",
-      "archived": false,
-      "latestCommit": {
-        "message": "Add portfolio loading screen and refine navigation",
-        "date": "2026-12-04T17:31:43Z",
-        "url": "https://github.com/kaus-thetaa/kaus-thetaa.github.io/commit/cfb60c859b51b1f7b5eab49108fea1a41c308232",
-        "repo": "kaus-thetaa.github.io"
-      }
-    },
     {
       "name": "kaus-thetaa",
       "description": null,
       "language": "Python",
       "topics": [],
       "stars": 0,
-      "pushed_at": "2026-12-04T05:17:17Z",
+      "pushed_at": "2026-12-05T08:01:59Z",
       "url": "https://github.com/kaus-thetaa/kaus-thetaa",
       "archived": false,
       "latestCommit": {
-        "message": "chore: refresh LeetCode isometric graphs",
-        "date": "2026-12-04T05:17:16Z",
-        "url": "https://github.com/kaus-thetaa/kaus-thetaa/commit/3d1fe21099bfe165ed3a9efcc444af3b9fc411cb",
+        "message": "Update Git Koi",
+        "date": "2026-12-05T08:01:58Z",
+        "url": "https://github.com/kaus-thetaa/kaus-thetaa/commit/234d67b62eae2cb43e008e234049dac5689b37ee",
         "repo": "kaus-thetaa"
+      }
+    },
+    {
+      "name": "nightly-tracker",
+      "description": null,
+      "language": "HTML",
+      "topics": [],
+      "stars": 0,
+      "pushed_at": "2026-12-05T03:05:49Z",
+      "url": "https://github.com/kaus-thetaa/nightly-tracker",
+      "archived": false,
+      "latestCommit": {
+        "message": "Document current navigation, backups and deployment",
+        "date": "2026-12-05T01:25:57Z",
+        "url": "https://github.com/kaus-thetaa/nightly-tracker/commit/10f1f16a5f97b22a48fd8be7c3ecb015466f4d1c",
+        "repo": "nightly-tracker"
+      }
+    },
+    {
+      "name": "kaus-thetaa.github.io",
+      "description": "Kaustubh Chaturvedi: ML, software and embedded systems portfolio",
+      "language": "HTML",
+      "topics": [],
+      "stars": 0,
+      "pushed_at": "2026-12-04T17:32:03Z",
+      "url": "https://github.com/kaus-thetaa/kaus-thetaa.github.io",
+      "archived": false,
+      "latestCommit": {
+        "message": "Update public GitHub activity",
+        "date": "2026-12-04T17:32:02Z",
+        "url": "https://github.com/kaus-thetaa/kaus-thetaa.github.io/commit/ecdfc596331bf0b9eb11330fc0b9fa6a15c9c2ab",
+        "repo": "kaus-thetaa.github.io"
       }
     },
     {
@@ -48,22 +64,6 @@
         "date": "2026-11-25T11:58:27Z",
         "url": "https://github.com/kaus-thetaa/zanskar/commit/4545a3d6bd4bb6c7a2c529365b41028bcf4dfa22",
         "repo": "zanskar"
-      }
-    },
-    {
-      "name": "nightly-tracker",
-      "description": null,
-      "language": "HTML",
-      "topics": [],
-      "stars": 0,
-      "pushed_at": "2026-11-22T08:20:41Z",
-      "url": "https://github.com/kaus-thetaa/nightly-tracker",
-      "archived": false,
-      "latestCommit": {
-        "message": "update: add pop up timer, hover to show in ui",
-        "date": "2026-11-22T08:20:32Z",
-        "url": "https://github.com/kaus-thetaa/nightly-tracker/commit/536939873ddb3eaaf85be31565d8f8e081d05dc8",
-        "repo": "nightly-tracker"
       }
     },
     {
@@ -308,9 +308,9 @@
     }
   ],
   "latestCommit": {
-    "message": "Polish Zanskar storefront design and copy",
-    "date": "2026-11-25T11:58:27Z",
-    "url": "https://github.com/kaus-thetaa/zanskar/commit/4545a3d6bd4bb6c7a2c529365b41028bcf4dfa22",
-    "repo": "zanskar"
+    "message": "Document current navigation, backups and deployment",
+    "date": "2026-12-05T01:25:57Z",
+    "url": "https://github.com/kaus-thetaa/nightly-tracker/commit/10f1f16a5f97b22a48fd8be7c3ecb015466f4d1c",
+    "repo": "nightly-tracker"
   }
 }
