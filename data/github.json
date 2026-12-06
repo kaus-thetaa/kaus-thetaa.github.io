@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-05T09:13:39.014Z",
+  "updated": "2026-12-06T08:58:06.626Z",
   "publicRepoCount": 19,
   "repos": [
     {
@@ -8,14 +8,46 @@
       "language": "Python",
       "topics": [],
       "stars": 0,
-      "pushed_at": "2026-12-05T08:01:59Z",
+      "pushed_at": "2026-12-06T07:48:50Z",
       "url": "https://github.com/kaus-thetaa/kaus-thetaa",
       "archived": false,
       "latestCommit": {
         "message": "Update Git Koi",
-        "date": "2026-12-05T08:01:58Z",
-        "url": "https://github.com/kaus-thetaa/kaus-thetaa/commit/234d67b62eae2cb43e008e234049dac5689b37ee",
+        "date": "2026-12-06T07:48:49Z",
+        "url": "https://github.com/kaus-thetaa/kaus-thetaa/commit/c6bb424562215de129cf457477ee86cbf782fa2f",
         "repo": "kaus-thetaa"
+      }
+    },
+    {
+      "name": "zanskar",
+      "description": "main site backend",
+      "language": "HTML",
+      "topics": [],
+      "stars": 0,
+      "pushed_at": "2026-12-06T05:06:40Z",
+      "url": "https://github.com/kaus-thetaa/zanskar",
+      "archived": false,
+      "latestCommit": {
+        "message": "docs: add project setup and editor guidance",
+        "date": "2026-12-06T05:06:34Z",
+        "url": "https://github.com/kaus-thetaa/zanskar/commit/e9441ef265ec292534244642c5bffd9d1ac54d6a",
+        "repo": "zanskar"
+      }
+    },
+    {
+      "name": "kaus-thetaa.github.io",
+      "description": "Kaustubh Chaturvedi: ML, software and embedded systems portfolio",
+      "language": "HTML",
+      "topics": [],
+      "stars": 0,
+      "pushed_at": "2026-12-05T09:13:39Z",
+      "url": "https://github.com/kaus-thetaa/kaus-thetaa.github.io",
+      "archived": false,
+      "latestCommit": {
+        "message": "Update public GitHub activity",
+        "date": "2026-12-05T09:13:39Z",
+        "url": "https://github.com/kaus-thetaa/kaus-thetaa.github.io/commit/83d45a64c731b214ad1c82f4a02dac34983afc3b",
+        "repo": "kaus-thetaa.github.io"
       }
     },
     {
@@ -32,38 +64,6 @@
         "date": "2026-12-05T01:25:57Z",
         "url": "https://github.com/kaus-thetaa/nightly-tracker/commit/10f1f16a5f97b22a48fd8be7c3ecb015466f4d1c",
         "repo": "nightly-tracker"
-      }
-    },
-    {
-      "name": "kaus-thetaa.github.io",
-      "description": "Kaustubh Chaturvedi: ML, software and embedded systems portfolio",
-      "language": "HTML",
-      "topics": [],
-      "stars": 0,
-      "pushed_at": "2026-12-04T17:32:03Z",
-      "url": "https://github.com/kaus-thetaa/kaus-thetaa.github.io",
-      "archived": false,
-      "latestCommit": {
-        "message": "Update public GitHub activity",
-        "date": "2026-12-04T17:32:02Z",
-        "url": "https://github.com/kaus-thetaa/kaus-thetaa.github.io/commit/ecdfc596331bf0b9eb11330fc0b9fa6a15c9c2ab",
-        "repo": "kaus-thetaa.github.io"
-      }
-    },
-    {
-      "name": "zanskar",
-      "description": "main site backend",
-      "language": "HTML",
-      "topics": [],
-      "stars": 0,
-      "pushed_at": "2026-11-25T11:58:30Z",
-      "url": "https://github.com/kaus-thetaa/zanskar",
-      "archived": false,
-      "latestCommit": {
-        "message": "Polish Zanskar storefront design and copy",
-        "date": "2026-11-25T11:58:27Z",
-        "url": "https://github.com/kaus-thetaa/zanskar/commit/4545a3d6bd4bb6c7a2c529365b41028bcf4dfa22",
-        "repo": "zanskar"
       }
     },
     {
@@ -308,9 +308,9 @@
     }
   ],
   "latestCommit": {
-    "message": "Document current navigation, backups and deployment",
-    "date": "2026-12-05T01:25:57Z",
-    "url": "https://github.com/kaus-thetaa/nightly-tracker/commit/10f1f16a5f97b22a48fd8be7c3ecb015466f4d1c",
-    "repo": "nightly-tracker"
+    "message": "docs: add project setup and editor guidance",
+    "date": "2026-12-06T05:06:34Z",
+    "url": "https://github.com/kaus-thetaa/zanskar/commit/e9441ef265ec292534244642c5bffd9d1ac54d6a",
+    "repo": "zanskar"
   }
 }
