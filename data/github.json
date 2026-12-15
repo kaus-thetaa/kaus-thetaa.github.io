@@ -1,37 +1,53 @@
 {
-  "updated": "2026-12-14T15:49:42.098Z",
+  "updated": "2026-12-15T03:52:43.426Z",
   "publicRepoCount": 19,
   "repos": [
-    {
-      "name": "kaus-thetaa",
-      "description": null,
-      "language": "Python",
-      "topics": [],
-      "stars": 0,
-      "pushed_at": "2026-12-14T14:31:23Z",
-      "url": "https://github.com/kaus-thetaa/kaus-thetaa",
-      "archived": false,
-      "latestCommit": {
-        "message": "Update Git Koi",
-        "date": "2026-12-14T14:31:22Z",
-        "url": "https://github.com/kaus-thetaa/kaus-thetaa/commit/ef2162601ee719596433b267c5fadf4b15315ccc",
-        "repo": "kaus-thetaa"
-      }
-    },
     {
       "name": "kaus-thetaa.github.io",
       "description": "Kaustubh Chaturvedi: ML, software and embedded systems portfolio",
       "language": "HTML",
       "topics": [],
       "stars": 0,
-      "pushed_at": "2026-12-13T14:32:38Z",
+      "pushed_at": "2026-12-15T03:52:30Z",
       "url": "https://github.com/kaus-thetaa/kaus-thetaa.github.io",
       "archived": false,
       "latestCommit": {
-        "message": "Update public GitHub activity",
-        "date": "2026-12-13T14:32:36Z",
-        "url": "https://github.com/kaus-thetaa/kaus-thetaa.github.io/commit/7050dc2768e9a379b79cdb216651e8cee2513a1b",
+        "message": "Refresh the DigiCam portfolio case study",
+        "date": "2026-12-15T03:52:23Z",
+        "url": "https://github.com/kaus-thetaa/kaus-thetaa.github.io/commit/7ce2be8dc309a9dd63cb6dfa492b29d78cd45613",
         "repo": "kaus-thetaa.github.io"
+      }
+    },
+    {
+      "name": "digicam",
+      "description": null,
+      "language": "C++",
+      "topics": [],
+      "stars": 1,
+      "pushed_at": "2026-12-15T03:51:34Z",
+      "url": "https://github.com/kaus-thetaa/digicam",
+      "archived": false,
+      "latestCommit": {
+        "message": "Polish DigiCam README and clarify prototype status",
+        "date": "2026-12-15T03:51:33Z",
+        "url": "https://github.com/kaus-thetaa/digicam/commit/ddfa0dca7eeec84c2541ea72d82a3449b8f94fbe",
+        "repo": "digicam"
+      }
+    },
+    {
+      "name": "kaus-thetaa",
+      "description": null,
+      "language": "Python",
+      "topics": [],
+      "stars": 0,
+      "pushed_at": "2026-12-14T20:58:40Z",
+      "url": "https://github.com/kaus-thetaa/kaus-thetaa",
+      "archived": false,
+      "latestCommit": {
+        "message": "chore: refresh LeetCode isometric graphs",
+        "date": "2026-12-14T20:58:39Z",
+        "url": "https://github.com/kaus-thetaa/kaus-thetaa/commit/d2d86d873dd6f0bd07b3fb6de9fe21786ad635fb",
+        "repo": "kaus-thetaa"
       }
     },
     {
@@ -96,22 +112,6 @@
         "date": "2026-11-07T02:35:16Z",
         "url": "https://github.com/kaus-thetaa/orbit-gesture-studio/commit/4c2d746250d9e4f57386c355adeae0dbd7c46014",
         "repo": "orbit-gesture-studio"
-      }
-    },
-    {
-      "name": "digicam",
-      "description": null,
-      "language": "C++",
-      "topics": [],
-      "stars": 1,
-      "pushed_at": "2026-10-30T02:35:54Z",
-      "url": "https://github.com/kaus-thetaa/digicam",
-      "archived": false,
-      "latestCommit": {
-        "message": "Rename outdoor.jpg to daylight.jpg",
-        "date": "2026-10-30T02:35:54Z",
-        "url": "https://github.com/kaus-thetaa/digicam/commit/066f5bd619a229a243b9a64a6577ffbc913c57e6",
-        "repo": "digicam"
       }
     },
     {
@@ -308,9 +308,9 @@
     }
   ],
   "latestCommit": {
-    "message": "Simplify Roadmap planning controls and restore continuous river motion",
-    "date": "2026-12-13T08:55:27Z",
-    "url": "https://github.com/kaus-thetaa/nightly-tracker/commit/2fd0db5f20637c92da9195de0891d8ccfd19d83c",
-    "repo": "nightly-tracker"
+    "message": "Polish DigiCam README and clarify prototype status",
+    "date": "2026-12-15T03:51:33Z",
+    "url": "https://github.com/kaus-thetaa/digicam/commit/ddfa0dca7eeec84c2541ea72d82a3449b8f94fbe",
+    "repo": "digicam"
   }
 }
