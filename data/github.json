@@ -1,20 +1,36 @@
 {
-  "updated": "2026-12-16T12:33:13.083Z",
-  "publicRepoCount": 13,
+  "updated": "2026-12-17T07:23:44.362Z",
+  "publicRepoCount": 12,
   "repos": [
+    {
+      "name": "stockbin",
+      "description": "Searchable cabinet inventory with compartment maps, backed by Google Sheets and Apps Script.",
+      "language": "HTML",
+      "topics": [],
+      "stars": 0,
+      "pushed_at": "2026-12-17T06:35:54Z",
+      "url": "https://github.com/kaus-thetaa/stockbin",
+      "archived": false,
+      "latestCommit": {
+        "message": "docs: clarify StockBin walkthrough and setup requirements",
+        "date": "2026-12-17T06:35:54Z",
+        "url": "https://github.com/kaus-thetaa/stockbin/commit/677fd60b94a2073b129b41e82c07be486f38b821",
+        "repo": "stockbin"
+      }
+    },
     {
       "name": "kaus-thetaa",
       "description": null,
       "language": "Python",
       "topics": [],
       "stars": 0,
-      "pushed_at": "2026-12-16T11:48:03Z",
+      "pushed_at": "2026-12-17T06:07:33Z",
       "url": "https://github.com/kaus-thetaa/kaus-thetaa",
       "archived": false,
       "latestCommit": {
         "message": "Update Git Koi",
-        "date": "2026-12-16T11:48:02Z",
-        "url": "https://github.com/kaus-thetaa/kaus-thetaa/commit/b26150f0d5197c49390e7f333ac92304fdb2f83e",
+        "date": "2026-12-17T06:07:32Z",
+        "url": "https://github.com/kaus-thetaa/kaus-thetaa/commit/16e3cb83dcef0f4d762ef196f6df695045aad5d4",
         "repo": "kaus-thetaa"
       }
     },
@@ -24,19 +40,19 @@
       "language": "HTML",
       "topics": [],
       "stars": 0,
-      "pushed_at": "2026-12-15T20:25:56Z",
+      "pushed_at": "2026-12-16T12:33:14Z",
       "url": "https://github.com/kaus-thetaa/kaus-thetaa.github.io",
       "archived": false,
       "latestCommit": {
         "message": "Update public GitHub activity",
-        "date": "2026-12-15T20:25:55Z",
-        "url": "https://github.com/kaus-thetaa/kaus-thetaa.github.io/commit/001dd3d5de5a6f9246ec4d51fcddbdbd40d5184b",
+        "date": "2026-12-16T12:33:13Z",
+        "url": "https://github.com/kaus-thetaa/kaus-thetaa.github.io/commit/1f060d236fc83e58271d43cb6c9a18e364a174a3",
         "repo": "kaus-thetaa.github.io"
       }
     },
     {
       "name": "digicam",
-      "description": null,
+      "description": "One-button ESP32-CAM camera prototype with an OLED menu and JPEG capture to microSD.",
       "language": "C++",
       "topics": [],
       "stars": 1,
@@ -131,22 +147,6 @@
       }
     },
     {
-      "name": "stockbin",
-      "description": null,
-      "language": "HTML",
-      "topics": [],
-      "stars": 0,
-      "pushed_at": "2026-07-26T06:02:30Z",
-      "url": "https://github.com/kaus-thetaa/stockbin",
-      "archived": false,
-      "latestCommit": {
-        "message": "refactor: Update live demo link in README.md",
-        "date": "2026-07-26T06:02:30Z",
-        "url": "https://github.com/kaus-thetaa/stockbin/commit/091ec5f852440f7098a8206976698382022d6a57",
-        "repo": "stockbin"
-      }
-    },
-    {
       "name": "thrustmit-inventory",
       "description": null,
       "language": "HTML",
@@ -179,22 +179,6 @@
       }
     },
     {
-      "name": "EdgeGaze",
-      "description": "Real-Time Facial Emotion Detection on ESP32-CAM · TinyML + FreeRTOS + Live Web Dashboard",
-      "language": "C",
-      "topics": [],
-      "stars": 0,
-      "pushed_at": "2026-04-23T05:53:51Z",
-      "url": "https://github.com/kaus-thetaa/EdgeGaze",
-      "archived": false,
-      "latestCommit": {
-        "message": "update",
-        "date": "2026-04-19T01:20:54Z",
-        "url": "https://github.com/kaus-thetaa/EdgeGaze/commit/f8462f5aa2138a4c7addec2af8c96763c138a952",
-        "repo": "EdgeGaze"
-      }
-    },
-    {
       "name": "IMU_Auto_HAL",
       "description": "A bare-metal, object-oriented C++ Hardware Abstraction Layer (HAL) for auto-detecting and reading I2C IMUs (MPU6050 & ICM) on Arduino.",
       "language": "C++",
@@ -212,9 +196,9 @@
     }
   ],
   "latestCommit": {
-    "message": "Polish DigiCam README and clarify prototype status",
-    "date": "2026-12-15T03:51:33Z",
-    "url": "https://github.com/kaus-thetaa/digicam/commit/ddfa0dca7eeec84c2541ea72d82a3449b8f94fbe",
-    "repo": "digicam"
+    "message": "docs: clarify StockBin walkthrough and setup requirements",
+    "date": "2026-12-17T06:35:54Z",
+    "url": "https://github.com/kaus-thetaa/stockbin/commit/677fd60b94a2073b129b41e82c07be486f38b821",
+    "repo": "stockbin"
   }
 }
