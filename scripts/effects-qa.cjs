@@ -9,7 +9,7 @@ const mlProjects=projects.filter(project=>project.category.includes('ML')).lengt
 
 (async()=>{const browser=await chromium.launch({executablePath:process.env.CHROME_PATH||'/opt/google/chrome/chrome',args:['--no-sandbox','--enable-unsafe-swiftshader']});const context=await browser.newContext({viewport:{width:1440,height:1000}});const page=await context.newPage();const errors=[];page.on('pageerror',e=>errors.push(e.message));
 await page.goto('http://127.0.0.1:8000/');await page.locator('#hero-title.particle-title-active').waitFor();assert(await page.locator('#hero-title').isVisible());assert.equal(await page.locator('#hero-title').evaluate(title=>getComputedStyle(title).color),'rgba(0, 0, 0, 0)','solid title should stay hidden during particle intro');
-assert.equal(await page.locator('.signal-bubble').isVisible(),true);
+assert.equal(await page.locator('.signal-bubble, .motion-toggle').count(),0);
 await page.locator('.hero-stage').scrollIntoViewIfNeeded();
 const particleCanvas=page.locator('.particle-name');
 await page.locator('.particle-name.is-visible').waitFor();

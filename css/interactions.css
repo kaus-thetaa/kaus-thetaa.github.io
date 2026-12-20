@@ -1,5 +1,5 @@
-.motion-toggle, .search-toggle, .saved-trigger, .project-save, .clear-saved,
-.clear-confirm button, .signal-bubble, .progress-button {
+.search-toggle, .saved-trigger, .project-save, .clear-saved,
+.clear-confirm button, .progress-button {
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -12,64 +12,6 @@
   font-size: .75rem;
   font-weight: 500;
 }
-.motion-toggle { gap: 9px; min-height: 36px; }
-.motion-track {
-  position: relative;
-  width: 30px;
-  height: 16px;
-  border-radius: 100px;
-  background: var(--steel);
-}
-.motion-track::after {
-  content: "";
-  position: absolute;
-  top: 3px;
-  left: 3px;
-  width: 10px;
-  height: 10px;
-  border-radius: 50%;
-  background: var(--text);
-  transform: translateX(0);
-}
-.motion-toggle[aria-checked="true"] .motion-track { background: var(--ink); }
-.motion-toggle[aria-checked="true"] .motion-track::after {
-  background: var(--phosphor);
-  transform: translateX(14px);
-}
-
-.signal-bubble {
-  position: absolute;
-  z-index: 4;
-  right: 4%;
-  bottom: 15px;
-  padding: 0;
-  border-radius: 100px;
-  background: transparent;
-  touch-action: none;
-  user-select: none;
-}
-.signal-face {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  min-height: 44px;
-  padding: 0 14px;
-  border: 1px solid var(--steel);
-  border-radius: inherit;
-  background: var(--graphite);
-  box-shadow: 0 4px 16px var(--shadow);
-  transform: translate(var(--drag-x, 0px), var(--drag-y, 0px)) rotate(var(--drag-angle, 0deg));
-  transition: transform 490ms cubic-bezier(.2,1.35,.45,1);
-}
-.signal-bubble.is-dragging .signal-face { transition: none; cursor: grabbing; }
-.signal-face i {
-  width: 6px;
-  height: 6px;
-  border-radius: 50%;
-  background: var(--phosphor);
-}
-.signal-bubble.is-signaling .signal-face { border-color: var(--phosphor); }
-
 .work-toolbar { position: relative; flex-wrap: wrap; gap: 8px 18px; }
 .work-tools { display: flex; flex-wrap: wrap; gap: 6px 10px; margin-left: auto; order: 2; }
 #project-count { margin-left: auto; }
@@ -273,26 +215,9 @@
 
 @media (max-width: 700px) {
   .hero-kicker { justify-content: initial; align-items: center; }
-  .hero-kicker .motion-toggle { margin-inline-start: auto; }
-  .signal-bubble { right: 8px; bottom: 12px; }
   .work-tools { margin-left: 0; }
 }
 html[data-motion="off"] { scroll-behavior: auto; }
-html[data-motion="off"] :is(.signal-face, .search-field, .search-toggle span, .clear-saved, .magnetic-link, .magnetic-link span, .progress-button, #surprise-video .video-shimmer) { transition: none; }
+html[data-motion="off"] :is(.search-field, .search-toggle span, .clear-saved, .magnetic-link, .magnetic-link span, .progress-button, #surprise-video .video-shimmer) { transition: none; }
 html[data-motion="off"] :is(.saved-panel, .save-heart::after, .progress-button::after, .video-shimmer) { animation: none; }
 html[data-motion="off"] .clear-saved.is-holding::before { transform: scaleX(0); }
-
-.motion-toggle.is-enabling[aria-checked="true"] .motion-track::after { animation: toggle-on 380ms var(--ease) both; }
-.motion-toggle.is-disabling[aria-checked="false"] .motion-track::after { animation: toggle-off 380ms var(--ease) both; }
-@keyframes toggle-on {
-  0% { transform: translateX(0) scale(1); }
-  48% { transform: translateX(7px) scale(1.58,.78); }
-  78% { transform: translateX(14px) scale(.82,1.05); }
-  100% { transform: translateX(14px) scale(1); }
-}
-@keyframes toggle-off {
-  0% { transform: translateX(14px) scale(1); }
-  48% { transform: translateX(7px) scale(1.58,.78); }
-  78% { transform: translateX(0) scale(.82,1.05); }
-  100% { transform: translateX(0) scale(1); }
-}

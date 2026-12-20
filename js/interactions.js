@@ -1,19 +1,4 @@
-import {motion, setMotion, requestFrame} from './frame.js?v=portfolio-interactions-1';
-
-const toggle = document.querySelector('.motion-toggle');
-if (toggle) {
-  const sync = () => toggle.setAttribute('aria-checked', String(!motion.matches));
-  toggle.addEventListener('click', () => {
-    const enabling = motion.matches;
-    setMotion(enabling);
-    toggle.classList.remove('is-enabling', 'is-disabling');
-    toggle.getBoundingClientRect();
-    toggle.classList.add(enabling ? 'is-enabling' : 'is-disabling');
-  });
-  motion.addEventListener('change', sync);
-  sync();
-  toggle.hidden = false;
-}
+import {motion, requestFrame} from './frame.js?v=portfolio-interactions-1';
 
 export function installWorkTools(items, onSearch) {
   const toolbar = document.querySelector('.work-toolbar');
@@ -219,52 +204,6 @@ function installSavedProjects(tools, items) {
       render();
     });
   }
-}
-
-export function installSignal(button, send) {
-  if (!button || !send) return;
-  const face = button.querySelector('.signal-face');
-  let drag, latest, pending, flash;
-  button.hidden = false;
-  button.addEventListener('click', () => {
-    send();
-    button.classList.add('is-signaling');
-    clearTimeout(flash);
-    flash = setTimeout(() => button.classList.remove('is-signaling'), 600);
-  });
-  button.addEventListener('pointerdown', event => {
-    if (!event.isPrimary || event.button !== 0 || motion.matches) return;
-    const {clientX: x, clientY: y, timeStamp: time} = event;
-    drag = {id: event.pointerId, x, y, lastX: x, time, velocity: 0};
-    button.setPointerCapture(drag.id);
-    button.classList.add('is-dragging');
-  });
-  const clamp = (n, limit) => Math.max(-limit, Math.min(limit, n));
-  button.addEventListener('pointermove', event => {
-    if (event.pointerId !== drag?.id) return;
-    const {clientX: x, clientY: y, timeStamp: time} = event;
-    drag.velocity = drag.velocity * .42 + (x - drag.lastX) / Math.max(1, time - drag.time) * .58;
-    drag.lastX = x;
-    drag.time = time;
-    latest = [clamp((x - drag.x) * .42, 16), clamp((y - drag.y) * .42, 16), clamp(drag.velocity * 15, 22)];
-    if (!pending) pending = requestFrame(() => {
-      pending = 0;
-      if (!drag) return;
-      const [dx, dy, angle] = latest;
-      face.style.setProperty('--drag-x', dx + 'px');
-      face.style.setProperty('--drag-y', dy + 'px');
-      face.style.setProperty('--drag-angle', angle + 'deg');
-    });
-  });
-  const settle = () => {
-    const id = drag?.id;
-    drag = undefined;
-    if (id !== undefined && button.hasPointerCapture(id)) button.releasePointerCapture(id);
-    button.classList.remove('is-dragging');
-    face.removeAttribute('style');
-  };
-  for (const event of ['pointerup', 'pointercancel', 'lostpointercapture']) button.addEventListener(event, settle);
-  motion.addEventListener('change', settle);
 }
 
 const magnetic = document.querySelector('.magnetic-link');

@@ -58,7 +58,4 @@ export function startSculpture(canvas, reduced) {
   const pulseTimer=window.setInterval(()=>{if(visible&&!document.hidden&&!reduced.matches)sendSignal();},6000);
   stage.addEventListener('pointermove',move);stage.addEventListener('pointerleave',leave);reduced.addEventListener('change',preference);
   resize();
-  return () => {
-    if (!reduced.matches) sendSignal();
-  };
 }

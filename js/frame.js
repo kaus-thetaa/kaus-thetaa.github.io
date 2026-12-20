@@ -5,37 +5,19 @@ const preference = matchMedia('(prefers-reduced-motion: reduce)');
 const frameBudget = 1000 / 24;
 let next = 0, frame = 0, previousTime = 0, missed = 0, cooling = false;
 
-function savedMotion() {
-  try { return localStorage.getItem('portfolio-motion'); } catch { return null; }
-}
-let override = savedMotion();
-let enabled = override === 'on' || (override !== 'off' && !preference.matches);
-
+let enabled = root.dataset.motion === 'on';
 export const motion = new EventTarget();
 export const ambientMotion = new EventTarget();
 Object.defineProperty(motion, 'matches', { get: () => !enabled });
 Object.defineProperty(ambientMotion, 'matches', { get: () => !enabled || cooling });
 
-function applyPreference() {
-  enabled = override === 'on' || (override !== 'off' && !preference.matches);
+preference.addEventListener('change', () => {
+  enabled = !preference.matches;
   root.dataset.motion = enabled ? 'on' : 'off';
   resetTiming();
   if (cooling && enabled) setTimeout(checkRecovery, 1000);
   motion.dispatchEvent(new Event('change'));
   ambientMotion.dispatchEvent(new Event('change'));
-}
-
-export function setMotion(value) {
-  override = value ? 'on' : 'off';
-  try { localStorage.setItem('portfolio-motion', override); } catch {}
-  applyPreference();
-}
-
-preference.addEventListener('change', () => { if (!override) applyPreference(); });
-window.addEventListener('storage', event => {
-  if (event.key !== 'portfolio-motion' && event.key !== null) return;
-  override = savedMotion();
-  applyPreference();
 });
 
 export function requestFrame(callback) {

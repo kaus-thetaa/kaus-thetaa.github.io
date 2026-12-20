@@ -1,7 +1,5 @@
-// Set the initial preference before the first paint.
-(() => {
-  let saved;
-  try { saved = localStorage.getItem('portfolio-motion'); } catch {}
-  const enabled = saved === 'on' || (saved !== 'off' && !matchMedia('(prefers-reduced-motion: reduce)').matches);
-  document.documentElement.dataset.motion = enabled ? 'on' : 'off';
-})();
+// A local review link can demonstrate motion on a reduced-motion host.
+const previewMotion = ['127.0.0.1', 'localhost'].includes(location.hostname)
+  && new URLSearchParams(location.search).get('motion') === 'on';
+document.documentElement.dataset.motion = previewMotion || !matchMedia('(prefers-reduced-motion: reduce)').matches
+  ? 'on' : 'off';

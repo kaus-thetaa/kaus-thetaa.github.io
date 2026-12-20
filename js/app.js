@@ -3,7 +3,7 @@ import {particleName} from './particle-name.js?v=portfolio-interactions-1';
 import {startSculpture} from './sculpture.js?v=portfolio-interactions-1';
 import {startConstellation} from './constellation.js?v=portfolio-interactions-1';
 import {requestFrame as requestAnimationFrame,motion as reduced,ambientMotion} from './frame.js?v=portfolio-interactions-1';
-import {installWorkTools,installSignal} from './interactions.js?v=portfolio-interactions-1';
+import {installWorkTools} from './interactions.js?v=portfolio-interactions-1';
 
 const portrait = document.querySelector('.about-portrait');
 if (portrait) {
@@ -105,7 +105,7 @@ document.querySelectorAll('[data-film-track]').forEach(track=>{
   updateMode();
 });
 const sculpture=document.querySelector('#sculpture');
-if(sculpture)installSignal(document.querySelector('.signal-bubble'),startSculpture(sculpture,ambientMotion));
+if(sculpture)startSculpture(sculpture,ambientMotion);
 const constellation=document.querySelector('#constellation');if(constellation)startConstellation(constellation,ambientMotion);
 
 const revealTargets=[...document.querySelectorAll('.about-portrait, .intro-section > div, .section-heading > h2, .section-heading > p, .work-intro, .work-item, .code-section > div, .syntax-top, .syntax-stage > h2, .journey-entry, .beyond-section h2, .team-photo, .beyond-links > a, .now-section > *, .contact-top, .contact-section h2, .contact-bottom')];
@@ -245,12 +245,51 @@ if(formMount && profile.contactEndpoint && safeURL(profile.contactEndpoint)){
 
 }
 populateRemoteContent().catch(()=>{});
+const sourceColumns = document.querySelector('.syntax-field')?.querySelectorAll('.code-roll')
+  ?? document.querySelector('#case-code')?.content.querySelectorAll('.code-roll')
+  ?? [];
+const rollingFields = new IntersectionObserver(entries => {
+  for (const {target, isIntersecting} of entries) {
+    target.classList.toggle('is-in-view', isIntersecting);
+    if (!isIntersecting || reduced.matches) continue;
+    for (const source of target.querySelectorAll('.code-roll')) {
+      if (!source.parentElement.classList.contains('code-loop')) loopSource(source);
+    }
+  }
+});
+function loopSource(source) {
+  const loop = document.createElement('div');
+  loop.className = 'code-loop';
+  source.replaceWith(loop);
+  loop.append(source, source.cloneNode(true));
+}
+
+const hosts = document.querySelectorAll('.hero-stage, #work .section-heading, .constellation-intro, .journey-section .section-heading, .contact-section, .case-heading');
+hosts.forEach((host, index) => {
+  const column = sourceColumns[index % sourceColumns.length];
+  if (!column) return;
+  const field = document.createElement('div');
+  field.className = 'code-ambient';
+  field.setAttribute('aria-hidden', 'true');
+  field.inert = true;
+  const source = column.cloneNode(false);
+  // Shorter sections only need enough rows to cover their visible height.
+  for (const row of Array.from(column.children).slice(0, 32)) source.append(row.cloneNode(true));
+  host.classList.add('code-host');
+  field.append(source);
+  host.prepend(field);
+  rollingFields.observe(field);
+});
+reduced.addEventListener('change', () => {
+  for (const field of document.querySelectorAll('.code-ambient, .syntax-stage')) {
+    rollingFields.unobserve(field);
+    rollingFields.observe(field);
+  }
+});
+
 const syntaxStage=document.querySelector('.syntax-stage');
 if(syntaxStage){
-  const observer=new IntersectionObserver(([entry])=>{
-    syntaxStage.classList.toggle('is-in-view',entry.isIntersecting);
-  });
-  observer.observe(syntaxStage);
+  rollingFields.observe(syntaxStage);
   let x=0,y=0,frame=0;
   function updateBackground(){
     frame=0;

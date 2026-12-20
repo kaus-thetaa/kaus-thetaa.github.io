@@ -35,6 +35,8 @@ def head(title, description, path='/', image='og.jpg', *, noindex=False):
     if image not in SOCIAL_IMAGE_ALTS or not (ROOT / 'assets' / image).is_file():
         image = 'og.jpg'
     url = SITE_URL + path
+    case_code = ('<template id="case-code">' + syntax_field((7,)) + '</template>'
+                 if path.startswith('/projects/') else '')
     image_url = f'{SITE_URL}/assets/{image}'
     image_alt = ESC(SOCIAL_IMAGE_ALTS[image])
     robots = '<meta name="robots" content="noindex">' if noindex else ''
@@ -71,7 +73,7 @@ def head(title, description, path='/', image='og.jpg', *, noindex=False):
 <link rel="stylesheet" href="/css/style.css?v={ASSET_VERSION}">
 <link rel="stylesheet" href="/css/effects.css?v={ASSET_VERSION}">
 <link rel="stylesheet" href="/css/interactions.css?v={ASSET_VERSION}">
-</head><body><a class="skip-link" href="#main">Skip to content</a>'''
+</head><body><a class="skip-link" href="#main">Skip to content</a>{case_code}'''
 
 def nav():
     return f'''<header class="site-header shell"><a class="brand" href="/" aria-label="KC — Kaustubh Chaturvedi home">K<span>C</span><span class="brand-dot">.</span></a><span class="header-location">Independent mind.<br>Manipal, India <span id="local-time"></span></span><nav aria-label="Main navigation"><a href="/#work">Work</a><a href="/#journey">Journey</a><a href="/#about">About</a><a href="/#contact">Let’s talk {ARROW}</a></nav></header>'''
@@ -210,17 +212,32 @@ def timeline_markup():
 sculpture_source=(ROOT/'js/sculpture.js').read_text()
 sculpture_excerpt=sculpture_source[sculpture_source.index('  function easeToward'):sculpture_source.index('  function project')]
 
-def highlight(line):
-    tokens=re.split(r"(//.*|\"[^\"]*\"|'[^']*'|\b(?:const|let|function|return|if|for|of|true|false)\b|\b\d+(?:\.\d+)?\b)",line)
-    result=[]
-    for token in tokens:
-        cls='comment' if token.startswith('//') else 'string' if token.startswith(("'",'"')) else 'keyword' if token in ['const','let','function','return','if','for','of','true','false'] else 'number' if re.fullmatch(r'\d+(?:\.\d+)?',token) else 'plain'
-        result.append(f'<span class="syntax-{cls}">{ESC(token)}</span>')
-    return ''.join(result)
+syntax_token = re.compile(
+    r'(?P<comment>//.*)|(?P<string>[`][^`]*[`]|"[^"]*"|\x27[^\x27]*\x27)'
+    r'|(?P<control>\b(?:return|if|for|of|else)\b)'
+    r'|(?P<keyword>\b(?:const|let|function|true|false)\b)'
+    r'|(?P<number>\b\d+(?:\.\d+)?\b)|(?P<call>\b\w+(?=\())'
+    r'|(?P<variable>\b[A-Za-z_]\w*)'
+)
 
-def syntax_field():
-    lines=sculpture_source.splitlines()[9:41]
-    return ''.join('<div class="syntax-column">'+''.join('<div class="syntax-line">'+highlight(line)+'</div>' for line in lines[offset:]+lines[:offset])+'</div>' for offset in [0,8,16,24])
+def highlight(line):
+    parts = []
+    end = 0
+    for match in syntax_token.finditer(line):
+        parts.append(ESC(line[end:match.start()]))
+        parts.append(f'<span class="syntax-{match.lastgroup}">{ESC(match.group())}</span>')
+        end = match.end()
+    return ''.join(parts) + ESC(line[end:])
+
+def syntax_field(offsets=(0, 7, 14, 21)):
+    lines = [line.strip() for line in sculpture_source.splitlines()
+             if 8 < len(line.strip()) < 100]
+    columns = []
+    for offset in offsets:
+        rows = ''.join('<div class="syntax-line">'+highlight(line)+'</div>'
+                       for line in lines[offset:]+lines[:offset])
+        columns.append(f'<div class="syntax-column"><div class="code-roll">{rows}</div></div>')
+    return ''.join(columns)
 
 context={
  'linkedin_url':ESC(profile['linkedin']),

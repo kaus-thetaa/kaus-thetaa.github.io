@@ -14,7 +14,7 @@ const mlProjects=projects.filter(project=>project.category.includes('ML')).lengt
  page.on('pageerror',error=>errors.push(error.message));
  await page.goto('http://127.0.0.1:8000/',{waitUntil:'domcontentloaded'});
  await page.waitForSelector('#hero-title.has-particles');
- assert.equal(await page.locator('.signal-bubble').isVisible(),true);
+ assert.equal(await page.locator('.signal-bubble, .motion-toggle').count(),0);
  assert.equal(await page.locator('html').evaluate(el=>el.classList.contains('has-scroll-reveals')),true);
  assert.equal(await page.locator('#hero-title').isVisible(),true);
  for(const target of await page.locator('.scroll-reveal').all())await target.scrollIntoViewIfNeeded();
