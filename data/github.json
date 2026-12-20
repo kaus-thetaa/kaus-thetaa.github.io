@@ -1,37 +1,37 @@
 {
-  "updated": "2026-12-20T06:36:10.644Z",
+  "updated": "2026-12-20T13:59:07.665Z",
   "publicRepoCount": 12,
   "repos": [
-    {
-      "name": "kaus-thetaa",
-      "description": null,
-      "language": "Python",
-      "topics": [],
-      "stars": 0,
-      "pushed_at": "2026-12-19T10:05:56Z",
-      "url": "https://github.com/kaus-thetaa/kaus-thetaa",
-      "archived": false,
-      "latestCommit": {
-        "message": "chore: refresh LeetCode isometric graphs",
-        "date": "2026-12-19T10:05:55Z",
-        "url": "https://github.com/kaus-thetaa/kaus-thetaa/commit/8cac477ffef37bd37027cb3264aabbc550a2b63e",
-        "repo": "kaus-thetaa"
-      }
-    },
     {
       "name": "kaus-thetaa.github.io",
       "description": "Kaustubh Chaturvedi: ML, software and embedded systems portfolio",
       "language": "HTML",
       "topics": [],
       "stars": 0,
-      "pushed_at": "2026-12-19T06:29:03Z",
+      "pushed_at": "2026-12-20T13:58:50Z",
       "url": "https://github.com/kaus-thetaa/kaus-thetaa.github.io",
       "archived": false,
       "latestCommit": {
-        "message": "Update public GitHub activity",
-        "date": "2026-12-19T06:29:02Z",
-        "url": "https://github.com/kaus-thetaa/kaus-thetaa.github.io/commit/5ea3ce27090961afb75a7495e26a2a08c60e6433",
+        "message": "Stagger soft light sweeps through the animated code backgrounds",
+        "date": "2026-12-20T13:58:32Z",
+        "url": "https://github.com/kaus-thetaa/kaus-thetaa.github.io/commit/951908b2e154c768084043b4d05ef6a444e75e08",
         "repo": "kaus-thetaa.github.io"
+      }
+    },
+    {
+      "name": "kaus-thetaa",
+      "description": null,
+      "language": "Python",
+      "topics": [],
+      "stars": 0,
+      "pushed_at": "2026-12-20T10:12:02Z",
+      "url": "https://github.com/kaus-thetaa/kaus-thetaa",
+      "archived": false,
+      "latestCommit": {
+        "message": "chore: refresh LeetCode isometric graphs",
+        "date": "2026-12-20T10:12:01Z",
+        "url": "https://github.com/kaus-thetaa/kaus-thetaa/commit/39a2b86191028acd72e84ffcd2dd9007a7caf0d6",
+        "repo": "kaus-thetaa"
       }
     },
     {
