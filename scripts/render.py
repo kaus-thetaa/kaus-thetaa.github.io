@@ -21,7 +21,7 @@ def link(url, label, cls=''):
     return f'<a class="{cls}" href="{ESC(url)}" rel="noopener">{ESC(label)}{ARROW}</a>'
 
 SITE_URL = 'https://kaus-thetaa.github.io'
-ASSET_VERSION = 'portfolio-interactions-1'
+ASSET_VERSION = 'portfolio-ambient-2'
 SOCIAL_IMAGE_ALTS = {
     'og.jpg': 'Kaustubh Chaturvedi, machine learning and software. Portfolio and selected work.',
     'ai-os-og.jpg': 'AI-OS project preview',

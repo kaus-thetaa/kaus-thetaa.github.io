@@ -1,4 +1,4 @@
-import {motion, requestFrame} from './frame.js?v=portfolio-interactions-1';
+import {motion, requestFrame} from './frame.js?v=portfolio-ambient-2';
 
 export function installWorkTools(items, onSearch) {
   const toolbar = document.querySelector('.work-toolbar');

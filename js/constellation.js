@@ -1,4 +1,4 @@
-import {requestFrame as requestAnimationFrame,cancelFrame as cancelAnimationFrame} from './frame.js?v=portfolio-interactions-1';
+import {requestFrame as requestAnimationFrame,cancelFrame as cancelAnimationFrame} from './frame.js?v=portfolio-ambient-2';
 export function startConstellation(canvas,reduced){
   const context=canvas.getContext('2d');
   if(!context)return;

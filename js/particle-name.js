@@ -1,4 +1,4 @@
-import {requestFrame} from './frame.js?v=portfolio-interactions-1';
+import {requestFrame} from './frame.js?v=portfolio-ambient-2';
 
 export function particleName(title, reduced) {
   const stage = title.parentElement;

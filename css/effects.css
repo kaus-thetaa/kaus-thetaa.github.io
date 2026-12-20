@@ -309,3 +309,42 @@ html[data-motion="on"] :is(.syntax-stage.is-in-view, .code-ambient.is-in-view) .
   .code-ambient { width: 66%; font-size: 11px; }
   .hero-stage .code-ambient { width: 100%; height: 60%; }
 }
+
+/* Stagger the light across the columns while the source scrolls underneath. */
+.syntax-column { position: relative; }
+.syntax-column:nth-child(2) { --phase: -7s; }
+.syntax-column:nth-child(3), .constellation-intro { --phase: -5s; }
+.syntax-column:nth-child(4), .contact-section { --phase: -3s; }
+.hero-stage, .case-heading { --phase: -2s; }
+html[data-motion="on"] :is(.syntax-column, .code-ambient)::after {
+  content: "";
+  position: absolute;
+  inset: -32% 0 auto;
+  height: 32%;
+  background:
+    radial-gradient(ellipse 45% 2px at 40% 50%, hsl(var(--hue) 65% 79% / .38), transparent),
+    radial-gradient(ellipse at 40% 50%, hsl(var(--hue) 46% 54% / .20), hsl(var(--hue) 46% 42% / .08) 48%, transparent 72%);
+  animation: code-light 11s ease-in-out var(--phase, 0s) infinite paused;
+}
+html[data-motion="on"] :is(.syntax-stage.is-in-view .syntax-column, .code-ambient.is-in-view)::after {
+  animation-play-state: running;
+}
+@keyframes code-light {
+  0%, 78%, 100% { opacity: 0; }
+  0% { transform: translate(-8%, 0); }
+  22%, 48% { opacity: .92; }
+  78%, 100% { transform: translate(12%, 414%); }
+}
+html[data-motion="on"] .syntax-stage.is-in-view .code-loop {
+  animation-name: scroll-source, source-pulse;
+  animation-duration: var(--period, 28s), 11s;
+  animation-delay: 0s, var(--phase, 0s);
+  animation-direction: var(--direction, normal), normal;
+  animation-timing-function: linear, ease-in-out;
+}
+@keyframes source-pulse {
+  0%, 78%, 100% { opacity: .68; }
+  26%, 46% { opacity: 1; }
+}
+html[data-ambient="still"] :is(.syntax-column, .code-ambient)::after,
+html[data-ambient="still"] .code-loop { animation-play-state: paused !important; }
