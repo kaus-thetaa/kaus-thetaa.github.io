@@ -42,19 +42,6 @@ html.lenis,html.lenis body{height:auto}.lenis.lenis-smooth{scroll-behavior:auto!
 .intro-sequence.is-active .intro-sequence__line{transform:scaleX(1)}
 .intro-sequence__skip{position:absolute;right:5vw;bottom:5svh;display:flex;align-items:center;gap:14px;min-height:44px;padding:0 12px;border:0;background:transparent;color:var(--muted);font-size:11px}
 .intro-sequence__skip:hover{color:var(--text)}
-.constellation-section{display:grid;grid-template-columns:.75fr 1.25fr;align-items:center;gap:64px;padding-block:112px;}
-.constellation-intro h2{font-size:clamp(42px,5.3vw,82px);line-height:.98;letter-spacing:-.07em;margin-top:30px}
-.constellation-intro p{max-width:30ch;margin-top:28px;color:var(--muted);font-size:13px;line-height:1.75}
-.constellation-stage{position:relative;min-height:560px;isolation:isolate}
-.constellation-stage canvas{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
-.constellation-nodes{position:absolute;inset:0}
-.constellation-node{position:absolute;left:var(--node-x);top:var(--node-y);transform:translate(calc(-50% + var(--node-dx,0px)),calc(-50% + var(--node-dy,0px)));z-index:1;display:inline-flex;align-items:center;justify-content:center;min-height:46px;padding:0 18px;border:1px solid hsl(var(--hue) 7% 27.1%);border-radius:999px;background:hsl(var(--hue) 3% 6.5% / 0.91);color:var(--text);font-size:11px;white-space:nowrap;transition:color .25s,border-color .25s,background .25s}
-.constellation-node:active{transform:translate(calc(-50% + var(--node-dx,0px)),calc(-50% + var(--node-dy,0px)))}
-.constellation-node:hover,.constellation-node:focus-visible,.constellation-node[aria-pressed=true]{border-color:var(--phosphor);background:hsl(var(--hue) 14% 10%);color:var(--phosphor)}
-.constellation-social{color:var(--muted)}
-.constellation-footer{position:absolute;left:0;right:0;bottom:0;display:flex;justify-content:space-between;align-items:center;padding-top:16px;border-top:1px solid var(--line);color:var(--muted);font-size:10px}
-.constellation-footer button{min-height:44px;padding:0 4px;border:0;background:transparent;color:var(--text);font-size:11px}
-.constellation-footer button span{margin-left:12px;color:var(--phosphor)}
 .work-actions{display:flex;flex-wrap:wrap;gap:18px;margin-top:10px}
 .work-actions a{display:inline-flex;align-items:center;gap:8px;min-height:36px;color:var(--muted);font-size:10px;border-bottom:1px solid var(--line)}
 .work-actions a:hover{color:var(--phosphor);border-color:var(--phosphor)}
@@ -111,10 +98,6 @@ html.lenis,html.lenis body{height:auto}.lenis.lenis-smooth{scroll-behavior:auto!
 @keyframes surprise-beat{to{transform:translateY(-8px) rotate(12deg)}}
 @keyframes surprise-orbit{to{transform:rotate(360deg)}}
 @media(max-width:900px){
-  .constellation-section{grid-template-columns:1fr;gap:32px;padding-block:88px}
-  .constellation-intro h2{font-size:clamp(44px,8vw,72px);margin-top:20px}
-  .constellation-intro p{margin-top:16px}
-  .constellation-stage{min-height:500px}
   .code-sheet{transform:perspective(1200px) rotateY(-3deg) rotateX(2deg)}
   .code-sheet:hover,.code-sheet:focus-within{transform:perspective(1200px) rotateY(0) rotateX(0) translateY(-3px)}
 }
@@ -124,11 +107,6 @@ html.lenis,html.lenis body{height:auto}.lenis.lenis-smooth{scroll-behavior:auto!
   .intro-sequence__name>span+span{margin-left:0}
   .intro-sequence__eyebrow,.intro-sequence__role{font-size:9px}
   .intro-sequence__skip{right:16px;bottom:20px}
-  .constellation-section{padding-block:72px}
-  .constellation-stage{min-height:390px;margin-inline:-8px}
-  .constellation-node{max-width:132px;min-height:40px;padding-inline:10px;font-size:9px}
-  .constellation-footer{font-size:9px}
-  .constellation-footer button{font-size:10px}
   .plotter-readouts{gap:5px}
   .plotter-readouts>div{padding:7px 6px}
   .plotter-top,.plotter-bottom{font-size:6px}
@@ -175,11 +153,6 @@ html.has-scroll-reveals .code-section .code-sheet:hover,html.has-scroll-reveals 
 .code-live{display:inline-flex;align-items:center;gap:6px;color:hsl(var(--hue) 12% 67.8%)}
 .code-live i,.network-state i{width:6px;height:6px;border-radius:50%;background:hsl(var(--hue) 37% 66.3%);box-shadow:0 0 10px hsl(var(--hue) 37% 66.3% / 0.533)}
 .network-state{display:inline-flex;align-items:center;gap:9px;color:var(--phosphor);font:10px/1 var(--mono);letter-spacing:.04em}
-.constellation-stage{background:radial-gradient(ellipse at 48% 46%,hsl(var(--hue) 19% 17.5% / 0.4),color-mix(in srgb, hsl(var(--hue) 19% 17.5% / 0.4) 84%, transparent) 13%,color-mix(in srgb, hsl(var(--hue) 19% 17.5% / 0.4) 50%, transparent) 26%,color-mix(in srgb, hsl(var(--hue) 19% 17.5% / 0.4) 16%, transparent) 40%,transparent 53%),radial-gradient(ellipse at 88% 12%,hsl(var(--hue) 32% 13.3% / 0.333),color-mix(in srgb, hsl(var(--hue) 32% 13.3% / 0.333) 84%, transparent) 9%,color-mix(in srgb, hsl(var(--hue) 32% 13.3% / 0.333) 50%, transparent) 18%,color-mix(in srgb, hsl(var(--hue) 32% 13.3% / 0.333) 16%, transparent) 26%,transparent 35%)}
-.constellation-node{gap:9px;background:hsl(var(--hue) 11% 7.1% / 0.933);box-shadow:0 4px 18px hsl(var(--hue) 32% 3% / .2)}
-.constellation-node::before{content:'';width:5px;height:5px;flex:0 0 5px;border-radius:50%;background:var(--phosphor);box-shadow:0 0 8px hsl(var(--hue) 52% 80.4% / 0.4)}
-.constellation-node[data-hub]::before{background:var(--phosphor);box-shadow:0 0 9px hsl(var(--hue) 52% 82% / 0.6)}
-.constellation-node:hover,.constellation-node:focus-visible,.constellation-node[aria-pressed=true]{box-shadow:0 0 0 4px hsl(var(--hue) 52% 80.4% / 0.071),0 8px 26px hsl(var(--hue) 32% 3% / .46)}
 @media(max-width:900px){.code-frame .code-sheet{transform:none}}
 @media(max-width:700px){.code-frame{padding:9px}.code-windowbar{gap:9px;padding-inline:10px}.code-tabs span{padding-inline:9px}.code-frame .code-sheet pre{padding:14px 10px}.code-source{font-size:10px}}
 @scope (html[data-motion="off"]){.code-section .code-sheet,.code-section .code-sheet:hover,.code-section .code-sheet:focus-within{transform:none;transition:none}}

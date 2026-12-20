@@ -38,7 +38,7 @@
 .project-search {
   display: inline-flex;
   align-items: center;
-  padding: 0 2px;
+  flex-direction: row-reverse;
   min-width: 44px;
   border-radius: 100px;
   background: var(--graphite);
@@ -67,20 +67,20 @@
 }
 .search-toggle[aria-expanded="true"] span { transform: translateX(-2px); }
 .search-field {
-  display: grid;
-  grid-template-columns: 0fr;
+  width: 0;
+  overflow: clip;
   opacity: 0;
-  transition: grid-template-columns 320ms var(--ease), opacity 220ms ease;
+  transition: width 320ms var(--ease), opacity 220ms ease;
 }
-.search-toggle[aria-expanded="true"] + .search-field { grid-template-columns: 1fr; opacity: 1; }
+.search-toggle[aria-expanded="true"] + .search-field { width: clamp(108px, 28vw, 178px); opacity: 1; }
 .search-field input {
-  width: clamp(104px, 24vw, 178px);
+  width: 100%;
   max-width: 100%;
   min-width: 0;
   height: 34px;
-  padding: 0 4px;
+  padding: 0 4px 0 14px;
   border: 0;
-  border-radius: 8px;
+  border-radius: 20px;
   color: var(--text);
   background: transparent;
   font-size: .875rem;
@@ -215,9 +215,26 @@
 
 @media (max-width: 700px) {
   .hero-kicker { justify-content: initial; align-items: center; }
+  .project-search { flex-direction: row; }
   .work-tools { margin-left: 0; }
+  .search-field input { padding-left: 4px; font-size: 16px; }
 }
 html[data-motion="off"] { scroll-behavior: auto; }
 html[data-motion="off"] :is(.search-field, .search-toggle span, .clear-saved, .magnetic-link, .magnetic-link span, .progress-button, #surprise-video .video-shimmer) { transition: none; }
 html[data-motion="off"] :is(.saved-panel, .save-heart::after, .progress-button::after, .video-shimmer) { animation: none; }
 html[data-motion="off"] .clear-saved.is-holding::before { transform: scaleX(0); }
+
+@media (min-width: 701px) and (max-width: 900px) {
+  .work-tools { flex-basis: 100%; justify-content: flex-end; }
+}
+@media (max-width: 700px) {
+  .work-tools { flex-basis: 100%; justify-content: space-between; }
+  .search-toggle[aria-expanded="true"] + .search-field { width: min(178px, 100vw - 202px); }
+}
+.search-field input::placeholder { color: var(--muted); opacity: 1; }
+@media (max-width: 370px) {
+  .work-toolbar .filters button { padding-inline: 8px; }
+}
+@media (min-width: 901px) {
+  .work-tools { min-width: 345px; justify-content: flex-end; }
+}

@@ -1,155 +1,338 @@
-import {requestFrame as requestAnimationFrame,cancelFrame as cancelAnimationFrame} from './frame.js?v=portfolio-ambient-2';
-export function startConstellation(canvas,reduced){
-  const context=canvas.getContext('2d');
-  if(!context)return;
-  const stage=canvas.closest('.constellation-stage');
-  const nodes=[...stage.querySelectorAll('.constellation-node')];
-  const preview=document.querySelector('#network-preview');
-  const previewContent=preview.querySelector('[data-preview-content]');
-  const previews=document.querySelector('#network-project-previews').content;
-  const hub=nodes.findIndex(node=>node.hasAttribute('data-hub'));
-  const branchRoutes=new Map();
-  const routes=nodes.map((node,index)=>{
-    const branch=node.dataset.branch;
-    if(!branch)return [index];
-    const route=[...(branchRoutes.get(branch)||[hub]),index];
-    branchRoutes.set(branch,route);
-    return route;
-  });
-  let selected=-1,highlighted=-1;
-  let width=0,height=0,frame=0,visible=false,pointer=null,pulseStart=-Infinity;
-  let positions=[],edges=[],pulsePath=[];
-  const theme=getComputedStyle(canvas);
-  const accent=theme.color;
-  const hue=theme.getPropertyValue('--hue');
+import {requestFrame, cancelFrame} from './frame.js?v=portfolio-neural-1';
 
-  function measure(){
-    const bounds=stage.getBoundingClientRect();
-    width=bounds.width;
-    height=bounds.height;
-    const fixedLayout=reduced.matches||matchMedia('(max-width: 700px)').matches;
-    if(fixedLayout)pointer=null;
-    nodes.forEach(node=>{node.style.setProperty('--node-dx','0px');node.style.setProperty('--node-dy','0px');});
-    positions=nodes.map((node,index)=>{
-      const rect=node.getBoundingClientRect();
-      const phase=index*2.399;
-      const restX=fixedLayout?0:Math.sin(phase*1.3)*Math.min(width*.018,16);
-      const restY=fixedLayout?0:Math.cos(phase*1.8)*Math.min(height*.02,14);
-      node.style.setProperty('--node-dx',`${restX}px`);
-      node.style.setProperty('--node-dy',`${restY}px`);
-      return{x:rect.left-bounds.left+rect.width/2,y:rect.top-bounds.top+rect.height/2,restX,restY,dx:restX,dy:restY,vx:0,vy:0};
-    });
-    // Connect nodes within their field, beginning at the hub.
-    edges = routes.flatMap(route => route.length > 1 ? [route.slice(-2)] : []);
-    const dpr=Math.min(devicePixelRatio||1,1.5);
-    canvas.width=Math.round(width*dpr);
-    canvas.height=Math.round(height*dpr);
-    context.setTransform(dpr,0,0,dpr,0,0);
-    schedule();
-  }
+// A two-hidden-layer example with fixed weights. Split each coordinate into
+// positive and negative parts, sum the pairs, then classify by Manhattan distance.
+function forward(x, y) {
+  const split = [x, -x, y, -y].map(value => Math.max(0, value));
+  const distance = [split[0] + split[1], split[2] + split[3]];
+  // The controls move by hundredths. Keep boundary points exactly at 0.5.
+  const sum = Math.round((distance[0] + distance[1]) * 100) / 100;
+  const score = 1 / (1 + Math.exp(8 * (sum - .9)));
+  return [[x, y], split, distance, [score]];
+}
 
-  function pulseNetwork(route){
-    if(reduced.matches||!route||route.length<2)return;
-    pulsePath=route;
-    pulseStart=performance.now();
-    schedule();
-  }
+const tau = Math.PI * 2;
+function dot(ctx, x, y, radius, color) {
+  ctx.beginPath();
+  ctx.arc(x, y, radius, 0, tau);
+  ctx.fillStyle = color;
+  ctx.fill();
+}
 
-  function draw(now){
-    frame=0;
-    if(!visible)return;
-    context.clearRect(0,0,width,height);
-    let moving=false;
-    const points=positions.map((point,index)=>{
-      let targetX=point.restX,targetY=point.restY;
-      const holdingNode=nodes[index].matches(':hover,:focus-visible');
-      if(holdingNode){
-        targetX=point.dx;targetY=point.dy;point.vx*=.25;point.vy*=.25;
-      }else if(pointer&&!reduced.matches){
-        const dx=point.x+point.dx-pointer.x,dy=point.y+point.dy-pointer.y,distance=Math.hypot(dx,dy)||1;
-        const force=Math.max(0,1-distance/360)*34;
-        targetX+=dx/distance*force;
-        targetY+=dy/distance*force;
-      }
-      point.vx=(point.vx+(targetX-point.dx)*.05)*.78;
-      point.vy=(point.vy+(targetY-point.dy)*.05)*.78;
-      point.dx+=point.vx;point.dy+=point.vy;
-      if(Math.abs(targetX-point.dx)+Math.abs(targetY-point.dy)>.25)moving=true;
-      const x=point.x+point.dx,y=point.y+point.dy;
-      nodes[index].style.setProperty('--node-dx',`${point.dx.toFixed(2)}px`);
-      nodes[index].style.setProperty('--node-dy',`${point.dy.toFixed(2)}px`);
-      return{x,y};
-    });
-    const controlPoint=(a,b,index)=>{
-      const dx=b.x-a.x,dy=b.y-a.y,distance=Math.hypot(dx,dy)||1;
-      const bend=Math.sin(now*.00045+index*1.7)*Math.min(width,height)*.035;
-      return{x:(a.x+b.x)/2-dy/distance*bend,y:(a.y+b.y)/2+dx/distance*bend};
-    };
-    const phase=reduced.matches?1:(now-pulseStart)/1900;
-    const pulsing=pulsePath.length>1&&phase>=0&&phase<1;
-    context.lineWidth=.85;
-    edges.forEach(([from,to],index)=>{
-      const a=points[from],b=points[to];
-      const control=controlPoint(a,b,index);
-      const proximity=pointer?Math.max(0,1-Math.hypot((a.x+b.x)/2-pointer.x,(a.y+b.y)/2-pointer.y)/280):0;
-      context.beginPath();
-      context.moveTo(a.x,a.y);
-      context.quadraticCurveTo(control.x,control.y,b.x,b.y);
-      const route=routes[highlighted<0?selected:highlighted]||[];
-      const fromPosition=route.indexOf(from),toPosition=route.indexOf(to);
-      const connected=fromPosition>=0&&toPosition>=0&&Math.abs(fromPosition-toPosition)===1;
-      context.strokeStyle=`hsl(${hue} 38% 77% / ${connected?.68:.24+proximity*.32})`;
-      context.lineWidth=connected?1.5:.75+proximity*.7;
-      context.stroke();
-    });
-    if(pulsing){
-      const step=phase*(pulsePath.length-1);
-      const edge=Math.min(pulsePath.length-2,Math.floor(step));
-      const amount=step-edge;
-      const a=points[pulsePath[edge]],b=points[pulsePath[edge+1]];
-      const from=pulsePath[edge],to=pulsePath[edge+1];
-      const edgeIndex=edges.findIndex(([x,y])=>x===Math.min(from,to)&&y===Math.max(from,to));
-      const control=edges[edgeIndex]?.[0]===from?controlPoint(a,b,edgeIndex):controlPoint(b,a,edgeIndex);
-      const inverse=1-amount;
-      const x=inverse*inverse*a.x+2*inverse*amount*control.x+amount*amount*b.x;
-      const y=inverse*inverse*a.y+2*inverse*amount*control.y+amount*amount*b.y;
-      context.beginPath();
-      context.arc(x,y,3,0,Math.PI*2);
-      context.fillStyle=accent;
-      context.shadowColor=accent;
-      context.shadowBlur=14;
-      context.fill();
-      context.shadowBlur=0;
+function playground(lab, schedule, theme) {
+  const plane = lab.querySelector('#dnn-plane');
+  const plot = plane.getContext('2d');
+  const graph = lab.querySelector('#dnn-layers');
+  const ctx = graph.getContext('2d');
+  const inputs = [...lab.querySelectorAll('input')];
+  const result = lab.querySelector('.dnn-result output');
+  const size = plane.width, half = size / 2;
+  const field = document.createElement('canvas');
+  field.width = field.height = size;
+  const bg = field.getContext('2d');
+  const value = document.createElement('small');
+  const labels = ['Input', 'First ReLU layer', 'Second ReLU layer', 'Sigmoid'];
+  const {ink, accent, panel, muted} = theme;
+  let layers;
+  bg.fillStyle = panel;
+  bg.fillRect(0, 0, size, size);
+  for (let y = 5; y < size; y += 10) {
+    for (let x = 5; x < size; x += 10) {
+      const score = forward(x / half - 1, 1 - y / half)[3][0];
+      bg.globalAlpha = .08 + .72 * score;
+      dot(bg, x, y, 2.4, accent);
     }
-    points.forEach((point,index)=>{
-      const proximity=pointer?Math.max(0,1-Math.hypot(point.x-pointer.x,point.y-pointer.y)/150):0;
-      context.beginPath();
-      context.arc(point.x,point.y,2.4+proximity*2.6,0,Math.PI*2);
-      context.fillStyle=pulsing&&pulsePath.includes(index)?accent:proximity>.15?accent:`hsl(${hue} 13% 62%)`;
-      context.fill();
-    });
-    if(moving||pulsing||pointer)schedule();
   }
+  bg.globalAlpha = .65;
+  bg.strokeStyle = accent;
+  bg.lineWidth = 2;
+  bg.beginPath();
+  bg.moveTo(half, half * .1);
+  bg.lineTo(half * 1.9, half);
+  bg.lineTo(half, half * 1.9);
+  bg.lineTo(half * .1, half);
+  bg.closePath();
+  bg.stroke();
 
-  function schedule(){if(!frame&&visible)frame=requestAnimationFrame(draw);}
-  function move(event){
-    if(reduced.matches||matchMedia('(max-width: 700px)').matches||event.pointerType==='touch')return;
-    const bounds=stage.getBoundingClientRect();
-    pointer={x:event.clientX-bounds.left,y:event.clientY-bounds.top};
+  function update() {
+    const [x, y] = inputs.map(input => {
+      input.nextElementSibling.value = input.valueAsNumber.toFixed(2);
+      return input.valueAsNumber;
+    });
+    layers = forward(x, y);
+    graph.setAttribute('aria-label', layers.map((layer, i) =>
+      labels[i] + ' ' + layer.map(n => n.toFixed(2)).join(', ')).join('. '));
+    const score = layers[3][0];
+    result.replaceChildren(score.toFixed(3), value);
+    value.textContent = score >= .5 ? 'Inside' : 'Outside';
+    plot.drawImage(field, 0, 0);
+    const px = (1 + x) * half, py = (1 - y) * half;
+    plot.fillStyle = accent;
+    plot.fillRect(px - 1, 0, 2, size);
+    plot.fillRect(0, py - 1, size, 2);
+    dot(plot, px, py, 17, panel);
+    dot(plot, px, py, 11, accent);
     schedule();
   }
-  function leave(){pointer=null;schedule();}
-  function scroll(){pointer=null;schedule();}
-  function visibility(){visible=!document.hidden&&stage.getBoundingClientRect().bottom>0&&stage.getBoundingClientRect().top<innerHeight;if(visible)schedule();else{cancelAnimationFrame(frame);frame=0;}}
-  function preference(){if(reduced.matches){pointer=null;pulseStart=-Infinity;}measure();}
+  function drag(event) {
+    if (!plane.hasPointerCapture(event.pointerId)) return;
+    const box = plane.getBoundingClientRect();
+    inputs[0].value = 2 * (event.clientX - box.left) / box.width - 1;
+    inputs[1].value = 1 - 2 * (event.clientY - box.top) / box.height;
+    update();
+  }
+  plane.addEventListener('pointerdown', event => {
+    plane.setPointerCapture(event.pointerId);
+    drag(event);
+  });
+  plane.addEventListener('pointermove', drag);
+  inputs.forEach(input => input.addEventListener('input', update));
+  update();
 
-  const resizeObserver=new ResizeObserver(measure);
-  const intersection=new IntersectionObserver(([entry])=>{visible=entry.isIntersecting&&!document.hidden;if(visible)schedule();else{cancelAnimationFrame(frame);frame=0;}});
-  resizeObserver.observe(stage);
-  intersection.observe(stage);
-  stage.addEventListener('pointermove',move);
-  stage.addEventListener('pointerleave',leave);
-  window.addEventListener('scroll',scroll,{passive:true});
+  return function drawLayers(time) {
+    const width = graph.clientWidth, height = graph.clientHeight;
+    const ratio = Math.min(devicePixelRatio, 2);
+    if (graph.width !== Math.round(width * ratio) || graph.height !== Math.round(height * ratio)) {
+      graph.width = Math.round(width * ratio);
+      graph.height = Math.round(height * ratio);
+      ctx.setTransform(ratio, 0, 0, ratio, 0, 0);
+    }
+    ctx.clearRect(0, 0, width, height);
+    const points = layers.map((layer, i) => layer.map((v, j) => ({
+      x: (i + .5) * width / 4, y: height * (.5 + (j - (layer.length - 1) / 2) * .24), v
+    })));
+    // Only draw nonzero weights, including the two sign flips in layer one.
+    const edges = [[[0,0],[0,1],[1,2],[1,3]], [[0,0],[1,0],[2,1],[3,1]], [[0,0],[1,0]]];
+    edges.forEach((pairs, i) => pairs.forEach(([from, to]) => {
+      const a = points[i][from], b = points[i + 1][to];
+      const active = i === 0 ? b.v : a.v;
+      ctx.globalAlpha = .22 + .78 * active;
+      ctx.strokeStyle = accent;
+      ctx.lineWidth = 1 + active * 2;
+      ctx.beginPath();
+      ctx.moveTo(a.x, a.y);
+      ctx.lineTo(b.x, b.y);
+      ctx.stroke();
+      const t = time % 3 - i;
+      if (active && t >= 0 && t < 1) dot(ctx, a.x + (b.x - a.x) * t, a.y + (b.y - a.y) * t, 4, accent);
+    }));
+    ctx.globalAlpha = 1;
+    ctx.font = '500 12px ' + theme.mono;
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    const r = Math.min(height * .105, 29);
+    for (const p of points.flat()) {
+      dot(ctx, p.x, p.y, r, p.v ? accent : muted);
+      dot(ctx, p.x, p.y, r - 1.5, p.v ? ink : panel);
+      ctx.fillStyle = p.v ? accent : muted;
+      ctx.fillText(p.v.toFixed(2), p.x, p.y);
+    }
+  };
+}
+
+export function startConstellation(canvas, reduced) {
+  const ctx = canvas.getContext('2d');
+  if (!ctx) return;
+  const section = canvas.closest('#network');
+  const stage = canvas.closest('.constellation-stage');
+  const nodes = [...stage.querySelectorAll('.constellation-node')];
+  const preview = section.querySelector('#network-preview');
+  const previewContent = preview.querySelector('[data-preview-content]');
+  const previews = section.querySelector('#network-project-previews').content;
+  const modes = section.querySelector('.network-modes');
+  const orbit = section.querySelector('#project-orbit');
+  const lab = section.querySelector('#dnn');
+  const css = getComputedStyle(canvas);
+  const token = name => css.getPropertyValue('--' + name).trim();
+  const theme = {accent: token('phosphor'), panel: token('panel'), ink: token('ink'), muted: token('muted'), mono: token('mono')};
+  const green = 'hsl(' + token('hue') + ' 80% 73%)';
+  const compact = matchMedia('(max-width: 700px)');
+  let selected = -1, highlighted = -1, frame = 0, visible = false;
+  let width, height, radius, anchors, drawLayers;
+  let targetX = 0, targetY = 0, x = 0, y = 0;
+
+  // Reuse a soft light sprite for the satellites and travelling pulses.
+  const sprite = document.createElement('canvas');
+  sprite.width = sprite.height = 96;
+  const light = sprite.getContext('2d');
+  const gradient = light.createRadialGradient(48, 48, 0, 48, 48, 48);
+  for (const [offset, alpha] of [[0,1],[.08,.74],[.28,.25],[.58,.065],[1,0]]) {
+    gradient.addColorStop(offset, 'hsl(' + token('hue') + ' 88% 69% / ' + alpha + ')');
+  }
+  light.fillStyle = gradient;
+  light.fillRect(0, 0, 96, 96);
+  function glow(px, py, size) {
+    ctx.drawImage(sprite, px - size, py - size, size * 2, size * 2);
+  }
+  function measure() {
+    if (!orbit.hidden) {
+      const bounds = canvas.getBoundingClientRect();
+      width = bounds.width;
+      height = bounds.height;
+      radius = Math.min(height * .345, width * (compact.matches ? .26 : .142));
+      const ratio = Math.min(devicePixelRatio, 1.5);
+      canvas.width = Math.round(width * ratio);
+      canvas.height = Math.round(height * ratio);
+      ctx.setTransform(ratio, 0, 0, ratio, 0, 0);
+      nodes.forEach(node => node.style.setProperty('--node-dx', '0px'));
+      anchors = nodes.map(node => {
+        const icon = node.querySelector('svg').getBoundingClientRect();
+        return {x: icon.left + icon.width / 2 - bounds.left, y: icon.top + icon.height / 2 - bounds.top};
+      });
+      x = y = 0;
+    }
+    schedule();
+  }
+
+  // Latitudes ripple independently, giving the point cloud a folded surface.
+  const bands = 36, samples = 80;
+  const angles = Array.from({length: samples}, (_, i) => i * tau / samples);
+  const rings = Array.from({length: bands}, (_, i) => {
+    const latitude = Math.PI * ((i + .5) / bands - .5);
+    return {r: Math.cos(latitude), y: Math.sin(latitude)};
+  });
+  function sphere(t, active) {
+    const tilt = .42 + y * .45 + Math.sin(t * .5) * .09;
+    const cosine = Math.cos(tilt), sine = Math.sin(tilt);
+    ctx.rotate(-.36 + x * .27);
+    ctx.globalAlpha = .32;
+    glow(0, 0, radius * 1.9);
+    const phase = t * .33 + x * .75;
+    const samplesXZ = angles.map(a => [Math.cos(a + phase), Math.sin(a + phase), Math.sin(3*a + t*.68)]);
+    const points = [[], [], [], []];
+    const sparks = [];
+    ctx.strokeStyle = green;
+    ctx.lineWidth = .65;
+    ctx.beginPath();
+    rings.forEach((ring, j) => {
+      samplesXZ.forEach(([u, v, wave], i) => {
+        const ripple = .105 * wave * ring.r + .047 * Math.cos(j * .46 + v * 4 - t);
+        const scale = radius * (1 + ripple);
+        const z = ring.r * v;
+        const depth = z * cosine + ring.y * sine;
+        const px = u * ring.r * scale;
+        const py = (ring.y * cosine - z * sine + ripple * .7) * scale;
+        const bucket = Math.min(3, Math.max(0, Math.floor(2 + depth * 1.7 + ripple * 4)));
+        points[bucket].push(px, py);
+        if (i === 0) ctx.moveTo(px, py);
+        else ctx.lineTo(px, py);
+        if ((j * 17 + i * 7) % 97 === 0 && depth > -.2) sparks.push([px, py]);
+      });
+      ctx.closePath();
+    });
+    ctx.globalAlpha = .17;
+    ctx.stroke();
+    ctx.fillStyle = theme.accent;
+    points.forEach((list, i) => {
+      const size = (.7 + i * .48) * Math.min(1.15, radius / 125);
+      ctx.globalAlpha = [.2,.39,.72,1][i];
+      ctx.beginPath();
+      for (let k = 0; k < list.length; k += 2) ctx.rect(list[k], list[k+1], size, size);
+      ctx.fill();
+    });
+    ctx.globalAlpha = .8;
+    for (const [px, py] of sparks) glow(px, py, 13);
+    for (let i = 0; i < 3; i++) {
+      ctx.save();
+      ctx.rotate([-.33, .8, .19][i] + .1 * Math.sin(t * .35 + i));
+      const a = radius * (1.55 - .12 * i), b = radius * (.34 + .17 * i);
+      ctx.globalAlpha = active >= 0 && i === (active >> 1) ? .83 : .36;
+      ctx.beginPath();
+      ctx.ellipse(0, 0, a, b, 0, 0, tau);
+      ctx.stroke();
+      const angle = t * (.43 + .11 * i) + i * 2.1;
+      const sx = a * Math.cos(angle), sy = b * Math.sin(angle);
+      ctx.globalAlpha = 1;
+      glow(sx, sy, 22);
+      dot(ctx, sx, sy, 2.6, theme.accent);
+      ctx.restore();
+    }
+  }
+
+  function draw(now) {
+    frame = 0;
+    if (!visible) return;
+    const t = reduced.matches ? 0 : now / 1000;
+    if (!lab.hidden) {
+      drawLayers(t);
+    } else {
+      const active = highlighted >= 0 ? highlighted : selected;
+      const previous = x;
+      x += (targetX - x) * .08;
+      y += (targetY - y) * .08;
+      ctx.clearRect(0, 0, width, height);
+      const cx = width / 2 + x * radius * .12, cy = height / 2 + y * radius * .09;
+      ctx.save();
+      ctx.translate(cx, cy);
+      ctx.strokeStyle = green;
+      if (!compact.matches) anchors.forEach((p, i) => {
+        const hot = i === active;
+        const dx = x * (i % 2 ? 6 : 8);
+        if (Math.abs(previous - x) > .0001) nodes[i].style.setProperty('--node-dx', dx.toFixed(2) + 'px');
+        const a = p.x + dx - cx, b = p.y - cy;
+        const end = Math.sign(a) * radius * .73, bottom = (Math.floor(i / 2) - 1) * radius * .52;
+        const mid = (a + end) / 2;
+        ctx.globalAlpha = hot ? .92 : .38;
+        ctx.lineWidth = hot ? 1.6 : 1;
+        ctx.beginPath();
+        ctx.moveTo(a, b);
+        ctx.bezierCurveTo(mid, b, mid, bottom, end, bottom);
+        ctx.stroke();
+        const s = (t * .35 + i * .39) % 1, q = 1 - s;
+        const px = a*q*q*q + 3*mid*q*s + end*s*s*s;
+        const py = b*q*q*(1+2*s) + bottom*s*s*(3-2*s);
+        ctx.globalAlpha = hot ? 1 : .78;
+        glow(px, py, hot ? 26 : 13);
+        dot(ctx, px, py, hot ? 3 : 1.8, theme.accent);
+      });
+      sphere(t, active);
+      ctx.restore();
+    }
+    if (!reduced.matches) schedule();
+  }
+  function schedule() { if (!frame && visible) frame = requestFrame(draw); }
+  function reset() { targetX = targetY = 0; }
+  function visibility() {
+    const rect = (lab.hidden ? stage : lab).getBoundingClientRect();
+    visible = !document.hidden && rect.bottom > 0 && rect.top < innerHeight;
+    if (visible) schedule();
+    else { cancelFrame(frame); frame = 0; }
+  }
+  const intersection = new IntersectionObserver(visibility);
+  const resize = new ResizeObserver(measure);
+  for (const host of [stage, lab]) {
+    intersection.observe(host);
+    resize.observe(host);
+  }
+  document.fonts.ready.then(measure);
+  document.addEventListener('visibilitychange', visibility);
+  reduced.addEventListener('change', () => { reset(); measure(); });
+  stage.addEventListener('pointermove', event => {
+    if (reduced.matches || event.pointerType === 'touch' || compact.matches) return;
+    const bounds = stage.getBoundingClientRect();
+    targetX = 2 * (event.clientX - bounds.left) / width - 1;
+    targetY = 2 * (event.clientY - bounds.top) / height - 1;
+  });
+  stage.addEventListener('pointerleave', reset);
+  modes.hidden = false;
+  section.querySelector('[data-lab-hint]').hidden = false;
+  for (const button of modes.children) {
+    button.addEventListener('click', () => {
+      const demo = button.getAttribute('aria-controls') === lab.id;
+      if (demo === orbit.hidden) return;
+      for (const item of modes.children) item.setAttribute('aria-pressed', String(item === button));
+      orbit.hidden = demo;
+      lab.hidden = !demo;
+      preview.hidden = true;
+      nodes[selected]?.setAttribute('aria-expanded', 'false');
+      selected = highlighted = -1;
+      if (demo) drawLayers ||= playground(lab, schedule, theme);
+      reset();
+      measure();
+      visibility();
+    });
+  }
+  measure();
   nodes.forEach((node,index)=>{
     const highlight=()=>{highlighted=index;schedule();};
     const clear=()=>{if(!node.matches(':hover,:focus-visible')){highlighted=-1;schedule();}};
@@ -170,7 +353,6 @@ export function startConstellation(canvas,reduced){
       node.setAttribute('aria-expanded','true');
       previewContent.replaceChildren(project.cloneNode(true));
       preview.hidden=false;
-      pulseNetwork(routes[index]);
       schedule();
       preview.querySelector('h3').focus({preventScroll:true});
       preview.scrollIntoView({block:'nearest',behavior:reduced.matches?'instant':'smooth'});
@@ -186,21 +368,4 @@ export function startConstellation(canvas,reduced){
     node.scrollIntoView({block:'nearest',behavior:reduced.matches?'instant':'smooth'});
     schedule();
   });
-  document.addEventListener('visibilitychange',visibility);
-  reduced.addEventListener('change',preference);
-  const pulseTimer=window.setInterval(()=>{
-    if(visible&&!document.hidden&&!reduced.matches)pulseNetwork(routes[selected]||routes.findLast(route=>route.length>3));
-  },6000);
-  measure();
-  return()=>{
-    clearInterval(pulseTimer);
-    resizeObserver.disconnect();
-    intersection.disconnect();
-    cancelAnimationFrame(frame);
-    stage.removeEventListener('pointermove',move);
-    stage.removeEventListener('pointerleave',leave);
-    window.removeEventListener('scroll',scroll);
-    document.removeEventListener('visibilitychange',visibility);
-    reduced.removeEventListener('change',preference);
-  };
 }

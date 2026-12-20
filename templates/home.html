@@ -12,7 +12,7 @@ $nav
     <div class="work-tools" hidden>
       <form class="project-search" role="search" aria-label="Search selected work">
         <button type="button" class="search-toggle" aria-label="Search projects" aria-expanded="false" aria-controls="work-search-field"><span aria-hidden="true"></span></button>
-        <div class="search-field" id="work-search-field" inert><input type="search" id="work-search" aria-label="Search selected work" placeholder="Search projects" autocomplete="off"></div>
+        <div class="search-field" id="work-search-field" inert><input type="search" id="work-search" aria-label="Search selected work" placeholder="Search" autocomplete="off"></div>
       </form>
       <div class="saved-projects">
         <button class="saved-trigger" type="button" popovertarget="saved-panel" aria-controls="saved-panel" aria-expanded="false"><span>Saved projects</span></button>
@@ -45,33 +45,60 @@ $nav
 <section class="intro-section shell" id="about"><figure class="about-portrait"><img src="/assets/photos/portrait.webp" alt="Kaustubh seated among purple flowers outdoors" width="1200" height="1600" loading="lazy" decoding="async"><figcaption>A little about me</figcaption></figure><div><h2>An engineer’s mind.<br>A creator’s eye.</h2><div class="intro-columns"><p>I’m a Computer Science & Engineering student at MIT Manipal, building across local AI, learning systems and software that does something useful.</p><p>I help build rockets with thrustMIT. I also lead marketing at AIESEC in M.A.H.E. and share a little of college life as @itskaustheta. Different outlets, same curiosity.</p></div></div></section>
 <section class="constellation-section shell" id="network" aria-labelledby="network-title">
   <div class="constellation-intro">
-    <span class="section-index">A few connected dots</span>
-    <h2 id="network-title">Good work<br>is a team sport.</h2>
-    <p>Select a project to preview it, or choose a field to filter the work.</p>
-  </div>
-  <div class="constellation-stage">
-    <canvas id="constellation" aria-hidden="true"></canvas>
-    <div class="constellation-nodes" role="group" aria-label="Projects, skills, roles and social links">
-      <button class="constellation-node" data-branch="ml" style="--node-x:18%;--node-y:9%" type="button" data-filter="ML" aria-pressed="false">Machine learning</button>
-      <button class="constellation-node" data-branch="software" style="--node-x:49%;--node-y:6%" type="button" data-filter="Software" aria-pressed="false">Software</button>
-      <button class="constellation-node" data-branch="embedded" style="--node-x:82%;--node-y:11%" type="button" data-filter="Embedded" aria-pressed="false">Embedded</button>
-      <a class="constellation-node" data-branch="ml" style="--node-x:25%;--node-y:21%" href="/projects/ai-os/">AI-OS</a>
-      <a class="constellation-node" data-branch="software" style="--node-x:58%;--node-y:18%" href="/projects/stockbin/">Stockbin</a>
-      <a class="constellation-node" data-branch="embedded" style="--node-x:77%;--node-y:24%" href="/projects/digicam/">Digicam</a>
-      <a class="constellation-node" data-branch="software" style="--node-x:53%;--node-y:31%" href="/projects/veilrelay/">VeilRelay</a>
-      <button class="constellation-node" data-branch="embedded" style="--node-x:82%;--node-y:37%" type="button" data-filter="Flight" aria-pressed="false">Flight systems</button>
-      <a class="constellation-node" data-hub style="--node-x:50%;--node-y:44%" href="#about">Kaustubh</a>
-      <a class="constellation-node" data-branch="embedded" style="--node-x:77%;--node-y:49%" href="#journey">thrustMIT</a>
-      <a class="constellation-node" data-branch="people" style="--node-x:19%;--node-y:60%" href="#journey">MIT Manipal</a>
-      <a class="constellation-node" data-branch="people" style="--node-x:56%;--node-y:62%" href="#journey">AIESEC</a>
-      <a class="constellation-node" data-branch="embedded" style="--node-x:82%;--node-y:57%" href="/projects/tmit-plotter/">tMIT Plotter</a>
-      <a class="constellation-node" data-branch="people" style="--node-x:25%;--node-y:73%" href="#journey">NCC</a>
-      <a class="constellation-node" data-branch="creative" style="--node-x:49%;--node-y:69%" href="$zanskar_url">Zanskar</a>
-      <a class="constellation-node" data-branch="embedded" style="--node-x:78%;--node-y:74%" href="/projects/ground-station/">Ground Station</a>
-      <a class="constellation-node" data-branch="creative" style="--node-x:18%;--node-y:83%" href="https://github.com/kaus-thetaa">GitHub</a>
-      <a class="constellation-node" data-branch="people" style="--node-x:54%;--node-y:81%" href="$linkedin_url">LinkedIn</a>
-      <a class="constellation-node" data-branch="creative" style="--node-x:82%;--node-y:83%" href="https://instagram.com/itskaustheta">Instagram</a>
+    <div>
+      <span class="section-index">AI / ML &nbsp;·&nbsp; Software &nbsp;·&nbsp; Embedded systems</span>
+      <h2 id="network-title">Code in orbit<span>.</span></h2>
     </div>
+    <div class="network-modes" role="group" aria-label="Network view" hidden>
+      <button type="button" aria-pressed="true" aria-controls="project-orbit"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"/><ellipse cx="12" cy="12" rx="11" ry="5" transform="rotate(-35 12 12)"/></svg>Project map</button>
+      <button type="button" aria-pressed="false" aria-controls="dnn"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7l8 5-8 5m8-5 8-5m-8 5 8 5"/><circle cx="4" cy="7" r="2"/><circle cx="4" cy="17" r="2"/><circle cx="20" cy="7" r="2"/><circle cx="20" cy="17" r="2"/><circle cx="12" cy="12" r="2"/></svg>DNN playground</button>
+    </div>
+  </div>
+  <div id="project-orbit">
+    <p class="network-hint">Select a project to explore it.<span hidden data-lab-hint> Or try a deep neural network in the playground.</span></p>
+    <div class="constellation-stage">
+      <canvas id="constellation" aria-hidden="true"></canvas>
+      <div class="constellation-nodes" role="group" aria-label="Project previews">
+        <a class="constellation-node" href="/projects/ai-os/"><span>AI-OS<small>Local AI · Python</small></span><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="5" width="14" height="14" rx="3"/><path d="M9 2v3m6-3v3M9 19v3m6-3v3M2 9h3m-3 6h3m14-6h3m-3 6h3M9 9h6v6H9z"/></svg></a>
+        <a class="constellation-node" href="/projects/digicam/"><span>Digicam<small>ESP32-CAM · C++</small></span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h4l2-3h6l2 3h4q1 0 1 2v10q0 2-2 2H4q-2 0-2-2V8q0-2 1-2Z"/><circle cx="12" cy="13" r="4"/></svg></a>
+        <a class="constellation-node" href="/projects/veilrelay/"><span>VeilRelay<small>AI privacy · FastAPI</small></span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m12 2 9 4v6q-1 7-9 10Q4 19 3 12V6ZM8 12l3 3 5-6"/></svg></a>
+        <a class="constellation-node" href="/projects/tmit-plotter/"><span>tMIT Plotter<small>Telemetry · TypeScript</small></span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12h5l3-9 4 18 3-9h5"/></svg></a>
+        <a class="constellation-node" href="/projects/stockbin/"><span>Stockbin<small>Inventory · Web UI</small></span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m12 2 10 5v10l-10 5-10-5V7ZM2 7l10 5 10-5M12 12v10M7 4.5l10 5"/></svg></a>
+        <a class="constellation-node" href="/projects/ground-station/"><span>Ground Station<small>Flight · PyQt6</small></span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 5a9 9 0 0 0 13 13ZM12 12l6-6m-8 12-3 4h11m-5-3 2 3M16 2a6 6 0 0 1 6 6"/></svg></a>
+      </div>
+    </div>
+  </div>
+  <div id="dnn" hidden>
+    <p class="network-hint">Drag the point to test a small deep neural network. Two hidden layers decide whether it’s inside the diamond.</p>
+    <div class="dnn-lab">
+      <div class="dnn-controls">
+        <canvas id="dnn-plane" width="480" height="480" aria-hidden="true"></canvas>
+        <label>X<input type="range" min="-1" max="1" step="0.01" value="0.36" aria-label="X coordinate"><output></output></label>
+        <label>Y<input type="range" min="-1" max="1" step="0.01" value="0.21" aria-label="Y coordinate"><output></output></label>
+      </div>
+      <div class="dnn-graph">
+        <canvas id="dnn-layers" role="img"></canvas>
+        <div><span>Input</span><span>ReLU</span><span>ReLU</span><span>Sigmoid</span></div>
+      </div>
+      <div class="dnn-result">
+        <span>Model output</span>
+        <output aria-live="polite"></output>
+        <p>Fixed example weights. A score of 0.5 or higher counts as inside.</p>
+        <a href="/js/constellation.js">Read the JavaScript $arrow</a>
+      </div>
+    </div>
+  </div>
+  <div class="network-links">
+    <div role="group" aria-label="Filter selected work by field">
+      <button type="button" data-filter="ML" aria-pressed="false">Machine learning</button>
+      <button type="button" data-filter="Software" aria-pressed="false">Software</button>
+      <button type="button" data-filter="Embedded" aria-pressed="false">Embedded</button>
+      <button type="button" data-filter="Flight" aria-pressed="false">Flight systems</button>
+    </div>
+    <details><summary>More connections</summary><div>
+      <a href="#about">Kaustubh</a><a href="#journey">MIT Manipal</a><a href="#journey">thrustMIT</a><a href="#journey">AIESEC</a><a href="#journey">NCC</a><a href="$zanskar_url">Zanskar</a>
+      <a href="https://github.com/kaus-thetaa">GitHub</a><a href="$linkedin_url">LinkedIn</a><a href="https://instagram.com/itskaustheta">Instagram</a>
+    </div></details>
   </div>
   <div class="network-preview" id="network-preview" hidden aria-label="Project preview">
     <div data-preview-content></div>

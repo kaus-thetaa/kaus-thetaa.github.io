@@ -1,4 +1,4 @@
-import {motion, requestFrame} from './frame.js?v=portfolio-ambient-2';
+import {motion, requestFrame} from './frame.js?v=portfolio-neural-1';
 
 export function installWorkTools(items, onSearch) {
   const toolbar = document.querySelector('.work-toolbar');
@@ -43,19 +43,34 @@ export function installWorkTools(items, onSearch) {
   function expand(open) {
     searchToggle.setAttribute('aria-expanded', String(open));
     field.inert = !open;
-    if (open) input.focus({preventScroll: true});
-    else {
+  }
+  function closeSearch() {
+    if (input.value) {
       input.value = '';
       onSearch('');
-      searchToggle.focus();
     }
+    expand(false);
+    searchToggle.focus({preventScroll: true});
   }
-  searchToggle.addEventListener('click', () => expand(field.inert));
+  function collapseEmpty() {
+    if (!input.value && document.activeElement !== input) expand(false);
+  }
+  search.addEventListener('pointerenter', event => {
+    if (event.pointerType === 'mouse') expand(true);
+  });
+  search.addEventListener('pointerleave', collapseEmpty);
+  search.addEventListener('focusout', event => {
+    if (!search.contains(event.relatedTarget) && !input.value) expand(false);
+  });
+  searchToggle.addEventListener('click', () => {
+    expand(true);
+    input.focus({preventScroll: true});
+  });
   search.addEventListener('submit', event => event.preventDefault());
   search.addEventListener('keydown', event => {
     if (event.key === 'Escape' && !field.inert) {
       event.preventDefault();
-      expand(false);
+      closeSearch();
     }
   });
   input.addEventListener('input', () => onSearch(input.value));
