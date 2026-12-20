@@ -1,61 +1,88 @@
-// An illustrative neural network, not a trained model or project result.
-import {requestFrame as requestAnimationFrame,cancelFrame as cancelAnimationFrame} from './frame.js?v=portfolio-neural-1';
+import {requestFrame, cancelFrame} from './frame.js?v=portfolio-syntax-map-1';
+
 export function startSculpture(canvas, reduced) {
   const ctx = canvas.getContext('2d');
   if (!ctx) return;
-  let width=0, height=0, frame=0, visible=true, x=0, y=0, targetX=0, targetY=0, pulseStart=-Infinity;
-  const stage=canvas.closest('.hero-stage');
-  const layers=[4,7,7,4,2];
-  const nodes=layers.flatMap((count,layer)=>Array.from({length:count},(_,i)=>({layer,position:[(layer-2)*.8,(i-(count-1)/2)*.35,Math.sin(i*2.4+layer)*.4]})));
+  const stage = canvas.closest('.hero-stage');
+  const style = getComputedStyle(canvas);
+  const colors = ['--keyword', '--variable', '--control', '--string'].map(key =>
+    style.getPropertyValue(key).trim());
+  let width, height, scale, visible = false, frame = 0;
+  let x = 0, y = 0, targetX = 0, targetY = 0;
+
   function easeToward(current, target) {
     return current + (target - current) * .08;
   }
-  function sendSignal() {
-    pulseStart = performance.now();
+
+  function peak(position, center, spread) {
+    const distance = (position - center) / spread;
+    return Math.exp(-distance * distance);
+  }
+
+  function draw(now) {
+    frame = 0;
+    if (!visible || document.hidden) return;
+    const time = reduced.matches ? 0 : now * .00038;
+    x = easeToward(x, targetX);
+    y = easeToward(y, targetY);
+    ctx.clearRect(0, 0, width, height);
+    const rows = width < 420 ? 36 : 52;
+    const steps = Math.ceil(width / 4);
+    const sway = Math.sin(time) * .048 + x * .075;
+    const lift = .39 + Math.cos(time * .8) * .04 - y * .09;
+    for (let row = 0; row <= rows; row++) {
+      const depth = row / rows;
+      const phase = Math.PI * depth;
+      const crest = .56 + .15 * Math.cos(phase * 1.4 + time * .36) + sway;
+      const gain = lift * Math.sin(phase);
+      const drift = .045 * Math.sin(phase * 2 + time * .5);
+      const base = height * .5 + scale * (.28 * depth - .045);
+      ctx.beginPath();
+      for (let i = 0; i <= steps; i++) {
+        const u = i / steps;
+        const ridge = gain * peak(u, crest, .125 + depth * .065);
+        const shoulder = .13 * peak(u, .27 + depth * .13 + drift, .14);
+        const fold = .085 * Math.sin(10 * u + phase * 1.7 - time) * Math.sin(Math.PI * u);
+        ctx.lineTo(u * width, base - scale * (ridge + shoulder + fold));
+      }
+      ctx.strokeStyle = colors[Math.floor(depth * (colors.length - .01))];
+      ctx.globalAlpha = (.26 + .48 * Math.sin(phase)) * (row % 4 ? .76 : 1);
+      ctx.lineWidth = row % 4 ? .9 : 1.2;
+      ctx.stroke();
+    }
+    if (!reduced.matches) schedule();
+  }
+  function schedule() {
+    if (!frame && visible && !document.hidden) frame = requestFrame(draw);
+  }
+  function resize() {
+    const bounds = canvas.getBoundingClientRect();
+    width = bounds.width;
+    height = bounds.height;
+    scale = Math.min(width, height * 1.1);
+    const ratio = Math.min(devicePixelRatio, 1.5);
+    canvas.width = Math.round(width * ratio);
+    canvas.height = Math.round(height * ratio);
+    ctx.setTransform(ratio, 0, 0, ratio, 0, 0);
     schedule();
   }
-  function project(node) {
-    const [a,b,c]=node.position, angle=x*.7-.28, tilt=y*.5;
-    const px=a*Math.cos(angle)+c*Math.sin(angle), z=c*Math.cos(angle)-a*Math.sin(angle);
-    const py=b*Math.cos(tilt)-z*Math.sin(tilt), depth=4/(4+z*.3);
-    const scale=Math.min(width/4.5,height/3.3);
-    return {x:width*.5+px*scale*depth,y:height*.47+py*scale*depth,layer:node.layer};
-  }
-  const theme = getComputedStyle(canvas);
-  const panel = theme.getPropertyValue('--panel').trim();
-  const accent = theme.color;
-  const hue = theme.getPropertyValue('--hue');
-  function draw(now) {
-    frame=0;
-    if(!visible) return;
-    x=reduced.matches?0:easeToward(x,targetX);y=reduced.matches?0:easeToward(y,targetY);
-    ctx.clearRect(0,0,width,height);
-    const points=nodes.map(project), phase=(now-pulseStart)/1500;
-    ctx.beginPath();
-    ctx.strokeStyle=`hsl(${hue} 16% 70% / .25)`;
-    ctx.lineWidth=.8;
-    for(const a of points) for(const b of points) if(b.layer===a.layer+1){
-      ctx.moveTo(a.x,a.y);ctx.lineTo(b.x,b.y);
-    }
-    ctx.stroke();
-    const pulsing=!reduced.matches&&phase>=0&&phase<1;
-    for(const a of points) for(const b of points) if(b.layer===a.layer+1){
-      const local=phase*5-a.layer;
-      if(pulsing&&local>=0&&local<=1){ctx.beginPath();ctx.arc(a.x+(b.x-a.x)*local,a.y+(b.y-a.y)*local,1.8,0,Math.PI*2);ctx.fillStyle=accent;ctx.fill();}
-    }
-    for(const p of points){const lit=pulsing&&Math.abs(phase*5-p.layer)<.22;ctx.beginPath();ctx.arc(p.x,p.y,lit?6:4,0,Math.PI*2);ctx.fillStyle=lit?accent:panel;ctx.fill();ctx.strokeStyle=lit?accent:`hsl(${hue} 12% 62%)`;ctx.lineWidth=1.1;ctx.stroke();}
-    ctx.font='500 12px Geist, sans-serif';ctx.fillStyle=`hsl(${hue} 6% 65%)`;ctx.textAlign='center';
-    if(width>450) ['Input','Hidden layers','Output'].forEach((label,i)=>{const p=project({position:[(i-1)*1.6,1.55,0]});ctx.fillText(label,p.x,p.y);});
-    if(pulsing||Math.abs(x-targetX)+Math.abs(y-targetY)>.002&&!reduced.matches)schedule();
-  }
-  function schedule(){if(!frame&&visible)frame=requestAnimationFrame(draw);}
-  function resize(){const r=canvas.getBoundingClientRect();width=r.width;height=r.height;const dpr=Math.min(devicePixelRatio||1,1.5);canvas.width=Math.round(width*dpr);canvas.height=Math.round(height*dpr);ctx.setTransform(dpr,0,0,dpr,0,0);schedule();}
-  const resizeObserver=new ResizeObserver(resize);resizeObserver.observe(canvas);
-  const intersection=new IntersectionObserver(entries=>{visible=entries[0].isIntersecting;if(visible)schedule();else {cancelAnimationFrame(frame);frame=0;}});intersection.observe(canvas);
-  function move(e){if(reduced.matches||e.pointerType==='touch')return;const r=stage.getBoundingClientRect();targetX=((e.clientX-r.left)/r.width-.5)*2;targetY=((e.clientY-r.top)/r.height-.5)*2;schedule();}
-  function leave(){targetX=0;targetY=0;schedule();}
-  function preference(){x=y=targetX=targetY=0;pulseStart=-Infinity;schedule();}
-  const pulseTimer=window.setInterval(()=>{if(visible&&!document.hidden&&!reduced.matches)sendSignal();},6000);
-  stage.addEventListener('pointermove',move);stage.addEventListener('pointerleave',leave);reduced.addEventListener('change',preference);
+  new ResizeObserver(resize).observe(canvas);
+  new IntersectionObserver(([entry]) => {
+    visible = entry.isIntersecting;
+    if (visible) schedule();
+    else { cancelFrame(frame); frame = 0; }
+  }).observe(canvas);
+  stage.addEventListener('pointermove', event => {
+    if (reduced.matches || event.pointerType === 'touch') return;
+    const bounds = stage.getBoundingClientRect();
+    targetX = 2 * (event.clientX - bounds.left) / bounds.width - 1;
+    targetY = 2 * (event.clientY - bounds.top) / bounds.height - 1;
+  });
+  stage.addEventListener('pointerleave', () => { targetX = targetY = 0; });
+  reduced.addEventListener('change', () => {
+    x = y = targetX = targetY = 0;
+    schedule();
+  });
+  document.addEventListener('visibilitychange', schedule);
   resize();
 }

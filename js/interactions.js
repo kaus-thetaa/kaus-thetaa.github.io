@@ -1,4 +1,4 @@
-import {motion, requestFrame} from './frame.js?v=portfolio-neural-1';
+import {motion, requestFrame} from './frame.js?v=portfolio-syntax-map-1';
 
 export function installWorkTools(items, onSearch) {
   const toolbar = document.querySelector('.work-toolbar');

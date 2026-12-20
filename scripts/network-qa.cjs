@@ -39,7 +39,7 @@ async function run(browser) {
   assert(await input.evaluate(el => el.matches(':focus')));
   await page.keyboard.press('Tab');
   await checkWidth(false);
-  await page.getByRole('link', {name:'Lab', exact:true}).click();
+  await page.getByRole('link', {name:'Map', exact:true}).click();
   await page.waitForTimeout(950);
   const nodes = page.locator('.constellation-node');
   for (const node of await nodes.all()) {
@@ -51,19 +51,16 @@ async function run(browser) {
     await preview.locator('.network-back').evaluate(el => el.click());
     assert(await node.evaluate(el => el.matches(':focus')));
   }
-  await page.getByRole('button', {name: 'DNN playground'}).click();
-  const plane = page.locator('#dnn-plane');
-  const output = page.locator('.dnn-result output');
-  await plane.click({position: {x: 5, y: 5}});
-  assert.match(await output.innerText(), /Outside/);
-  await plane.click();
-  assert.match(await output.innerText(), /Inside/);
-  await page.locator('#dnn input').first().press('End');
-  assert.match(await output.innerText(), /Outside/);
+  const fields = page.locator('.map-fields button');
+  for (const field of await fields.all()) {
+    const category = await field.getAttribute('data-filter');
+    await field.focus();
+    const matched = await page.locator('.constellation-node.is-connected').count();
+    assert.equal(matched, await page.locator('.work-item[data-categories~="' + category + '"]').count());
+  }
   const audit = await new Axe({page}).include('#network').withTags(['wcag2a','wcag2aa','wcag21aa']).analyze();
   assert.deepEqual(audit.violations.map(v => [v.id, v.nodes.map(n => n.target)]), []);
   await page.emulateMedia({reducedMotion: 'reduce'});
-  await page.locator('[aria-controls="project-orbit"]').click();
   const canvas = page.locator('#constellation');
   await page.waitForTimeout(300);
   const before = await canvas.evaluate(el => el.toDataURL());
@@ -84,7 +81,7 @@ async function run(browser) {
   await mobile.locator('#work-title').tap();
   assert.equal(await mobile.locator('.search-toggle').getAttribute('aria-expanded'), 'false');
   assert.deepEqual(errors, []);
-  console.log('Search, project previews, DNN, accessibility, reduced motion and viewport checks passed.');
+  console.log('Search, project previews, field connections, accessibility, reduced motion and viewport checks passed.');
 }
 
 (async () => {

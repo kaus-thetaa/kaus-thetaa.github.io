@@ -201,9 +201,7 @@ code, pre, .syntax-field {
 .hero-quote q::after {
   position: absolute;
 }
-.hero-quote q::before, .hero-quote q::after {
-  color: var(--phosphor);
-}
+.hero-quote q::before, .hero-quote q::after { color: var(--string); }
 .header-location, .site-header nav a, .hero-kicker, .hero-bottom > p,
 .section-index, .filters button, #project-count, .work-category, .work-meta > p,
 .rail-label, .journey-date, .journey-category, .contact-top,
@@ -224,18 +222,24 @@ code, pre, .syntax-field {
 
 }
 
-.hero-sculpture canvas { color: var(--phosphor); }
+.hero-sculpture canvas {
+  color: var(--phosphor);
+  mask-image: radial-gradient(ellipse 50% 60% at 50% 50%, black 35%, #000e 48%, #0008 72%, #0002 90%, transparent 100%);
+}
+@media(max-width: 700px) {
+  .hero-stage .hero-sculpture { right: 0; top: 164px; height: 240px; }
+}
 html[data-ambient="still"] .particle-name { display: none; }
 html[data-ambient="still"] .hero-stage .particle-title-active { color: var(--text); }
 html[data-ambient="still"] .hero-stage .particle-title-active .title-period { color: var(--phosphor); }
 
 /* Dark+ syntax colors are confined to source code. */
-:is(.syntax-field, .ideas-code, .code-ambient) .syntax-keyword { color: #569cd6; }
-:is(.syntax-field, .ideas-code, .code-ambient) .syntax-control { color: #c586c0; }
-:is(.syntax-field, .ideas-code, .code-ambient) .syntax-variable { color: #9cdcfe; }
-:is(.syntax-field, .ideas-code, .code-ambient) .syntax-call { color: #dcdcaa; }
-:is(.syntax-field, .ideas-code, .code-ambient) .syntax-string { color: #ce9178; }
-:is(.syntax-field, .ideas-code, .code-ambient) .syntax-number { color: #b5cea8; }
+:is(.syntax-field, .ideas-code, .code-ambient) .syntax-keyword { color: var(--keyword); }
+:is(.syntax-field, .ideas-code, .code-ambient) .syntax-control { color: var(--control); }
+:is(.syntax-field, .ideas-code, .code-ambient) .syntax-variable { color: var(--variable); }
+:is(.syntax-field, .ideas-code, .code-ambient) .syntax-call { color: var(--call); }
+:is(.syntax-field, .ideas-code, .code-ambient) .syntax-string { color: var(--string); }
+:is(.syntax-field, .ideas-code, .code-ambient) .syntax-number { color: var(--number); }
 :is(.syntax-field, .ideas-code, .code-ambient) .syntax-comment { color: #6a9955; }
 .syntax-stage .syntax-line { color: #d4d4d4; opacity: 1; }
 .syntax-section .syntax-stage .syntax-field {
@@ -246,14 +250,14 @@ html[data-ambient="still"] .hero-stage .particle-title-active .title-period { co
 .syntax-stage h2 em {
   position: relative;
   isolation: isolate;
-  text-shadow: 0 0 .18em var(--panel), 0 0 .42em hsl(var(--hue) 60% 65% / .34);
+  text-shadow: 0 0 .18em var(--panel), 0 0 .42em color-mix(in srgb, currentColor 24%, transparent);
 }
 .syntax-stage h2 em::before {
   content: "";
   position: absolute;
   z-index: -1;
   inset: 0 -.35em -.1em;
-  background: radial-gradient(ellipse, hsl(var(--hue) 42% 25% / .68), hsl(var(--hue) 36% 19% / .42) 42%, transparent 72%);
+  background: radial-gradient(ellipse, color-mix(in srgb, currentColor 16%, var(--panel)), color-mix(in srgb, var(--panel) 75%, transparent) 42%, transparent 72%);
 }
 .code-roll { width: 100%; }
 .code-roll > div { overflow: hidden; white-space: pre; }
@@ -328,143 +332,141 @@ html[data-motion="on"] .syntax-stage.is-in-view .code-loop {
 html[data-ambient="still"] :is(.syntax-column, .code-ambient)::after,
 html[data-ambient="still"] .code-loop { animation-play-state: paused !important; }
 
-/* Project orbits and neural network playground */
+/* Syntax colors mark fields and actions on otherwise neutral surfaces. */
+.brand-dot, .hero .title-period, .contact-section h2 .arrow { color: var(--variable); }
+.availability i { background: var(--type); box-shadow: 0 0 10px color-mix(in srgb, var(--type) 34%, transparent); }
+.hero-bottom > p { max-width: 47ch; font-size: 14px; line-height: 1.55; }
+.hero .action-link, .intro-columns a, .work-lead .work-actions .work-case-link { color: var(--variable); }
+.intro-columns a { text-decoration: underline; text-underline-offset: .2em; text-decoration-color: var(--keyword); }
+.intro-columns p { font-size: clamp(14px, 1.15vw, 17px); line-height: 1.65; }
+#work .section-heading p { max-width: 38ch; }
+.work-category span, .case-heading > span, .work-meta h3 a:hover, .case-page .back-link .arrow { color: var(--field); }
+.work-category i { color: var(--muted); }
+.case-page .action-link .arrow, .case-page .case-layout aside h2 { color: var(--field); }
+.case-page .case-heading > span { font-family: var(--mono); }
+.work-item .work-media:hover .arrow, .work-item .work-actions .arrow { color: var(--field); }
+.work-toolbar .filters button:hover { color: var(--field, var(--text)); }
+.syntax-stage h2 > span:first-child em { color: var(--variable); }
+.syntax-stage h2 > span:nth-child(2) em { color: color-mix(in srgb, var(--control) 75%, white); }
+.code-section .section-index, .journey-entry .ongoing { color: var(--type); }
+.code-sheet .code-header span:first-child, .beyond-section .section-index { color: var(--call); }
+.contact-top > span:first-child { color: var(--type); }
+@media (max-width: 700px) {
+  .hero-bottom > p { font-size: 13px; }
+  .hero-bottom { gap: 16px; }
+}
+
+/* The two columns remain ordinary links and buttons without canvas. */
 .constellation-section { padding-block: clamp(60px, 7vw, 108px); }
-.constellation-intro, .network-links {
+.constellation-intro { display: flex; align-items: end; justify-content: space-between; flex-wrap: wrap; gap: 16px; }
+.constellation-intro h2 { font-size: clamp(44px, 6.7vw, 104px); line-height: 1.04; letter-spacing: -.07em; }
+.constellation-intro h2 span { color: var(--control); }
+.network-hint { max-width: 36ch; color: var(--muted); font-size: 14px; }
+.constellation-stage {
+  position: relative;
   display: flex;
   justify-content: space-between;
-  align-items: flex-end;
-  flex-wrap: wrap;
-  gap: 20px;
+  isolation: isolate;
+  padding: 0 6%;
+  margin-block: clamp(28px, 4vw, 64px) 12px;
+  min-height: clamp(460px, 41vw, 630px);
 }
-.constellation-intro .section-index, .dnn-controls label, .dnn-graph div, .dnn-result > span {
-  font: 500 12px/1.5 var(--mono);
-  color: var(--phosphor);
+.constellation-stage::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -2;
+  background: radial-gradient(var(--steel) .8px, transparent 1px) center / 20px 20px;
+  mask-image: radial-gradient(ellipse, #0009, transparent 72%);
 }
-.constellation-intro h2 { margin-top: 14px; font-size: clamp(50px, 6.7vw, 104px); line-height: 1; letter-spacing: -.075em; }
-.constellation-intro h2 span { color: var(--phosphor); }
-.network-hint { max-width: 80ch; margin-top: 18px; font-size: 14px; color: var(--muted); }
-.network-modes { display: inline-flex; padding: 4px; border-radius: 32px; background: var(--graphite); }
-.network-modes button, .network-links button, .network-links summary, .network-links a {
-  display: inline-flex;
+#constellation { position: absolute; inset: 0; z-index: -1; width: 100%; height: 100%; pointer-events: none; }
+.map-fields, .constellation-nodes { display: grid; grid-auto-rows: 1fr; align-items: center; }
+.map-fields { padding-block: 2%; }
+.map-fields button, .constellation-node {
+  position: relative;
+  display: flex;
   align-items: center;
-  gap: 8px;
-  min-height: 44px;
+  gap: clamp(10px, 1.4vw, 22px);
+  min-height: 48px;
+  font-size: clamp(20px, 2vw, 32px);
+  font-weight: 400;
+  line-height: 1.2;
+  letter-spacing: -.045em;
+  transition: color .2s ease;
+}
+.map-fields button {
   border: 0;
   padding: 0;
   background: transparent;
-  font-size: 13px;
-  font-weight: 500;
-  cursor: pointer;
+  color: var(--field);
+  justify-content: space-between;
 }
-.network-modes button { border-radius: 28px; padding-inline: 16px; }
-.network-modes button[aria-pressed="true"] { background: var(--phosphor); color: var(--ink); }
-.network-modes button[aria-pressed="false"]:hover, .network-links :is(a,summary,button):hover,
-.network-links button[aria-pressed="true"] { color: var(--phosphor); }
-.network-modes svg, .constellation-node svg {
-  width: 18px; height: 18px; stroke: currentColor; stroke-width: 1.5; fill: none;
-  stroke-linecap: round; stroke-linejoin: round;
-}
-.constellation-stage, .dnn-lab {
-  position: relative;
-  isolation: isolate;
-  min-height: clamp(430px, 42vw, 640px);
-  background: radial-gradient(ellipse at center, var(--ink), transparent 70%);
-}
-.constellation-stage::before, .dnn-lab::before {
-  position: absolute;
-  z-index: -1;
-  inset: 0;
+.map-fields button::after {
   content: "";
-  background: radial-gradient(var(--line) .8px, transparent 1px) center / 20px 20px;
-  mask-image: radial-gradient(ellipse, black 12%, transparent 74%);
+  width: 8px;
+  height: 8px;
+  background: currentColor;
+  border-radius: 50%;
+  box-shadow: 0 0 0 5px color-mix(in srgb, currentColor 10%, transparent);
 }
-#constellation { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
-.constellation-nodes {
-  position: absolute; inset: 10% 0;
-  display: grid; grid-template-columns: 1fr 1fr;
-  align-items: center;
+.map-fields button:is(:hover,:focus-visible,[aria-pressed="true"]) {
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: .25em;
 }
 .constellation-node {
-  justify-self: end; margin-right: 47%; text-align: right;
-  display: flex; align-items: center; gap: clamp(10px, 1.2vw, 20px);
-  min-height: 56px; letter-spacing: -.045em;
-  font-size: clamp(18px, 2vw, 32px); font-weight: 400; line-height: 1.2;
+  flex-direction: row-reverse;
+  justify-content: flex-end;
   transform: translateX(var(--node-dx, 0px));
-  transition: color 250ms ease;
 }
-.constellation-node:nth-child(even) {
-  justify-self: start; margin-left: 47%; margin-right: 0; flex-direction: row-reverse; text-align: left;
-}
-.constellation-node:nth-child(3) { margin-right: 58%; }
-.constellation-node:nth-child(4) { margin-left: 58%; }
 .constellation-node small {
-  display: block; margin-top: 6px; color: var(--muted);
-  font: 500 clamp(11px, .89vw, 14px)/1.4 var(--mono); letter-spacing: -.025em;
+  display: block;
+  margin-top: 5px;
+  color: var(--muted);
+  font: 500 clamp(11px, .92vw, 14px)/1.4 var(--mono);
+  letter-spacing: -.02em;
 }
 .constellation-node svg {
   flex: none;
-  width: clamp(38px, 3.7vw, 56px); height: auto;
-  padding: clamp(9px, .9vw, 14px); border-radius: 50%;
-  color: var(--phosphor); border: 1px solid var(--wash); background: var(--well);
-  box-shadow: 0 0 24px hsl(var(--hue) 65% 62% / .08);
+  width: clamp(36px, 3.3vw, 48px);
+  padding: clamp(8px, .85vw, 12px);
+  color: var(--field);
+  background: var(--panel);
+  border: 1px solid color-mix(in srgb, var(--field) 33%, var(--panel));
+  border-radius: 12px;
+  stroke: currentColor;
+  stroke-width: 1.6;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  fill: none;
 }
-.constellation-node:is(:hover, :focus-visible, [aria-expanded="true"]) { color: var(--phosphor); }
-.constellation-node:is(:hover, :focus-visible, [aria-expanded="true"]) svg {
-  background: var(--phosphor); color: var(--ink); box-shadow: 0 0 32px hsl(var(--hue) 65% 62% / .32);
+.constellation-node:is(:hover, :focus-visible, [aria-expanded="true"]) { color: var(--field); }
+.constellation-node:is(:hover, :focus-visible, [aria-expanded="true"], .is-connected) svg {
+  border-color: var(--field);
+  background: color-mix(in srgb, var(--field) 12%, var(--panel));
 }
-.network-links { align-items: baseline; gap: 6px 24px; color: var(--muted); }
+.network-links { font-size: 13px; font-weight: 500; color: var(--muted); }
 .network-links div { display: flex; flex-wrap: wrap; gap: 0 clamp(14px, 2.5vw, 36px); }
-.network-links button::after { content: '↗' / ''; color: var(--phosphor); }
-.network-links summary { list-style: none; color: var(--text); }
+.network-links summary, .network-links a { display: inline-flex; align-items: center; min-height: 44px; cursor: pointer; }
+.network-links summary { gap: 10px; list-style: none; }
 .network-links summary::-webkit-details-marker { display: none; }
-.network-links summary::after { content: '+'; color: var(--phosphor); font-size: 18px; }
-.network-links details[open] summary::after { content: '−'; }
-.network-links details[open] { flex-basis: 100%; }
-.dnn-lab { display: grid; grid-template-columns: minmax(170px, 22%) 1fr 20%; align-items: center; gap: 4%; padding: 36px 3%; }
-#dnn-plane { display: block; width: 100%; aspect-ratio: 1; border-radius: 10px; cursor: crosshair; touch-action: none; margin-bottom: 12px; }
-.dnn-controls label { display: flex; align-items: center; gap: 12px; min-height: 44px; }
-.dnn-controls input { margin: 0; min-width: 0; flex: 1; accent-color: var(--phosphor); cursor: pointer; }
-.dnn-controls output { width: 5ch; text-align: right; }
-#dnn-layers { display: block; width: 100%; height: clamp(250px, 25vw, 400px); }
-.dnn-graph div { display: grid; grid-template-columns: repeat(4, 1fr); text-align: center; }
-.dnn-result output { display: block; margin-block: 12px; font-size: clamp(30px, 3.7vw, 60px); line-height: 1; letter-spacing: -.06em; font-variant-numeric: tabular-nums; }
-.dnn-result small { display: block; font-size: 18px; letter-spacing: -.03em; margin-top: 8px; color: var(--phosphor); }
-.dnn-result p { font-size: 13px; color: var(--muted); }
-.dnn-result a { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; font-size: 13px; }
-.dnn-result a .arrow { width: 16px; }
-@media(max-width: 1000px) {
-  .constellation-node:nth-child(odd) { margin-right: 42%; }
-  .constellation-node:nth-child(even) { margin-left: 42%; }
-  .dnn-lab { padding-inline: 0; grid-template-columns: 24% 1fr; }
-  .dnn-result { grid-column: 1/-1; display: flex; align-items: center; flex-wrap: wrap; gap: 8px 24px; }
-  .dnn-result p { max-width: 30ch; }
+.network-links summary::after { content: '+' / ''; font-size: 18px; color: var(--variable); }
+.network-links details[open] summary::after { content: '−' / ''; }
+.network-links :is(a, summary):hover { color: var(--text); }
+@media(max-width: 900px) {
+  .constellation-stage { padding-inline: 1%; }
 }
 @media(max-width: 700px) {
-  .constellation-stage { min-height: 0; background: none; }
-  #constellation { position: relative; display: block; height: clamp(240px, 72vw, 330px); }
-  .constellation-nodes { position: relative; inset: auto; gap: 12px; margin-bottom: 24px; }
-  .constellation-nodes .constellation-node:nth-child(n) {
-    flex-direction: row-reverse; margin: 0; text-align: left; justify-self: start; font-size: 17px; gap: 8px;
-  }
-  .constellation-node svg { width: 32px; padding: 6px; }
-  .constellation-node small { font: 500 11px/1.35 var(--body); margin-top: 3px; }
-  .network-modes button { padding-inline: 12px; font-size: 12px; gap: 6px; }
-  .network-links button { font-size: 12px; gap: 4px; }
-  .dnn-lab { grid-template-columns: 1fr; gap: 16px; padding-block: 20px; }
-  .dnn-controls { display: grid; grid-template-columns: 40% 1fr; gap: 0 14px; align-content: center; }
-  #dnn-plane { grid-row: span 2; margin-bottom: 0; }
-  .dnn-graph { min-width: 0; }
-  #dnn-layers { height: 210px; }
-  .dnn-controls label { gap: 6px; }
-  .dnn-result output { margin-block: 0; }
+  .constellation-stage { min-height: 432px; padding: 0; }
+  .map-fields button, .constellation-node { font-size: clamp(14px, 3.85vw, 19px); gap: 8px; font-weight: 500; }
+  .map-fields button::after { width: 5px; height: 5px; }
+  .constellation-node small { font: 500 11px/1.4 var(--body); }
+  .constellation-node svg { width: 30px; padding: 6px; border-radius: 8px; }
+  .network-hint { font-size: 13px; }
 }
-@media(max-width: 380px) {
+@media(max-width: 450px) {
   .constellation-node svg { display: none; }
-  .network-modes button { padding-inline: 8px; }
-}
-@media (max-width: 365px) {
-  .site-header nav a:last-child .arrow { display: none; }
-  .site-header nav { gap: 7px; }
-  .site-header .brand { min-width: 36px; }
+  .constellation-node::before { content: ""; width: 5px; height: 5px; border-radius: 50%; background: var(--field); }
+  .constellation-node { width: 32vw; flex-direction: row; justify-content: flex-start; }
+  .constellation-node::before { flex: none; }
 }

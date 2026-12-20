@@ -31,10 +31,10 @@
   height: 36px;
   width: 0;
   border-radius: 100px;
-  background: var(--ink);
+  background: color-mix(in srgb, var(--steel) 70%, var(--panel));
   pointer-events: none;
 }
-.work-toolbar .filters button[aria-pressed="true"] { color: var(--phosphor); }
+.work-toolbar .filters button[aria-pressed="true"] { color: var(--field, var(--text)); }
 .project-search {
   display: inline-flex;
   align-items: center;
@@ -126,7 +126,7 @@
   inset: 0;
   content: "";
   border-radius: inherit;
-  background: var(--steel);
+  background: var(--wash);
   transform: scaleX(0);
   transform-origin: left;
   transition: transform 320ms var(--ease);

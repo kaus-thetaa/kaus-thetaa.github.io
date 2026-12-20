@@ -1,4 +1,4 @@
-import {requestFrame} from './frame.js?v=portfolio-neural-1';
+import {requestFrame} from './frame.js?v=portfolio-syntax-map-1';
 
 export function particleName(title, reduced) {
   const stage = title.parentElement;

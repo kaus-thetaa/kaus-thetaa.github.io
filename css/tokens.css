@@ -1,16 +1,24 @@
 :root {
   color-scheme: dark;
-  --hue: 122;
-  --panel: hsl(var(--hue) 3% 6.5%);
-  --graphite: hsl(var(--hue) 4% 10%);
-  --well: hsl(var(--hue) 9% 5%);
-  --steel: hsl(var(--hue) 6% 22%);
-  --line: hsl(var(--hue) 6% 22%);
-  --text: hsl(var(--hue) 10% 89%);
-  --muted: hsl(var(--hue) 6% 65%);
-  --phosphor: hsl(var(--hue) 52% 82%);
-  --ink: hsl(var(--hue) 24% 12%);
-  --wash: hsl(var(--hue) 16% 19%);
+  /* Neutral editor surfaces. Syntax tokens double as field identifiers. */
+  --hue: 222;
+  --panel: #111215;
+  --graphite: #1b1d22;
+  --well: #0e0f12;
+  --steel: #34373e;
+  --line: #32343b;
+  --text: #e8e9ed;
+  --muted: #adb1bd;
+  --variable: #9cdcfe;
+  --keyword: #569cd6;
+  --control: #c586c0;
+  --type: #4ec9b0;
+  --string: #ce9178;
+  --call: #dcdcaa;
+  --number: #b5cea8;
+  --phosphor: var(--variable);
+  --ink: #1c2a37;
+  --wash: #29394b;
   --shadow: hsl(var(--hue) 32% 3% / .6);
   --display: Geist, Arial, sans-serif;
   --body: Geist, Arial, sans-serif;
@@ -18,3 +26,8 @@
   --ease: cubic-bezier(.22, 1, .36, 1);
   --width: 1600px;
 }
+
+[data-filter="ML"], [data-field="ML"] { --field: var(--variable); }
+[data-filter="Software"], [data-field="Software"] { --field: var(--control); }
+[data-filter="Embedded"], [data-field="Embedded"] { --field: var(--string); }
+[data-filter="Flight"], [data-field="Flight"] { --field: var(--type); }

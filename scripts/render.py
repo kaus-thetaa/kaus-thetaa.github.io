@@ -21,7 +21,7 @@ def link(url, label, cls=''):
     return f'<a class="{cls}" href="{ESC(url)}" rel="noopener">{ESC(label)}{ARROW}</a>'
 
 SITE_URL = 'https://kaus-thetaa.github.io'
-ASSET_VERSION = 'portfolio-neural-1'
+ASSET_VERSION = 'portfolio-syntax-map-1'
 SOCIAL_IMAGE_ALTS = {
     'og.jpg': 'Kaustubh Chaturvedi, machine learning and software. Portfolio and selected work.',
     'ai-os-og.jpg': 'AI-OS project preview',
@@ -44,7 +44,7 @@ def head(title, description, path='/', image='og.jpg', *, noindex=False):
 <html lang="en"><head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="theme-color" content="#101110">
+<meta name="theme-color" content="#111215">
 <meta name="color-scheme" content="dark">
 <title>{ESC(title)}</title>
 <meta name="description" content="{ESC(description)}">
@@ -76,7 +76,7 @@ def head(title, description, path='/', image='og.jpg', *, noindex=False):
 </head><body><a class="skip-link" href="#main">Skip to content</a>{case_code}'''
 
 def nav():
-    return f'''<header class="site-header shell"><a class="brand" href="/" aria-label="KC — Kaustubh Chaturvedi home">K<span>C</span><span class="brand-dot">.</span></a><span class="header-location">Independent mind.<br>Manipal, India <span id="local-time"></span></span><nav aria-label="Main navigation"><a href="/#work">Work</a><a href="/#network">Lab</a><a href="/#journey">Journey</a><a href="/#about">About</a><a href="/#contact">Let’s talk {ARROW}</a></nav></header>'''
+    return f'''<header class="site-header shell"><a class="brand" href="/" aria-label="KC — Kaustubh Chaturvedi home">K<span>C</span><span class="brand-dot">.</span></a><span class="header-location">Independent mind.<br>Manipal, India <span id="local-time"></span></span><nav aria-label="Main navigation"><a href="/#work">Work</a><a href="/#network">Map</a><a href="/#journey">Journey</a><a href="/#about">About</a><a href="/#contact">Let’s talk {ARROW}</a></nav></header>'''
 
 def footer():
     return f'''<footer class="site-footer shell"><div><span>Kaustubh Chaturvedi</span><span>Made with curiosity & code.</span><button class="surprise-trigger" id="open-surprise" type="button">One more thing?</button></div><div>{link(profile['zanskar'],'Zanskar')}{link(profile['github'],'GitHub')}<a href="#main">Back to top {ARROW}</a></div></footer><dialog class="surprise-dialog" id="surprise-dialog" aria-labelledby="surprise-title"><div class="surprise-dialog__top"><span>Bonus track / no redirects</span><button class="surprise-close" id="close-surprise" type="button" aria-label="Close surprise">×</button></div><div class="surprise-dialog__content"><div class="surprise-poster" aria-hidden="true"><span>♪</span><span>unexpected<br>but not unwelcome</span><i></i></div><div><h2 id="surprise-title">You found the<br><em>bonus track.</em></h2><p>Stay right here. The work will still be waiting when you get back.</p><button class="progress-button" id="play-surprise" type="button"><span>Play bonus track</span></button><p id="bonus-status" class="bonus-status" role="status"></p><div class="surprise-video" id="surprise-video" hidden><div class="bonus-player"></div><div class="video-shimmer" aria-hidden="true"></div></div></div></div></dialog><script type="module" src="/js/app.js?v={ASSET_VERSION}"></script></body></html>'''
@@ -104,6 +104,9 @@ def artwork(p):
         art='''<div class="ground-art" aria-hidden="true"><div class="ground-label"><span>Acquire.</span><span>Understand.</span><span>Act.</span></div><svg viewBox="0 0 900 300" fill="none"><path d="M0 150h900M0 75h900M0 225h900M150 0v300M300 0v300M450 0v300M600 0v300M750 0v300" stroke="currentColor" opacity=".12"/><path d="M0 235h90l18-15 18 20 22-55 22 48 23-130 24 112 22-48 22 24 20-75 25 65 20-132 20 90 25-72 25 80 26-43 25 75 30-30 25 39 30-19 25 48 32-20 30 43 25-15 25 25h130" stroke="currentColor" stroke-width="2"/></svg><strong>Signal to system.</strong></div>'''
     return f'<div class="project-art art-{slug}">{art}<div class="art-caption"><span>{ESC(p.get("visualLabel","Concept study"))}</span><span>{ESC(p["title"])}</span></div></div>'
 
+def project_field(project):
+    return next(field for field in ('ML', 'Flight', 'Embedded', 'Software') if field in project['category'])
+
 def project_markup():
     output=[]
     featured=['ai-os','veilrelay','ground-station']
@@ -112,7 +115,10 @@ def project_markup():
     for p in ordered_projects:
         slug=p['slug']
         layout='work-lead' if slug==featured[0] else 'work-feature' if slug in priority else 'work-compact'
-        description=p['built'] if layout=='work-lead' else p['subtitle']
+        description={
+            'ai-os': 'I paired sentence embeddings and ChromaDB with Phi-3 Mini to search and summarize files offline. You review file changes before they happen.',
+            'veilrelay': 'A Python proxy that substitutes reversible placeholders for sensitive text in AI prompts.',
+        }.get(slug, p['subtitle'])
         project_links=[link(p['repoUrl'],'View repository')]
         if p.get('demo'):
             project_links.insert(0,link(p['demo'],'Live demo'))
@@ -120,7 +126,7 @@ def project_markup():
             project_links.insert(0,link(f'/projects/{slug}/','Read case study','work-case-link'))
         actions=''.join(project_links)
         status='In progress' if p.get('status')=='building' else 'Ready to explore'
-        output.append(f'''<article class="work-item {layout}" data-project="{ESC(slug)}" data-categories="{' '.join(p['category'])}"><a class="work-media" href="/projects/{p['slug']}/" aria-label="Explore {ESC(p['title'])}">{artwork(p)}<span class="media-open" aria-hidden="true">Case study {ARROW}</span></a><div class="work-meta"><div><span class="work-category">{' / '.join(p['category'])} <i>·</i> {status}</span><h3><a href="/projects/{p['slug']}/">{ESC(p['title'])}</a></h3></div><p>{ESC(description)}</p></div><div class="work-actions">{actions}<button class="project-save" type="button" aria-label="Save {ESC(p['title'])}" title="Save {ESC(p['title'])}" aria-pressed="false" hidden><span class="save-heart" aria-hidden="true"></span></button></div></article>''')
+        output.append(f'''<article class="work-item {layout}" data-project="{ESC(slug)}" data-field="{project_field(p)}" data-categories="{' '.join(p['category'])}"><a class="work-media" href="/projects/{p['slug']}/" aria-label="Explore {ESC(p['title'])}">{artwork(p)}<span class="media-open" aria-hidden="true">Case study {ARROW}</span></a><div class="work-meta"><div><span class="work-category"><span>{' / '.join(p['category'])}</span> <i>·</i> {status}</span><h3><a href="/projects/{p['slug']}/">{ESC(p['title'])}</a></h3></div><p>{ESC(description)}</p></div><div class="work-actions">{actions}<button class="project-save" type="button" aria-label="Save {ESC(p['title'])}" title="Save {ESC(p['title'])}" aria-pressed="false" hidden><span class="save-heart" aria-hidden="true"></span></button></div></article>''')
     return ''.join(output)
 
 def network_previews():
@@ -210,7 +216,7 @@ def timeline_markup():
     return ''.join(groups)
 
 sculpture_source=(ROOT/'js/sculpture.js').read_text()
-sculpture_excerpt=sculpture_source[sculpture_source.index('  function easeToward'):sculpture_source.index('  function project')]
+sculpture_excerpt=sculpture_source[sculpture_source.index('  function easeToward'):sculpture_source.index('  function draw')]
 
 syntax_token = re.compile(
     r'(?P<comment>//.*)|(?P<string>[`][^`]*[`]|"[^"]*"|\x27[^\x27]*\x27)'
@@ -252,10 +258,15 @@ context={
  'year_links':''.join(f'<a href="#year-{g["year"]}" class="year-link">{g["year"]}</a>' for g in timeline['groups']),
 }
 body=Template((ROOT/'templates/home.html').read_text()).substitute(context,zanskar_url=ESC(profile['zanskar']))
+for project in projects:
+    path = ESC(project['slug'])
+    anchor = f'class="constellation-node" href="/projects/{path}/"'
+    fields = ESC(' '.join(project['category']))
+    body = body.replace(anchor, f'{anchor} data-field="{project_field(project)}" data-categories="{fields}"')
 body=body.replace('20261125-5','20261202')
 body=body.replace('aria-label="Explore ', 'aria-label="Case study: ')
 schema={'@context':'https://schema.org','@type':'Person','name':profile['displayName'],'url':'https://kaus-thetaa.github.io/','email':profile['publicEmail'],'sameAs':[profile['github'],profile['linkedin'],profile['instagram']],'affiliation':{'@type':'CollegeOrUniversity','name':'MIT Manipal'},'description':'Computer Science and Engineering student building AI and software systems.'}
-write('index.html',head('Kaustubh Chaturvedi — ML, software & a curious mind','ML engineer and CSE student at MIT Manipal. Explore the systems I build, my engineering and leadership journey, and what comes next.').replace('</head>','<script type="application/ld+json">'+json.dumps(schema)+'</script></head>')+body)
+write('index.html',head('Kaustubh Chaturvedi — ML, software & a curious mind','Kaustubh Chaturvedi, CSE student at MIT Manipal. Explore my work in local AI, semantic search, prompt privacy and flight telemetry.').replace('</head>','<script type="application/ld+json">'+json.dumps(schema)+'</script></head>')+body)
 for p in projects:
     if p['slug']=='ai-os':
         case=Template((ROOT/'templates/ai-os.html').read_text()).substitute(
@@ -265,7 +276,7 @@ for p in projects:
         )
         write('projects/ai-os/index.html',head(p['title']+' — Kaustubh Chaturvedi',p['problem'],'/projects/ai-os/','ai-os-og.jpg')+nav()+case+footer())
         continue
-    write('projects/'+p['slug']+'/index.html',head(p['title']+' — Kaustubh Chaturvedi',p['problem'],'/projects/'+p['slug']+'/',p['slug']+'-og.jpg')+nav()+f'''<main id="main" class="case-page shell"><a class="back-link" href="/#work">Back to the work</a><header class="case-heading"><span>{' / '.join(p['category'])}</span><h1>{ESC(p['title'])}</h1><p>{ESC(p['subtitle'])}</p></header>{artwork(p)}<div class="case-layout"><article><h2>The problem.</h2><p>{ESC(p['problem'])}</p><h2>What I built.</h2><p>{ESC(p['built'])}</p><p>{ESC(p['detail'])}</p><h2>What it does.</h2><p>{ESC(p['result'])}</p><h2>The constraints.</h2><p>{ESC(p['limit'])}</p><p class="source-note">{link(p['sourceUrl'],'Read the project documentation')}</p></article><aside><h2>Inside the system</h2><ol class="architecture">{''.join('<li>'+ESC(s)+'</li>' for s in p['diagram'])}</ol><p class="small">Conceptual architecture</p><ul class="stack-tags">{''.join('<li>'+ESC(s)+'</li>' for s in p['stack'])}</ul>{link(p['repoUrl'],'View source','action-link')}{link(p['demo'],'Open simulation','action-link') if p.get('demo') else ''}</aside></div><div class="case-next"><h2>Something on your mind?</h2>{link('mailto:'+profile['publicEmail'],'Let’s talk','action-link')}</div></main>'''+footer())
+    write('projects/'+p['slug']+'/index.html',head(p['title']+' — Kaustubh Chaturvedi',p['problem'],'/projects/'+p['slug']+'/',p['slug']+'-og.jpg')+nav()+f'''<main id="main" class="case-page shell" data-field="{project_field(p)}"><a class="back-link" href="/#work">Back to the work</a><header class="case-heading"><span>{' / '.join(p['category'])}</span><h1>{ESC(p['title'])}</h1><p>{ESC(p['subtitle'])}</p></header>{artwork(p)}<div class="case-layout"><article><h2>The problem.</h2><p>{ESC(p['problem'])}</p><h2>What I built.</h2><p>{ESC(p['built'])}</p><p>{ESC(p['detail'])}</p><h2>What it does.</h2><p>{ESC(p['result'])}</p><h2>The constraints.</h2><p>{ESC(p['limit'])}</p><p class="source-note">{link(p['sourceUrl'],'Read the project documentation')}</p></article><aside><h2>Inside the system</h2><ol class="architecture">{''.join('<li>'+ESC(s)+'</li>' for s in p['diagram'])}</ol><p class="small">Conceptual architecture</p><ul class="stack-tags">{''.join('<li>'+ESC(s)+'</li>' for s in p['stack'])}</ul>{link(p['repoUrl'],'View source','action-link')}{link(p['demo'],'Open simulation','action-link') if p.get('demo') else ''}</aside></div><div class="case-next"><h2>Something on your mind?</h2>{link('mailto:'+profile['publicEmail'],'Let’s talk','action-link')}</div></main>'''+footer())
 write('404.html',head('Page not found — Kaustubh Chaturvedi','This page could not be found.', '/404.html', noindex=True)+nav()+'<main id="main" class="not-found shell"><span>404</span><h1>A small<br>wrong turn.</h1><a class="action-link" href="/">Back to the portfolio '+ARROW+'</a></main>'+footer())
 write('robots.txt','User-agent: *\nAllow: /\nSitemap: https://kaus-thetaa.github.io/sitemap.xml\n')
 write('sitemap.xml','<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">'+''.join('<url><loc>https://kaus-thetaa.github.io'+p+'</loc></url>' for p in ['/']+['/projects/'+p['slug']+'/' for p in projects])+'</urlset>')
