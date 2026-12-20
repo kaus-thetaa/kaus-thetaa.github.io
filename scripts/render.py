@@ -20,19 +20,64 @@ ARROW = '<svg class="arrow" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 1
 def link(url, label, cls=''):
     return f'<a class="{cls}" href="{ESC(url)}" rel="noopener">{ESC(label)}{ARROW}</a>'
 
-def base_head(title, description, path='/', image='og.jpg'):
-    if not (ROOT/'assets'/image).exists(): image='og.jpg'
-    return f'''<!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#101110"><title>{ESC(title)}</title><meta name="description" content="{ESC(description)}"><link rel="canonical" href="https://kaus-thetaa.github.io{path}"><meta property="og:title" content="{ESC(title)}"><meta property="og:description" content="{ESC(description)}"><meta property="og:type" content="website"><meta property="og:url" content="https://kaus-thetaa.github.io{path}"><meta property="og:image" content="https://kaus-thetaa.github.io/assets/{image}"><meta name="twitter:card" content="summary_large_image"><link rel="icon" href="/assets/favicon.svg" type="image/svg+xml"><link rel="preload" href="/assets/fonts/body.woff2" as="font" type="font/woff2" crossorigin><link rel="stylesheet" href="/css/tokens.css"><link rel="stylesheet" href="/css/style.css?v=20261214"></head><body><a class="skip-link" href="#main">Skip to content</a>'''
+SITE_URL = 'https://kaus-thetaa.github.io'
+ASSET_VERSION = 'portfolio-interactions-1'
+SOCIAL_IMAGE_ALTS = {
+    'og.jpg': 'Kaustubh Chaturvedi, machine learning and software. Portfolio and selected work.',
+    'ai-os-og.jpg': 'AI-OS project preview',
+    'ground-station-og.jpg': 'Ground Station project preview',
+    'orbit-gesture-studio-og.jpg': 'ORBIT Gesture Studio project preview',
+    'raceline-ai-og.jpg': 'RACELINE AI project preview',
+    'veilrelay-og.jpg': 'VeilRelay project preview',
+}
 
-def head(*args,**kwargs):
-    return base_head(*args,**kwargs).replace('</head>','<link rel="stylesheet" href="/css/effects.css?v=arrival-screen-1"></head>')
+def head(title, description, path='/', image='og.jpg', *, noindex=False):
+    if image not in SOCIAL_IMAGE_ALTS or not (ROOT / 'assets' / image).is_file():
+        image = 'og.jpg'
+    url = SITE_URL + path
+    image_url = f'{SITE_URL}/assets/{image}'
+    image_alt = ESC(SOCIAL_IMAGE_ALTS[image])
+    robots = '<meta name="robots" content="noindex">' if noindex else ''
+    return f'''<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#101110">
+<meta name="color-scheme" content="dark">
+<title>{ESC(title)}</title>
+<meta name="description" content="{ESC(description)}">
+{robots}
+<link rel="canonical" href="{url}">
+<meta property="og:site_name" content="{ESC(profile['displayName'])}">
+<meta property="og:locale" content="en_IN">
+<meta property="og:type" content="website">
+<meta property="og:title" content="{ESC(title)}">
+<meta property="og:description" content="{ESC(description)}">
+<meta property="og:url" content="{url}">
+<meta property="og:image" content="{image_url}">
+<meta property="og:image:type" content="image/jpeg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="{image_alt}">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="{ESC(title)}">
+<meta name="twitter:description" content="{ESC(description)}">
+<meta name="twitter:image" content="{image_url}">
+<meta name="twitter:image:alt" content="{image_alt}">
+<link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
+<link rel="preload" href="/assets/fonts/body.woff2" as="font" type="font/woff2" crossorigin>
+<script src="/js/motion-settings.js?v={ASSET_VERSION}"></script>
+<link rel="stylesheet" href="/css/tokens.css?v={ASSET_VERSION}">
+<link rel="stylesheet" href="/css/style.css?v={ASSET_VERSION}">
+<link rel="stylesheet" href="/css/effects.css?v={ASSET_VERSION}">
+<link rel="stylesheet" href="/css/interactions.css?v={ASSET_VERSION}">
+</head><body><a class="skip-link" href="#main">Skip to content</a>'''
 
 def nav():
     return f'''<header class="site-header shell"><a class="brand" href="/" aria-label="KC — Kaustubh Chaturvedi home">K<span>C</span><span class="brand-dot">.</span></a><span class="header-location">Independent mind.<br>Manipal, India <span id="local-time"></span></span><nav aria-label="Main navigation"><a href="/#work">Work</a><a href="/#journey">Journey</a><a href="/#about">About</a><a href="/#contact">Let’s talk {ARROW}</a></nav></header>'''
 
 def footer():
-    return f'''<footer class="site-footer shell"><div><span>Kaustubh Chaturvedi</span><span>Made with curiosity & code.</span><button class="surprise-trigger" id="open-surprise" type="button">One more thing?</button></div><div>{link(profile['zanskar'],'Zanskar')}{link(profile['github'],'GitHub')}<a href="#main">Back to top {ARROW}</a></div></footer><dialog class="surprise-dialog" id="surprise-dialog" aria-labelledby="surprise-title"><div class="surprise-dialog__top"><span>Bonus track / no redirects</span><button class="surprise-close" id="close-surprise" type="button" aria-label="Close surprise">×</button></div><div class="surprise-dialog__content"><div class="surprise-poster" aria-hidden="true"><span>♪</span><span>unexpected<br>but not unwelcome</span><i></i></div><div><h2 id="surprise-title">You found the<br><em>bonus track.</em></h2><p>Stay right here. The work will still be waiting when you get back.</p><div class="surprise-video" id="surprise-video"></div></div></div></dialog><script type="module" src="/js/app.js?v=arrival-screen-1"></script></body></html>'''
+    return f'''<footer class="site-footer shell"><div><span>Kaustubh Chaturvedi</span><span>Made with curiosity & code.</span><button class="surprise-trigger" id="open-surprise" type="button">One more thing?</button></div><div>{link(profile['zanskar'],'Zanskar')}{link(profile['github'],'GitHub')}<a href="#main">Back to top {ARROW}</a></div></footer><dialog class="surprise-dialog" id="surprise-dialog" aria-labelledby="surprise-title"><div class="surprise-dialog__top"><span>Bonus track / no redirects</span><button class="surprise-close" id="close-surprise" type="button" aria-label="Close surprise">×</button></div><div class="surprise-dialog__content"><div class="surprise-poster" aria-hidden="true"><span>♪</span><span>unexpected<br>but not unwelcome</span><i></i></div><div><h2 id="surprise-title">You found the<br><em>bonus track.</em></h2><p>Stay right here. The work will still be waiting when you get back.</p><button class="progress-button" id="play-surprise" type="button"><span>Play bonus track</span></button><p id="bonus-status" class="bonus-status" role="status"></p><div class="surprise-video" id="surprise-video" hidden><div class="bonus-player"></div><div class="video-shimmer" aria-hidden="true"></div></div></div></div></dialog><script type="module" src="/js/app.js?v={ASSET_VERSION}"></script></body></html>'''
 
 def project_image(slug):
     return ROOT/'assets/projects'/f'{slug}.png'
@@ -59,7 +104,7 @@ def artwork(p):
 
 def project_markup():
     output=[]
-    featured=['ai-os','digicam','stockbin']
+    featured=['ai-os','veilrelay','ground-station']
     priority={slug:index for index,slug in enumerate(featured)}
     ordered_projects=sorted(projects,key=lambda p: priority.get(p['slug'],len(featured)))
     for p in ordered_projects:
@@ -73,7 +118,7 @@ def project_markup():
             project_links.insert(0,link(f'/projects/{slug}/','Read case study','work-case-link'))
         actions=''.join(project_links)
         status='In progress' if p.get('status')=='building' else 'Ready to explore'
-        output.append(f'''<article class="work-item {layout}" data-categories="{' '.join(p['category'])}"><a class="work-media" href="/projects/{p['slug']}/" aria-label="Explore {ESC(p['title'])}">{artwork(p)}<span class="media-open" aria-hidden="true">Case study {ARROW}</span></a><div class="work-meta"><div><span class="work-category">{' / '.join(p['category'])} <i>·</i> {status}</span><h3><a href="/projects/{p['slug']}/">{ESC(p['title'])}</a></h3></div><p>{ESC(description)}</p></div><div class="work-actions">{actions}</div></article>''')
+        output.append(f'''<article class="work-item {layout}" data-project="{ESC(slug)}" data-categories="{' '.join(p['category'])}"><a class="work-media" href="/projects/{p['slug']}/" aria-label="Explore {ESC(p['title'])}">{artwork(p)}<span class="media-open" aria-hidden="true">Case study {ARROW}</span></a><div class="work-meta"><div><span class="work-category">{' / '.join(p['category'])} <i>·</i> {status}</span><h3><a href="/projects/{p['slug']}/">{ESC(p['title'])}</a></h3></div><p>{ESC(description)}</p></div><div class="work-actions">{actions}<button class="project-save" type="button" aria-label="Save {ESC(p['title'])}" title="Save {ESC(p['title'])}" aria-pressed="false" hidden><span class="save-heart" aria-hidden="true"></span></button></div></article>''')
     return ''.join(output)
 
 def network_previews():
@@ -175,7 +220,7 @@ def highlight(line):
 
 def syntax_field():
     lines=sculpture_source.splitlines()[9:41]
-    return ''.join('<div class="syntax-column">'+''.join(f'<div class="syntax-line" style="--line:{index}">'+highlight(line)+'</div>' for index,line in enumerate(lines[offset:]+lines[:offset]))+'</div>' for offset in [0,8,16,24])
+    return ''.join('<div class="syntax-column">'+''.join('<div class="syntax-line">'+highlight(line)+'</div>' for line in lines[offset:]+lines[:offset])+'</div>' for offset in [0,8,16,24])
 
 context={
  'linkedin_url':ESC(profile['linkedin']),
@@ -183,7 +228,7 @@ context={
  'sculpture_excerpt':'\n'.join(highlight(line.removeprefix('  ')) for line in sculpture_excerpt.rstrip().splitlines()),
  'network_previews':network_previews(),
  'nav':nav(),'footer':footer(),'arrow':ARROW,'project_items':project_markup(),'timeline_groups':timeline_markup(),
- 'project_total':f'{len(projects):02d}',
+ 'project_total':len(projects),
  'github':link(profile['github'],'GitHub'),'zanskar':link(profile['zanskar'],'Zanskar'),
  'linkedin':link(profile['linkedin'],'LinkedIn'),'instagram':link(profile['instagram'],'Instagram'),
  'email':ESC(profile['publicEmail']),
@@ -204,6 +249,6 @@ for p in projects:
         write('projects/ai-os/index.html',head(p['title']+' — Kaustubh Chaturvedi',p['problem'],'/projects/ai-os/','ai-os-og.jpg')+nav()+case+footer())
         continue
     write('projects/'+p['slug']+'/index.html',head(p['title']+' — Kaustubh Chaturvedi',p['problem'],'/projects/'+p['slug']+'/',p['slug']+'-og.jpg')+nav()+f'''<main id="main" class="case-page shell"><a class="back-link" href="/#work">Back to the work</a><header class="case-heading"><span>{' / '.join(p['category'])}</span><h1>{ESC(p['title'])}</h1><p>{ESC(p['subtitle'])}</p></header>{artwork(p)}<div class="case-layout"><article><h2>The problem.</h2><p>{ESC(p['problem'])}</p><h2>What I built.</h2><p>{ESC(p['built'])}</p><p>{ESC(p['detail'])}</p><h2>What it does.</h2><p>{ESC(p['result'])}</p><h2>The constraints.</h2><p>{ESC(p['limit'])}</p><p class="source-note">{link(p['sourceUrl'],'Read the project documentation')}</p></article><aside><h2>Inside the system</h2><ol class="architecture">{''.join('<li>'+ESC(s)+'</li>' for s in p['diagram'])}</ol><p class="small">Conceptual architecture</p><ul class="stack-tags">{''.join('<li>'+ESC(s)+'</li>' for s in p['stack'])}</ul>{link(p['repoUrl'],'View source','action-link')}{link(p['demo'],'Open simulation','action-link') if p.get('demo') else ''}</aside></div><div class="case-next"><h2>Something on your mind?</h2>{link('mailto:'+profile['publicEmail'],'Let’s talk','action-link')}</div></main>'''+footer())
-write('404.html',head('Page not found — Kaustubh Chaturvedi','This page could not be found.')+nav()+'<main id="main" class="not-found shell"><span>404</span><h1>A small<br>wrong turn.</h1><a class="action-link" href="/">Back to the portfolio '+ARROW+'</a></main>'+footer())
+write('404.html',head('Page not found — Kaustubh Chaturvedi','This page could not be found.', '/404.html', noindex=True)+nav()+'<main id="main" class="not-found shell"><span>404</span><h1>A small<br>wrong turn.</h1><a class="action-link" href="/">Back to the portfolio '+ARROW+'</a></main>'+footer())
 write('robots.txt','User-agent: *\nAllow: /\nSitemap: https://kaus-thetaa.github.io/sitemap.xml\n')
 write('sitemap.xml','<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">'+''.join('<url><loc>https://kaus-thetaa.github.io'+p+'</loc></url>' for p in ['/']+['/projects/'+p['slug']+'/' for p in projects])+'</urlset>')

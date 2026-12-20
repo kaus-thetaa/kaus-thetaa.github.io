@@ -1,1 +1,20 @@
-:root{color-scheme:dark;--panel:#101110;--graphite:#181a18;--steel:#343733;--text:#e5e6df;--muted:#a0a49b;--phosphor:#b9e9ba;--amber:#ffb020;--line:#363932;--display:Geist,Arial,sans-serif;--body:Geist,Arial,sans-serif;--ease:cubic-bezier(.22,1,.36,1);--width:1600px}
+:root {
+  color-scheme: dark;
+  --hue: 122;
+  --panel: hsl(var(--hue) 3% 6.5%);
+  --graphite: hsl(var(--hue) 4% 10%);
+  --well: hsl(var(--hue) 9% 5%);
+  --steel: hsl(var(--hue) 6% 22%);
+  --line: hsl(var(--hue) 6% 22%);
+  --text: hsl(var(--hue) 10% 89%);
+  --muted: hsl(var(--hue) 6% 65%);
+  --phosphor: hsl(var(--hue) 52% 82%);
+  --ink: hsl(var(--hue) 24% 12%);
+  --wash: hsl(var(--hue) 16% 19%);
+  --shadow: hsl(var(--hue) 32% 3% / .6);
+  --display: Geist, Arial, sans-serif;
+  --body: Geist, Arial, sans-serif;
+  --mono: "Portfolio Mono", ui-monospace, monospace;
+  --ease: cubic-bezier(.22, 1, .36, 1);
+  --width: 1600px;
+}

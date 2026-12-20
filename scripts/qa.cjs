@@ -1,16 +1,20 @@
 const {chromium}=require('playwright');
 const {default:AxeBuilder}=require('@axe-core/playwright');
 const assert=require('node:assert/strict');
+const projects=[
+  ...require('../data/projects.json').projects,
+  ...require('../data/project-additions.json').projects,
+];
+const mlProjects=projects.filter(project=>project.category.includes('ML')).length;
+
 (async()=>{
  const browser=await chromium.launch({headless:true,executablePath:process.env.CHROME_PATH||(require('node:fs').existsSync('/opt/google/chrome/chrome')?'/opt/google/chrome/chrome':undefined),args:['--no-sandbox']});
  const context=await browser.newContext({viewport:{width:1440,height:1000}});
  const page=await context.newPage(),errors=[];
  page.on('pageerror',error=>errors.push(error.message));
  await page.goto('http://127.0.0.1:8000/',{waitUntil:'domcontentloaded'});
- await page.waitForSelector('#arrival-screen:modal');
- await page.waitForSelector('#arrival-screen',{state:'hidden'});
- assert.equal(await page.locator('#hero-title.has-particles').count(),1);
- await page.waitForFunction(()=>document.querySelector('.hero-stage')?.classList.contains('hero-arriving'));
+ await page.waitForSelector('#hero-title.has-particles');
+ assert.equal(await page.locator('.signal-bubble').isVisible(),true);
  assert.equal(await page.locator('html').evaluate(el=>el.classList.contains('has-scroll-reveals')),true);
  assert.equal(await page.locator('#hero-title').isVisible(),true);
  for(const target of await page.locator('.scroll-reveal').all())await target.scrollIntoViewIfNeeded();
@@ -23,14 +27,14 @@ const assert=require('node:assert/strict');
  assert.equal(await page.locator('.work-item:visible').count(),2);
  assert.match((await page.locator('.work-item:visible').allInnerTexts()).join(' '),/Static Fire/);
  await page.locator('#work [data-filter="All"]').click();
- assert.equal(await page.locator('.work-item:visible').count(),8);
+ assert.equal(await page.locator('.work-item:visible').count(),projects.length);
  assert.equal(await page.locator('.work-item').filter({hasText:'tMIT Plotter 2026–27'}).count(),1);
  await page.getByRole('button',{name:'Machine learning'}).click();
- assert.equal(await page.locator('.work-item:visible').count(),4);
+ assert.equal(await page.locator('.work-item:visible').count(),mlProjects);
  await page.locator('.work-case-link').click();
  await page.locator('.back-link').click();
  assert.equal(await page.locator('#work [data-filter="ML"]').getAttribute('aria-pressed'),'true');
- assert.equal(await page.locator('.work-item:visible').count(),4);
+ assert.equal(await page.locator('.work-item:visible').count(),mlProjects);
  await page.locator('#work [data-filter="All"]').click();
  await page.locator('.work-item').first().scrollIntoViewIfNeeded();
  await page.waitForFunction(()=>document.querySelector('.work-item')?.classList.contains('is-revealed'));
@@ -65,24 +69,24 @@ const assert=require('node:assert/strict');
  await page.locator('#open-surprise').scrollIntoViewIfNeeded();
  await page.getByRole('button',{name:'One more thing?'}).click();
  assert.equal(await page.locator('#surprise-dialog').evaluate(el=>el.open),true);
+ await page.getByRole('button',{name:'Play bonus track'}).click();
  assert.match(await page.locator('#surprise-video iframe').getAttribute('src'),/youtube-nocookie\.com/);
  await page.getByRole('button',{name:'Close surprise'}).click();
  await page.waitForFunction(()=>document.querySelector('#surprise-video iframe')===null);
- await page.getByRole('link',{name:'Case study: ORBIT Gesture Studio',exact:true}).click();
- assert.match(await page.title(),/ORBIT/);
+ await page.getByRole('link',{name:'Case study: VeilRelay',exact:true}).click();
+ assert.match(await page.title(),/VeilRelay/);
  for(const width of [320,360,390,768,1024,1440,1920]){
   await page.setViewportSize({width,height:900});await page.goto('http://127.0.0.1:8000/',{waitUntil:'networkidle'});
   assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),`Overflow at ${width}`);
  }
  await page.emulateMedia({reducedMotion:'reduce'});await page.reload({waitUntil:'networkidle'});
- assert.equal(await page.locator('#arrival-screen').isVisible(),false);
+ assert.equal(await page.locator('.particle-name').count(),0);
  assert.equal(await page.evaluate(()=>document.documentElement.classList.contains('lenis')),false);
  assert.equal(await page.evaluate(()=>document.documentElement.classList.contains('has-scroll-reveals')),false);
  assert.equal(await page.locator('.scroll-film').evaluate(video=>video.controls),true);
  assert.equal(await page.locator('.syntax-line').first().evaluate(el=>getComputedStyle(el).animationName),'none');
  const filmPage=await browser.newPage({viewport:{width:1440,height:1000}});
  await filmPage.goto('http://127.0.0.1:8000/',{waitUntil:'networkidle'});
- await filmPage.locator('#arrival-screen').waitFor({state:'hidden'});
  const film=filmPage.locator('.scroll-film'),filmTrack=film.locator('xpath=../..');
  await filmTrack.scrollIntoViewIfNeeded();
  await filmPage.waitForFunction(()=>document.querySelector('.scroll-film').duration>0);
@@ -96,7 +100,7 @@ const assert=require('node:assert/strict');
  assert.equal(await film.evaluate(video=>video.controls),false);
  await filmPage.close();
  const noJS=await browser.newPage({javaScriptEnabled:false});await noJS.goto('http://127.0.0.1:8000/');
- assert.equal(await noJS.locator('.work-media').count(),8);assert.equal(await noJS.locator('.journey-entry').count(),5);
+ assert.equal(await noJS.locator('.work-media').count(),projects.length);assert.equal(await noJS.locator('.journey-entry').count(),5);
  console.log('Browser errors:',errors);assert.equal(errors.length,0);assert.equal(audit.violations.length,0);
  await browser.close();
 })().catch(error=>{console.error(error);process.exit(1)});

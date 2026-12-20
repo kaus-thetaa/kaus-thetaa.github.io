@@ -1,4 +1,4 @@
-import {requestFrame as requestAnimationFrame,cancelFrame as cancelAnimationFrame} from './frame.js';
+import {requestFrame as requestAnimationFrame,cancelFrame as cancelAnimationFrame} from './frame.js?v=portfolio-interactions-1';
 export function startConstellation(canvas,reduced){
   const context=canvas.getContext('2d');
   if(!context)return;
@@ -19,12 +19,15 @@ export function startConstellation(canvas,reduced){
   let selected=-1,highlighted=-1;
   let width=0,height=0,frame=0,visible=false,pointer=null,pulseStart=-Infinity;
   let positions=[],edges=[],pulsePath=[];
+  const theme=getComputedStyle(canvas);
+  const accent=theme.color;
+  const hue=theme.getPropertyValue('--hue');
 
   function measure(){
     const bounds=stage.getBoundingClientRect();
     width=bounds.width;
     height=bounds.height;
-    const fixedLayout=reduced.matches||width<620;
+    const fixedLayout=reduced.matches||matchMedia('(max-width: 700px)').matches;
     if(fixedLayout)pointer=null;
     nodes.forEach(node=>{node.style.setProperty('--node-dx','0px');node.style.setProperty('--node-dy','0px');});
     positions=nodes.map((node,index)=>{
@@ -36,28 +39,9 @@ export function startConstellation(canvas,reduced){
       node.style.setProperty('--node-dy',`${restY}px`);
       return{x:rect.left-bounds.left+rect.width/2,y:rect.top-bounds.top+rect.height/2,restX,restY,dx:restX,dy:restY,vx:0,vy:0};
     });
-    const pairs=new Set();
-    positions.forEach((point,index)=>{
-      const nearest=positions.map((candidate,candidateIndex)=>({candidateIndex,distance:Math.hypot(candidate.x+candidate.dx-point.x-point.dx,candidate.y+candidate.dy-point.y-point.dy)}))
-        .filter(item=>item.candidateIndex!==index)
-        .sort((a,b)=>a.distance-b.distance)
-        .slice(0,2);
-      nearest.forEach(item=>pairs.add([Math.min(index,item.candidateIndex),Math.max(index,item.candidateIndex)].join(':')));
-      if(positions.length>1){
-        const next=(index+1)%positions.length;
-        pairs.add([Math.min(index,next),Math.max(index,next)].join(':'));
-      }
-    });
-    const branches=new Map();
-    nodes.forEach((node,index)=>{
-      const branch=node.dataset.branch;
-      if(!branch)return;
-      const previous=branches.get(branch)??hub;
-      if(previous>=0)pairs.add([Math.min(previous,index),Math.max(previous,index)].join(':'));
-      branches.set(branch,index);
-    });
-    edges=[...pairs].map(pair=>pair.split(':').map(Number));
-    const dpr=Math.min(devicePixelRatio||1,2);
+    // Connect nodes within their field, beginning at the hub.
+    edges = routes.flatMap(route => route.length > 1 ? [route.slice(-2)] : []);
+    const dpr=Math.min(devicePixelRatio||1,1.5);
     canvas.width=Math.round(width*dpr);
     canvas.height=Math.round(height*dpr);
     context.setTransform(dpr,0,0,dpr,0,0);
@@ -114,7 +98,7 @@ export function startConstellation(canvas,reduced){
       const route=routes[highlighted<0?selected:highlighted]||[];
       const fromPosition=route.indexOf(from),toPosition=route.indexOf(to);
       const connected=fromPosition>=0&&toPosition>=0&&Math.abs(fromPosition-toPosition)===1;
-      context.strokeStyle=`rgba(156,220,254,${connected?.68:.12+proximity*.42})`;
+      context.strokeStyle=`hsl(${hue} 38% 77% / ${connected?.68:.24+proximity*.32})`;
       context.lineWidth=connected?1.5:.75+proximity*.7;
       context.stroke();
     });
@@ -125,14 +109,14 @@ export function startConstellation(canvas,reduced){
       const a=points[pulsePath[edge]],b=points[pulsePath[edge+1]];
       const from=pulsePath[edge],to=pulsePath[edge+1];
       const edgeIndex=edges.findIndex(([x,y])=>x===Math.min(from,to)&&y===Math.max(from,to));
-      const control=from<to?controlPoint(a,b,edgeIndex):controlPoint(b,a,edgeIndex);
+      const control=edges[edgeIndex]?.[0]===from?controlPoint(a,b,edgeIndex):controlPoint(b,a,edgeIndex);
       const inverse=1-amount;
       const x=inverse*inverse*a.x+2*inverse*amount*control.x+amount*amount*b.x;
       const y=inverse*inverse*a.y+2*inverse*amount*control.y+amount*amount*b.y;
       context.beginPath();
       context.arc(x,y,3,0,Math.PI*2);
-      context.fillStyle='#b9e9ba';
-      context.shadowColor='#b9e9ba';
+      context.fillStyle=accent;
+      context.shadowColor=accent;
       context.shadowBlur=14;
       context.fill();
       context.shadowBlur=0;
@@ -141,7 +125,7 @@ export function startConstellation(canvas,reduced){
       const proximity=pointer?Math.max(0,1-Math.hypot(point.x-pointer.x,point.y-pointer.y)/150):0;
       context.beginPath();
       context.arc(point.x,point.y,2.4+proximity*2.6,0,Math.PI*2);
-      context.fillStyle=pulsing&&pulsePath.includes(index)?'#d8e6cc':proximity>.15?'#9cdcfe':'#99aa8e';
+      context.fillStyle=pulsing&&pulsePath.includes(index)?accent:proximity>.15?accent:`hsl(${hue} 13% 62%)`;
       context.fill();
     });
     if(moving||pulsing||pointer)schedule();
@@ -149,7 +133,7 @@ export function startConstellation(canvas,reduced){
 
   function schedule(){if(!frame&&visible)frame=requestAnimationFrame(draw);}
   function move(event){
-    if(reduced.matches||width<620||event.pointerType==='touch')return;
+    if(reduced.matches||matchMedia('(max-width: 700px)').matches||event.pointerType==='touch')return;
     const bounds=stage.getBoundingClientRect();
     pointer={x:event.clientX-bounds.left,y:event.clientY-bounds.top};
     schedule();

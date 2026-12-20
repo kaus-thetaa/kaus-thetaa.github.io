@@ -1,9 +1,15 @@
 const {chromium}=require('playwright');
 const {default:AxeBuilder}=require('@axe-core/playwright');
 const assert=require('node:assert/strict');
-(async()=>{const browser=await chromium.launch({executablePath:'/opt/google/chrome/chrome',args:['--no-sandbox','--enable-unsafe-swiftshader']});const context=await browser.newContext({viewport:{width:1440,height:1000}});const page=await context.newPage();const errors=[];page.on('pageerror',e=>errors.push(e.message));
-await page.goto('http://127.0.0.1:8000/');await page.locator('.hero-arriving').waitFor();await page.locator('#hero-title.particle-title-active').waitFor();assert(await page.locator('#hero-title').isVisible());assert.equal(await page.locator('#hero-title').evaluate(title=>getComputedStyle(title).color),'rgba(0, 0, 0, 0)','solid title should stay hidden during particle intro');
-assert.equal(await page.locator('.signal-button').count(),0);
+const projects=[
+  ...require('../data/projects.json').projects,
+  ...require('../data/project-additions.json').projects,
+];
+const mlProjects=projects.filter(project=>project.category.includes('ML')).length;
+
+(async()=>{const browser=await chromium.launch({executablePath:process.env.CHROME_PATH||'/opt/google/chrome/chrome',args:['--no-sandbox','--enable-unsafe-swiftshader']});const context=await browser.newContext({viewport:{width:1440,height:1000}});const page=await context.newPage();const errors=[];page.on('pageerror',e=>errors.push(e.message));
+await page.goto('http://127.0.0.1:8000/');await page.locator('#hero-title.particle-title-active').waitFor();assert(await page.locator('#hero-title').isVisible());assert.equal(await page.locator('#hero-title').evaluate(title=>getComputedStyle(title).color),'rgba(0, 0, 0, 0)','solid title should stay hidden during particle intro');
+assert.equal(await page.locator('.signal-bubble').isVisible(),true);
 await page.locator('.hero-stage').scrollIntoViewIfNeeded();
 const particleCanvas=page.locator('.particle-name');
 await page.locator('.particle-name.is-visible').waitFor();
@@ -16,10 +22,14 @@ const particleColors=await particleCanvas.evaluate(canvas=>{
   const data=canvas.getContext('2d').getImageData(0,0,canvas.width,canvas.height).data;
   const canvasBounds=canvas.getBoundingClientRect(),periodBounds=document.querySelector('.title-period').getBoundingClientRect();
   const scale=canvas.width/canvasBounds.width;
+  const swatch=document.createElement('canvas').getContext('2d');
+  swatch.fillStyle=getComputedStyle(document.querySelector('.hero-sculpture canvas')).color;
+  swatch.fillRect(0,0,1,1);
+  const [red,greenChannel,blue]=swatch.getImageData(0,0,1,1).data;
   let green=0,other=0,outsidePeriod=0;
   for(let i=0;i<data.length;i+=4){
     if(data[i+3]<128)continue;
-    const isGreen=Math.abs(data[i]-185)<=4&&Math.abs(data[i+1]-233)<=4&&Math.abs(data[i+2]-186)<=4;
+    const isGreen=Math.abs(data[i]-red)<=4&&Math.abs(data[i+1]-greenChannel)<=4&&Math.abs(data[i+2]-blue)<=4;
     if(!isGreen){other++;continue;}
     green++;
     const x=canvasBounds.left+(i/4%canvas.width)/scale,y=canvasBounds.top+Math.floor(i/4/canvas.width)/scale;
@@ -37,8 +47,8 @@ await page.waitForTimeout(1000);
 assert.equal(await particleCanvas.evaluate(canvas=>canvas.toDataURL()),particleRest);
 await page.locator('.constellation-stage').scrollIntoViewIfNeeded();const networkBox=await page.locator('.constellation-stage').boundingBox(),networkNode=page.locator('.constellation-node').first();const nodeBefore=await networkNode.evaluate(node=>node.style.getPropertyValue('--node-dx'));await page.mouse.move(networkBox.x+networkBox.width*.17,networkBox.y+networkBox.height*.29,{steps:10});await page.waitForTimeout(300);const nodeAfter=await networkNode.evaluate(node=>node.style.getPropertyValue('--node-dx'));assert.notEqual(nodeAfter,nodeBefore);
 assert.equal(await page.locator('#network-pulse').count(),0);
-assert.equal(await page.locator('.work-item').count(),8);await page.locator('.about-portrait').scrollIntoViewIfNeeded();await page.waitForSelector('.liquid-portrait');const box=await page.locator('.about-portrait img').boundingBox();await page.mouse.move(box.x+40,box.y+50);await page.mouse.move(box.x+150,box.y+180,{steps:12});await page.waitForTimeout(500);await page.screenshot({path:'artifacts/effects-portrait.png'});
-await page.getByRole('button',{name:'Machine learning',exact:true}).click();assert.equal(await page.locator('.work-item:visible').count(),4);await page.locator('[data-filter="All"]').click();
+assert.equal(await page.locator('.work-item').count(),projects.length);await page.locator('.about-portrait').scrollIntoViewIfNeeded();await page.waitForSelector('.liquid-portrait');const box=await page.locator('.about-portrait img').boundingBox();await page.mouse.move(box.x+40,box.y+50);await page.mouse.move(box.x+150,box.y+180,{steps:12});await page.waitForTimeout(500);await page.screenshot({path:'artifacts/effects-portrait.png'});
+await page.getByRole('button',{name:'Machine learning',exact:true}).click();assert.equal(await page.locator('.work-item:visible').count(),mlProjects);await page.locator('[data-filter="All"]').click();
 for(const width of [360,768,1440]){await page.setViewportSize({width,height:900});assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));}
 for(const el of await page.locator('.scroll-reveal').all())await el.scrollIntoViewIfNeeded();await page.waitForTimeout(1000);const axe=await new AxeBuilder({page}).exclude('.syntax-field').withTags(['wcag2a','wcag2aa']).analyze();console.log('Accessibility:',axe.violations.map(v=>({id:v.id,targets:v.nodes.map(n=>n.target)})));
 await page.emulateMedia({reducedMotion:'reduce'});await page.reload();assert(await page.locator('.scroll-film').evaluate(v=>v.controls));assert.equal(await page.locator('.liquid-portrait').count(),0);

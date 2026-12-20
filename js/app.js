@@ -1,24 +1,37 @@
 import {getJSON,getNow,safeURL,sendMessage} from './api.js';
-import {particleName} from './particle-name.js?v=arrival-screen-1';
-import {startSculpture} from './sculpture.js?v=signal-frequency-1';
-import {startConstellation} from './constellation.js?v=stable-nodes-1';
-import {requestFrame as requestAnimationFrame} from './frame.js';
-const reduced=matchMedia('(prefers-reduced-motion: reduce)');
-const portrait=document.querySelector('.about-portrait');
-if(portrait&&!reduced.matches){const observer=new IntersectionObserver(([entry])=>{if(entry.isIntersecting){observer.disconnect();import('./liquid.js?v=20261205').then(m=>m.startLiquid(portrait,reduced)).catch(error=>console.error('Portrait liquid effect failed to load.',error));}},{rootMargin:'200px'});observer.observe(portrait);}
-const hero=document.querySelector('.hero-stage');
-if(hero&&!reduced.matches){
-  const screen=document.querySelector('#arrival-screen');
-  const playArrival=screen.open;
-  if(playArrival)hero.classList.add('hero-arriving');
-  particleName(hero.querySelector('h1'),reduced,playArrival,()=>{
-    if(!screen.open)return;
-    const exit=screen.animate(
-      [{clipPath:'inset(0)'},{clipPath:'inset(0 0 100% 0)'}],
-      {duration:320,easing:'cubic-bezier(.65,0,.35,1)',fill:'forwards'}
-    );
-    exit.finished.then(()=>{if(screen.open)screen.close();});
-  });
+import {particleName} from './particle-name.js?v=portfolio-interactions-1';
+import {startSculpture} from './sculpture.js?v=portfolio-interactions-1';
+import {startConstellation} from './constellation.js?v=portfolio-interactions-1';
+import {requestFrame as requestAnimationFrame,motion as reduced,ambientMotion} from './frame.js?v=portfolio-interactions-1';
+import {installWorkTools,installSignal} from './interactions.js?v=portfolio-interactions-1';
+
+const portrait = document.querySelector('.about-portrait');
+if (portrait) {
+  let nearby = false, initialized = false;
+  function loadPortrait() {
+    if (!nearby || initialized || ambientMotion.matches) return;
+    initialized = true;
+    import('./liquid.js?v=portfolio-interactions-1')
+      .then(module => module.startLiquid(portrait, ambientMotion))
+      .catch(error => console.error('Portrait liquid effect failed to load.', error));
+  }
+  const observer = new IntersectionObserver(([entry]) => {
+    nearby = entry.isIntersecting;
+    loadPortrait();
+  }, {rootMargin: '200px'});
+  observer.observe(portrait);
+  ambientMotion.addEventListener('change', loadPortrait);
+}
+const hero = document.querySelector('.hero-stage');
+if (hero) {
+  let initialized = false;
+  function startParticles() {
+    if (initialized || ambientMotion.matches) return;
+    initialized = true;
+    particleName(hero.querySelector('h1'), ambientMotion);
+  }
+  ambientMotion.addEventListener('change', startParticles);
+  startParticles();
 }
 
 document.querySelectorAll('[data-film-track]').forEach(track=>{
@@ -91,12 +104,12 @@ document.querySelectorAll('[data-film-track]').forEach(track=>{
   reduced.addEventListener('change',updateMode);
   updateMode();
 });
-const sculpture=document.querySelector('#sculpture');if(sculpture)startSculpture(sculpture,reduced);
-const constellation=document.querySelector('#constellation');if(constellation)startConstellation(constellation,reduced);
+const sculpture=document.querySelector('#sculpture');
+if(sculpture)installSignal(document.querySelector('.signal-bubble'),startSculpture(sculpture,ambientMotion));
+const constellation=document.querySelector('#constellation');if(constellation)startConstellation(constellation,ambientMotion);
 
 const revealTargets=[...document.querySelectorAll('.about-portrait, .intro-section > div, .section-heading > h2, .section-heading > p, .work-intro, .work-item, .code-section > div, .syntax-top, .syntax-stage > h2, .journey-entry, .beyond-section h2, .team-photo, .beyond-links > a, .now-section > *, .contact-top, .contact-section h2, .contact-bottom')];
-if(revealTargets.length&&!reduced.matches&&'IntersectionObserver' in window){
-  document.documentElement.classList.add('has-scroll-reveals');
+if(revealTargets.length&&'IntersectionObserver' in window){
   const revealObserverTargets=new Map();
   let projectOrder=0;
   revealTargets.forEach(target=>{
@@ -111,7 +124,15 @@ if(revealTargets.length&&!reduced.matches&&'IntersectionObserver' in window){
   const revealObserver=new IntersectionObserver(entries=>entries.forEach(entry=>{
     if(entry.isIntersecting){revealObserverTargets.get(entry.target).forEach(target=>target.classList.add('is-revealed'));revealObserver.unobserve(entry.target);}
   }),{threshold:0,rootMargin:'0px 0px -5% 0px'});
-  revealObserverTargets.forEach((targets,target)=>revealObserver.observe(target));
+  function updateReveals(){
+    document.documentElement.classList.toggle('has-scroll-reveals', !reduced.matches);
+    if(reduced.matches)revealObserver.disconnect();
+    else for(const [target, children] of revealObserverTargets){
+      if(children.some(child=>!child.classList.contains('is-revealed')))revealObserver.observe(target);
+    }
+  }
+  reduced.addEventListener('change',updateReveals);
+  updateReveals();
 }
 
 function workURL(href, filter) {
@@ -127,18 +148,29 @@ if (gallery) {
   const items = [...gallery.querySelectorAll('.work-item')];
   const buttons = [...document.querySelectorAll('[data-filter]')];
   const status = document.querySelector('#project-count');
+  const empty = document.querySelector('.work-empty');
+  const searchIndex = items.map(item => item.textContent.toLowerCase());
+  let currentFilter = 'All', terms = [];
+  const movePill = installWorkTools(items, value => {
+    terms = value.toLowerCase().trim().split(/\s+/).filter(Boolean);
+    showWork(currentFilter);
+  });
 
   function showWork(filter, animate = false) {
+    currentFilter = filter;
     const positions = animate && !reduced.matches
       ? new Map(items.map(item => [item, item.getBoundingClientRect()]))
       : null;
     buttons.forEach(button => button.setAttribute('aria-pressed', String(button.dataset.filter === filter)));
-    gallery.classList.toggle('is-filtered', filter !== 'All');
+    movePill(animate);
+    gallery.classList.toggle('is-filtered', filter !== 'All' || terms.length > 0);
     let count = 0;
-    for (const item of items) {
-      item.hidden = filter !== 'All' && !item.dataset.categories.split(' ').includes(filter);
+    items.forEach((item, index) => {
+      const matchesCategory = filter === 'All' || item.dataset.categories.split(' ').includes(filter);
+      item.hidden = !matchesCategory || !terms.every(term => searchIndex[index].includes(term));
       if (!item.hidden) count++;
-    }
+    });
+    empty.hidden = count > 0;
     status.textContent = `${count} project${count === 1 ? '' : 's'}`;
     for (const link of gallery.querySelectorAll('a[href^="/projects/"]')) {
       const url = workURL(link.href, filter);
@@ -149,8 +181,9 @@ if (gallery) {
         const previous = positions.get(item);
         if (!previous.height) continue;
         const next = item.getBoundingClientRect();
+        const shift = Math.max(-24, Math.min(24, previous.top - next.top));
         item.animate([
-          { transform: `translate(${previous.left - next.left}px,${previous.top - next.top}px)`, opacity: .6 },
+          { transform: `translateY(${shift}px)`, opacity: .6 },
           { transform: 'none', opacity: 1 }
         ], { duration: 500, easing: 'cubic-bezier(.22,1,.36,1)' });
       }
@@ -207,7 +240,7 @@ const latest=document.querySelector('#latest-commit');if(latest&&github.latestCo
 const formMount=document.querySelector('#contact-form-mount');
 if(formMount && profile.contactEndpoint && safeURL(profile.contactEndpoint)){
   formMount.innerHTML='<form class="contact-form"><label for="sender-name">Name</label><input id="sender-name" name="name" autocomplete="name" required maxlength="100"><label for="sender-email">Email</label><input id="sender-email" name="email" type="email" autocomplete="email" required maxlength="254"><label for="sender-message">Message</label><textarea id="sender-message" name="message" required minlength="10" maxlength="4000"></textarea><div class="honeypot" aria-hidden="true"><label for="website">Leave this empty</label><input id="website" name="website" tabindex="-1" autocomplete="off"></div><p class="small">Your name, email and message are sent to my private inbox spreadsheet so I can reply.</p><button type="submit">Send message</button><p class="form-status" role="status"></p></form>';
-  const form=formMount.querySelector('form');form.addEventListener('submit',async event=>{event.preventDefault();if(!form.reportValidity())return;const button=form.querySelector('button'),status=form.querySelector('.form-status');button.disabled=true;button.textContent='Sending message…';status.textContent='';try{await sendMessage(profile.contactEndpoint,Object.fromEntries(new FormData(form)));status.dataset.error='false';status.textContent='Message sent. Thanks for getting in touch.';form.reset();}catch(error){status.dataset.error='true';status.textContent=error.message;}finally{button.disabled=false;button.textContent='Send message';}});
+  const form=formMount.querySelector('form');form.addEventListener('submit',async event=>{event.preventDefault();if(!form.reportValidity())return;const button=form.querySelector('button'),status=form.querySelector('.form-status');button.disabled=true;button.textContent='Sending message…';status.textContent='';try{await sendMessage(profile.contactEndpoint,Object.fromEntries(new FormData(form)));status.dataset.error='false';status.textContent='Message sent. Thanks for getting in touch.';form.reset();}catch(error){status.dataset.error='true';status.textContent='Action needed. '+error.message;}finally{button.disabled=false;button.textContent='Send message';}});
 }
 
 }
@@ -239,37 +272,86 @@ if(syntaxStage){
 
 document.querySelectorAll('[data-gallery]').forEach(gallery=>{
   const slides=[...gallery.querySelectorAll('.journey-slide')],count=gallery.querySelector('.gallery-count');
-  let current=0;
+  const slideGroup=gallery.querySelector('.journey-slides');
+  let current=0,fade;
+  reduced.addEventListener('change',()=>{if(reduced.matches)fade?.cancel();});
   const show=index=>{
     current=(index+slides.length)%slides.length;
     slides.forEach((slide,i)=>{const active=i===current;slide.classList.toggle('is-active',active);slide.setAttribute('aria-hidden',String(!active));});
     count.textContent=`${String(current+1).padStart(2,'0')} / ${String(slides.length).padStart(2,'0')}`;
+    fade?.cancel();
+    if (!reduced.matches) {
+      fade = slideGroup.animate([{opacity: .68}, {opacity: 1}], {duration: 300, easing: 'ease-out'});
+    }
   };
   gallery.querySelector('[data-gallery-prev]').addEventListener('click',()=>show(current-1));
   gallery.querySelector('[data-gallery-next]').addEventListener('click',()=>show(current+1));
 });
 
-const surpriseTrigger=document.querySelector('#open-surprise');
-const surpriseDialog=document.querySelector('#surprise-dialog');
-const surpriseVideo=document.querySelector('#surprise-video');
-const surpriseClose=document.querySelector('#close-surprise');
-if(surpriseTrigger&&surpriseDialog&&surpriseVideo){
-  let returnFocus;
-  surpriseTrigger.addEventListener('click',()=>{
-    returnFocus=document.activeElement;
-    surpriseDialog.showModal();
-    const video=document.createElement('iframe');
-    video.title='Rick Astley music video';
-    video.src='https://www.youtube-nocookie.com/embed/dQw4w9WgXcQ?autoplay=1&playsinline=1&rel=0';
-    video.allow='autoplay; encrypted-media; picture-in-picture';
-    video.referrerPolicy='strict-origin-when-cross-origin';
-    video.allowFullscreen=true;
-    surpriseVideo.replaceChildren(video);
+const surpriseTrigger = document.querySelector('#open-surprise');
+const surpriseDialog = document.querySelector('#surprise-dialog');
+if (surpriseTrigger && surpriseDialog) {
+  const player = surpriseDialog.querySelector('#surprise-video');
+  const mount = player.querySelector('.bonus-player');
+  const status = surpriseDialog.querySelector('#bonus-status');
+  const play = surpriseDialog.querySelector('#play-surprise');
+  const label = play.querySelector('span');
+  const close = surpriseDialog.querySelector('#close-surprise');
+  let deadline, request;
+  function reset() {
+    clearTimeout(deadline);
+    request = undefined;
+    play.removeAttribute('aria-disabled');
+    mount.replaceChildren();
+    player.classList.remove('is-ready');
+    player.hidden = true;
+    status.textContent = '';
+    label.textContent = 'Play bonus track';
+  }
+  function loadPlayer() {
+    if (request) return;
+    const frame = document.createElement('iframe');
+    request = frame;
+    frame.title = 'Rick Astley music video';
+    frame.src = 'https://www.youtube-nocookie.com/embed/dQw4w9WgXcQ?autoplay=1&playsinline=1&rel=0';
+    frame.allow = 'autoplay; encrypted-media; picture-in-picture';
+    frame.referrerPolicy = 'strict-origin-when-cross-origin';
+    frame.allowFullscreen = true;
+    frame.inert = true;
+    player.classList.remove('is-ready');
+    player.hidden = false;
+    play.setAttribute('aria-disabled', 'true');
+    status.textContent = 'Loading video player…';
+    function finish(success) {
+      if (request !== frame) return;
+      clearTimeout(deadline);
+      request = undefined;
+      play.removeAttribute('aria-disabled');
+      if (success) {
+        frame.inert = false;
+        player.classList.add('is-ready');
+        label.textContent = 'Reload player';
+        status.textContent = '';
+      } else {
+        mount.replaceChildren();
+        player.hidden = true;
+        label.textContent = 'Retry player';
+        status.textContent = 'The video player could not load. Try again.';
+      }
+    }
+    frame.addEventListener('load', () => finish(true), {once: true});
+    frame.addEventListener('error', () => finish(false), {once: true});
+    deadline = setTimeout(() => finish(false), 10000);
+    mount.replaceChildren(frame);
+  }
+  surpriseTrigger.addEventListener('click', () => surpriseDialog.showModal());
+  play.addEventListener('click', loadPlayer);
+  close.addEventListener('click', () => surpriseDialog.close());
+  surpriseDialog.addEventListener('click', event => {
+    if (event.target === surpriseDialog) surpriseDialog.close();
   });
-  surpriseClose?.addEventListener('click',()=>surpriseDialog.close());
-  surpriseDialog.addEventListener('click',event=>{if(event.target===surpriseDialog)surpriseDialog.close();});
-  surpriseDialog.addEventListener('close',()=>{
-    surpriseVideo.replaceChildren();
-    returnFocus?.focus();
+  surpriseDialog.addEventListener('close', () => {
+    reset();
+    surpriseTrigger.focus();
   });
 }

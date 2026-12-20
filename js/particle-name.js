@@ -1,6 +1,6 @@
-import {requestFrame} from './frame.js';
+import {requestFrame} from './frame.js?v=portfolio-interactions-1';
 
-export function particleName(title, reduced, playArrival, onSettled) {
+export function particleName(title, reduced) {
   const stage = title.parentElement;
   const canvas = document.createElement('canvas');
   const context = canvas.getContext('2d');
@@ -8,7 +8,6 @@ export function particleName(title, reduced, playArrival, onSettled) {
   const raster = mask.getContext('2d', { willReadFrequently: true });
   if (!context || !raster) {
     title.classList.remove('particle-title-active');
-    onSettled();
     return;
   }
 
@@ -17,7 +16,13 @@ export function particleName(title, reduced, playArrival, onSettled) {
   stage.append(canvas);
 
   let dots = [];
-  let reported = false;
+  const palette = getComputedStyle(stage);
+  const text = palette.color;
+  const accents = ['--phosphor', '--muted'].map(token => {
+    canvas.style.color = 'var(' + token + ')';
+    return getComputedStyle(canvas).color;
+  });
+  canvas.style.removeProperty('color');
   let start = 0;
   let frame = 0;
   let pointer = null;
@@ -33,7 +38,7 @@ export function particleName(title, reduced, playArrival, onSettled) {
     const bounds = title.getBoundingClientRect();
     const stageBounds = stage.getBoundingClientRect();
     if (!bounds.width || !bounds.height || !stageBounds.width || !stageBounds.height) return;
-    const scale = Math.min(devicePixelRatio, 2);
+    const scale = Math.min(devicePixelRatio, 1.5);
     mask.width = Math.ceil(bounds.width);
     mask.height = Math.ceil(bounds.height);
     stageWidth = stageBounds.width;
@@ -62,7 +67,7 @@ export function particleName(title, reduced, playArrival, onSettled) {
 
     const pixels = raster.getImageData(0, 0, mask.width, mask.height).data;
     dots = [];
-    const step = Math.max(2, Math.sqrt(mask.width * mask.height / 29000));
+    const step = Math.max(2, Math.sqrt(mask.width * mask.height / 15000));
     const titleX = bounds.left - stageBounds.left;
     const titleY = bounds.top - stageBounds.top;
     const periodBounds = title.querySelector('.title-period')?.getBoundingClientRect();
@@ -84,7 +89,7 @@ export function particleName(title, reduced, playArrival, onSettled) {
           scatterX: -step * (4 + Math.random() * 13),
           scatterY: step * (Math.random() - .5) * 8,
           isPeriod: Boolean(period && dotX >= period.left && dotX <= period.right && dotY >= period.top && dotY <= period.bottom),
-          seed: Math.random(),
+          muted: Math.random() > .81,
           size: step * .9,
           dx: 0,
           dy: 0,
@@ -103,11 +108,12 @@ export function particleName(title, reduced, playArrival, onSettled) {
     frame = 0;
     if (!visible || !dots.length || document.hidden || reduced.matches) return;
     if (!start) start = now;
-    const progress = playArrival ? Math.min(1, (now - start) / arrivalDuration) : 1;
+    const progress = Math.min(1, (now - start) / arrivalDuration);
     if (pointer && now - pointer.time > 180) pointer = null;
     const interacting = Boolean(pointer);
     let settling = false;
     context.clearRect(0, 0, stageWidth, stageHeight);
+    canvas.style.opacity = String(.52 + .48 * progress);
 
     for (const dot of dots) {
       let targetX = 0;
@@ -140,8 +146,7 @@ export function particleName(title, reduced, playArrival, onSettled) {
       const settled = 1 - Math.min(1, displacement / 20);
       const size = dot.size * (.68 + settled * .32);
       const drift = progress === 1 ? 0 : (1 - Math.max(0, Math.min(1, (progress - dot.delay) / .42))) ** 3;
-      context.globalAlpha = 1 - drift * .52;
-      context.fillStyle = dot.isPeriod ? '#b9e9ba' : dot.seed > .91 ? '#ce9178' : dot.seed > .8 ? '#9cdcfe' : dot.seed > .67 ? '#dcdcaa' : '#edece3';
+      context.fillStyle = dot.isPeriod ? accents[0] : dot.muted ? accents[1] : text;
       context.fillRect(
         dot.x + dot.scatterX * drift + dot.dx,
         dot.y + dot.scatterY * drift + dot.dy,
@@ -153,10 +158,6 @@ export function particleName(title, reduced, playArrival, onSettled) {
     if (dots.length && !title.classList.contains('has-particles')) {
       title.classList.add('has-particles', 'particle-title-active');
       canvas.classList.add('is-visible');
-    }
-    if (dots.length && progress === 1 && !settling && !interacting && !reported) {
-      reported = true;
-      onSettled();
     }
     if (progress < 1 || settling || interacting) wake();
   }

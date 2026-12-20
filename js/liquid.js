@@ -1,9 +1,9 @@
-import {requestFrame,cancelFrame} from './frame.js';
+import {requestFrame,cancelFrame} from './frame.js?v=portfolio-interactions-1';
 // Small stable-fluid grid: advection, vorticity confinement, pressure projection.
 export async function startLiquid(figure,reduced){
   if(reduced.matches)return;
   const canvas=document.createElement('canvas');canvas.className='liquid-portrait';canvas.setAttribute('aria-hidden','true');
-  const gl=canvas.getContext('webgl',{alpha:true,antialias:false,premultipliedAlpha:false});
+  const gl=canvas.getContext('webgl',{alpha:true,antialias:false,premultipliedAlpha:false,depth:false,stencil:false});
   const context2d=gl?null:canvas.getContext('2d',{alpha:true});
   if(!gl&&!context2d)return;
   const shader=(type,source)=>{const s=gl.createShader(type);gl.shaderSource(s,source);gl.compileShader(s);if(!gl.getShaderParameter(s,gl.COMPILE_STATUS))throw Error('Shader unavailable');return s;};
@@ -27,9 +27,10 @@ export async function startLiquid(figure,reduced){
   const u=new Float32Array(size),v=new Float32Array(size),density=new Float32Array(size),pressure=new Float32Array(size),div=new Float32Array(size),curl=new Float32Array(size),bytes=new Uint8Array(size);
   const at=(x,y)=>Math.max(0,Math.min(n-1,y))*n+Math.max(0,Math.min(n-1,x));
   function sample(a,x,y){x=Math.max(0,Math.min(n-1.001,x));y=Math.max(0,Math.min(n-1.001,y));const i=Math.floor(x),j=Math.floor(y),s=x-i,t=y-j;return a[at(i,j)]*(1-s)*(1-t)+a[at(i+1,j)]*s*(1-t)+a[at(i,j+1)]*(1-s)*t+a[at(i+1,j+1)]*s*t;}
+  const oldU=new Float32Array(size),oldV=new Float32Array(size),oldD=new Float32Array(size);
   let frame=0,visible=false,last=0,until=0,pointer=null;
   function draw(now){frame=0;if(!visible||document.hidden||reduced.matches)return;const dt=Math.min(1.5,(now-last)/16.67||1);last=now;
-    const oldU=u.slice(),oldV=v.slice(),oldD=density.slice();
+    oldU.set(u);oldV.set(v);oldD.set(density);
     for(let y=1;y<n-1;y++)for(let x=1;x<n-1;x++){const i=at(x,y),a=x-oldU[i]*dt,b=y-oldV[i]*dt;u[i]=sample(oldU,a,b)*.985;v[i]=sample(oldV,a,b)*.985;density[i]=sample(oldD,a,b)*Math.pow(.975,dt);curl[i]=(oldV[i+1]-oldV[i-1]-oldU[i+n]+oldU[i-n])*.5;}
     for(let y=1;y<n-1;y++)for(let x=1;x<n-1;x++){const i=at(x,y),cx=Math.abs(curl[i+1])-Math.abs(curl[i-1]),cy=Math.abs(curl[i+n])-Math.abs(curl[i-n]),length=Math.hypot(cx,cy)+.001;u[i]+=cy/length*curl[i]*.08;v[i]-=cx/length*curl[i]*.08;div[i]=(u[i+1]-u[i-1]+v[i+n]-v[i-n])*.5;pressure[i]=0;}
     for(let k=0;k<12;k++)for(let y=1;y<n-1;y++)for(let x=1;x<n-1;x++){const i=at(x,y);pressure[i]=(pressure[i-1]+pressure[i+1]+pressure[i-n]+pressure[i+n]-div[i])*.25;}
@@ -52,5 +53,5 @@ export async function startLiquid(figure,reduced){
   figure.addEventListener('pointerleave',()=>{pointer=null;});
   const resize=new ResizeObserver(()=>{const img=figure.querySelector('img');canvas.width=Math.round(img.clientWidth);canvas.height=Math.round(img.clientHeight);if(gl)gl.viewport(0,0,canvas.width,canvas.height);wake();});
   figure.append(canvas);resize.observe(figure);new IntersectionObserver(([entry])=>{visible=entry.isIntersecting;if(visible)wake();else{cancelFrame(frame);frame=0;}},{threshold:.05}).observe(figure);
-  reduced.addEventListener('change',()=>{canvas.hidden=reduced.matches;wake();});if(gl)canvas.addEventListener('webglcontextlost',event=>{event.preventDefault();canvas.hidden=true;cancelFrame(frame);});
+  reduced.addEventListener('change',()=>{canvas.hidden=reduced.matches;wake();});if(gl)canvas.addEventListener('webglcontextlost',event=>{event.preventDefault();canvas.hidden=true;cancelFrame(frame);frame=0;});
 }
