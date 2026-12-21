@@ -1,7 +1,23 @@
 {
-  "updated": "2026-12-21T17:13:53.268Z",
+  "updated": "2026-12-21T17:21:40.774Z",
   "publicRepoCount": 9,
   "repos": [
+    {
+      "name": "kaus-thetaa.github.io",
+      "description": "Kaustubh Chaturvedi: ML, software and embedded systems portfolio",
+      "language": "HTML",
+      "topics": [],
+      "stars": 0,
+      "pushed_at": "2026-12-21T17:21:27Z",
+      "url": "https://github.com/kaus-thetaa/kaus-thetaa.github.io",
+      "archived": false,
+      "latestCommit": {
+        "message": "Make the portfolio favicon read KC at tab size",
+        "date": "2026-12-21T17:20:49Z",
+        "url": "https://github.com/kaus-thetaa/kaus-thetaa.github.io/commit/50238eb0776c8900f1ac5457f89c9691355ec64e",
+        "repo": "kaus-thetaa.github.io"
+      }
+    },
     {
       "name": "nightly-tracker",
       "description": null,
@@ -16,22 +32,6 @@
         "date": "2026-12-21T17:13:33Z",
         "url": "https://github.com/kaus-thetaa/nightly-tracker/commit/f7817071b44eb7c7f383d41461772cc5642e0a82",
         "repo": "nightly-tracker"
-      }
-    },
-    {
-      "name": "kaus-thetaa.github.io",
-      "description": "Kaustubh Chaturvedi: ML, software and embedded systems portfolio",
-      "language": "HTML",
-      "topics": [],
-      "stars": 0,
-      "pushed_at": "2026-12-21T17:13:37Z",
-      "url": "https://github.com/kaus-thetaa/kaus-thetaa.github.io",
-      "archived": false,
-      "latestCommit": {
-        "message": "Resolve the particle title into type, surface navigation on return and trace an AI-OS search",
-        "date": "2026-12-21T17:12:06Z",
-        "url": "https://github.com/kaus-thetaa/kaus-thetaa.github.io/commit/df1a7af26a66359f0e12d5deca845ac13d14aea2",
-        "repo": "kaus-thetaa.github.io"
       }
     },
     {
