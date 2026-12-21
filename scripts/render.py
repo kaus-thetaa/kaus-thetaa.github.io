@@ -109,7 +109,7 @@ def project_field(project):
 
 def project_markup():
     output=[]
-    featured=['ai-os','veilrelay','ground-station']
+    featured=['ai-os','digicam','stockbin']
     priority={slug:index for index,slug in enumerate(featured)}
     ordered_projects=sorted(projects,key=lambda p: priority.get(p['slug'],len(featured)))
     for p in ordered_projects:
@@ -117,7 +117,6 @@ def project_markup():
         layout='work-lead' if slug==featured[0] else 'work-feature' if slug in priority else 'work-compact'
         description={
             'ai-os': 'I paired sentence embeddings and ChromaDB with Phi-3 Mini to search and summarize files offline. You review file changes before they happen.',
-            'veilrelay': 'A Python proxy that substitutes reversible placeholders for sensitive text in AI prompts.',
         }.get(slug, p['subtitle'])
         project_links=[link(p['repoUrl'],'View repository')]
         if p.get('demo'):
@@ -266,7 +265,7 @@ for project in projects:
 body=body.replace('20261125-5','20261202')
 body=body.replace('aria-label="Explore ', 'aria-label="Case study: ')
 schema={'@context':'https://schema.org','@type':'Person','name':profile['displayName'],'url':'https://kaus-thetaa.github.io/','email':profile['publicEmail'],'sameAs':[profile['github'],profile['linkedin'],profile['instagram']],'affiliation':{'@type':'CollegeOrUniversity','name':'MIT Manipal'},'description':'Computer Science and Engineering student building AI and software systems.'}
-write('index.html',head('Kaustubh Chaturvedi — ML, software & a curious mind','Kaustubh Chaturvedi, CSE student at MIT Manipal. Explore my work in local AI, semantic search, prompt privacy and flight telemetry.').replace('</head>','<script type="application/ld+json">'+json.dumps(schema)+'</script></head>')+body)
+write('index.html',head('Kaustubh Chaturvedi — ML, software & a curious mind','Kaustubh Chaturvedi, CSE student at MIT Manipal. Explore my work in local AI, embedded hardware and inventory software.').replace('</head>','<script type="application/ld+json">'+json.dumps(schema)+'</script></head>')+body)
 for p in projects:
     if p['slug']=='ai-os':
         case=Template((ROOT/'templates/ai-os.html').read_text()).substitute(

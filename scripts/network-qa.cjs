@@ -28,8 +28,9 @@ async function run(browser) {
   await page.mouse.move(0, 0);
   await checkWidth(false);
   await toggle.click();
-  await input.fill('VeilRelay');
+  await input.fill('DigiCam');
   assert.equal(await page.locator('.work-item:visible').count(), 1);
+  assert.equal(await page.locator('.work-item:visible').getAttribute('data-project'), 'digicam');
   await page.mouse.move(0, 0);
   await checkWidth(true);
   await page.keyboard.press('Escape');

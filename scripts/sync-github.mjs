@@ -3,8 +3,9 @@ const profile=JSON.parse(await readFile(new URL('../data/profile.json',import.me
 const headers={'Accept':'application/vnd.github+json','X-GitHub-Api-Version':'2022-11-28','User-Agent':'portfolio-sync'};
 if(process.env.GITHUB_TOKEN)headers.Authorization=`Bearer ${process.env.GITHUB_TOKEN}`;
 async function api(path){const r=await fetch(`https://api.github.com${path}`,{headers});if(!r.ok)throw new Error(`GitHub returned ${r.status} for ${path}`);return r.json();}
+const unlistedPortfolioRepos=new Set(['veilrelay','motor-test','tmit-plotter-2026-27']);
 let repos=[];
-for(let page=1;;page++){const batch=await api(`/users/${encodeURIComponent(profile.githubUsername)}/repos?type=owner&per_page=100&page=${page}`);repos.push(...batch.filter(r=>!r.private));if(batch.length<100)break;}
+for(let page=1;;page++){const batch=await api(`/users/${encodeURIComponent(profile.githubUsername)}/repos?type=owner&per_page=100&page=${page}`);repos.push(...batch.filter(r=>!r.private&&!unlistedPortfolioRepos.has(r.name)));if(batch.length<100)break;}
 repos.sort((a,b)=>b.pushed_at.localeCompare(a.pushed_at));
 const clean = value => typeof value === 'string' ? value.replace(/[\p{Extended_Pictographic}\uFE0F\u200D]/gu, '').trim() : value;
 const output=[];

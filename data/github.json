@@ -1,6 +1,6 @@
 {
   "updated": "2026-12-21T07:22:45.700Z",
-  "publicRepoCount": 12,
+  "publicRepoCount": 9,
   "repos": [
     {
       "name": "kaus-thetaa",
@@ -96,54 +96,6 @@
         "date": "2026-12-06T05:06:34Z",
         "url": "https://github.com/kaus-thetaa/zanskar/commit/e9441ef265ec292534244642c5bffd9d1ac54d6a",
         "repo": "zanskar"
-      }
-    },
-    {
-      "name": "veilrelay",
-      "description": "Self-hosted OpenAI-compatible privacy proxy for detecting and redacting sensitive data in LLM prompts.",
-      "language": "Python",
-      "topics": [],
-      "stars": 0,
-      "pushed_at": "2026-11-07T05:27:53Z",
-      "url": "https://github.com/kaus-thetaa/veilrelay",
-      "archived": false,
-      "latestCommit": {
-        "message": "docs: add final build report and per-commit test log",
-        "date": "2026-11-06T13:12:22Z",
-        "url": "https://github.com/kaus-thetaa/veilrelay/commit/bd0d2300ae0e2aea90a3488b98a3c7b3a4668fdf",
-        "repo": "veilrelay"
-      }
-    },
-    {
-      "name": "tmit-plotter-2026-27",
-      "description": null,
-      "language": "TypeScript",
-      "topics": [],
-      "stars": 0,
-      "pushed_at": "2026-09-16T11:10:11Z",
-      "url": "https://github.com/kaus-thetaa/tmit-plotter-2026-27",
-      "archived": false,
-      "latestCommit": {
-        "message": "feat: made the frontend live",
-        "date": "2026-09-16T11:09:59Z",
-        "url": "https://github.com/kaus-thetaa/tmit-plotter-2026-27/commit/282b3694e3da17552faf1abb4d4affc3df75a819",
-        "repo": "tmit-plotter-2026-27"
-      }
-    },
-    {
-      "name": "motor-test",
-      "description": null,
-      "language": "Python",
-      "topics": [],
-      "stars": 0,
-      "pushed_at": "2026-07-28T10:18:16Z",
-      "url": "https://github.com/kaus-thetaa/motor-test",
-      "archived": false,
-      "latestCommit": {
-        "message": "feat: add serial monitor",
-        "date": "2026-07-28T10:18:12Z",
-        "url": "https://github.com/kaus-thetaa/motor-test/commit/57d71b40d3f54303e44a00c3c4e15bd32d71978b",
-        "repo": "motor-test"
       }
     },
     {

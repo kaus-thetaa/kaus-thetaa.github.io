@@ -23,12 +23,9 @@ const mlProjects=projects.filter(project=>project.category.includes('ML')).lengt
  // The animated syntax field is decorative and hidden from assistive technology.
  const audit=await new AxeBuilder({page}).exclude('.syntax-field').withTags(['wcag2a','wcag2aa','wcag21aa']).analyze();
  console.log('Accessibility violations:',audit.violations.map(v=>({id:v.id,nodes:v.nodes.map(n=>n.target)})));
- await page.getByRole('button',{name:'Flight',exact:true}).click();
- assert.equal(await page.locator('.work-item:visible').count(),2);
- assert.match((await page.locator('.work-item:visible').allInnerTexts()).join(' '),/Static Fire/);
- await page.locator('#work [data-filter="All"]').click();
- assert.equal(await page.locator('.work-item:visible').count(),projects.length);
- assert.equal(await page.locator('.work-item').filter({hasText:'tMIT Plotter 2026–27'}).count(),1);
+ assert.deepEqual(await page.locator('.work-item:visible').evaluateAll(cards=>cards.map(card=>card.dataset.project)),['ai-os','digicam','stockbin']);
+ assert.deepEqual((await page.locator('.constellation-node').evaluateAll(nodes=>nodes.map(node=>node.getAttribute('href')))).sort(),['/projects/ai-os/','/projects/digicam/','/projects/stockbin/']);
+ assert.equal(await page.locator('[data-filter="Flight"]').count(),0);
  await page.getByRole('button',{name:'Machine learning'}).click();
  assert.equal(await page.locator('.work-item:visible').count(),mlProjects);
  await page.locator('.work-case-link').click();
@@ -46,8 +43,8 @@ const mlProjects=projects.filter(project=>project.category.includes('ML')).lengt
  assert.match(await page.locator('#syntax-title').innerText(),/Think in systems/);
  assert.equal(await page.locator('#syntax-toggle').count(),0);
  assert.equal(await page.locator('#network-pulse').count(),0);
- await page.getByRole('button',{name:'Flight systems'}).click();
- assert.equal(await page.locator('.work-item:visible').count(),2);
+ await page.locator('#network [data-filter="Embedded"]').click();
+ assert.deepEqual(await page.locator('.work-item:visible').evaluateAll(cards=>cards.map(card=>card.dataset.project)),['digicam']);
  await page.locator('#work [data-filter="All"]').click();
  await page.getByRole('link',{name:'Journey',exact:true}).click();
  assert.equal(await page.locator('.journey-entry').count(),5);
@@ -73,8 +70,8 @@ const mlProjects=projects.filter(project=>project.category.includes('ML')).lengt
  assert.match(await page.locator('#surprise-video iframe').getAttribute('src'),/youtube-nocookie\.com/);
  await page.getByRole('button',{name:'Close surprise'}).click();
  await page.waitForFunction(()=>document.querySelector('#surprise-video iframe')===null);
- await page.getByRole('link',{name:'Case study: VeilRelay',exact:true}).click();
- assert.match(await page.title(),/VeilRelay/);
+ await page.getByRole('link',{name:'Case study: DigiCam',exact:true}).click();
+ assert.match(await page.title(),/DigiCam/);
  for(const width of [320,360,390,768,1024,1440,1920]){
   await page.setViewportSize({width,height:900});await page.goto('http://127.0.0.1:8000/',{waitUntil:'networkidle'});
   assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),`Overflow at ${width}`);
