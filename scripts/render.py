@@ -66,7 +66,7 @@ def head(title, description, path='/', image='og.jpg', *, noindex=False):
 <meta name="twitter:description" content="{ESC(description)}">
 <meta name="twitter:image" content="{image_url}">
 <meta name="twitter:image:alt" content="{image_alt}">
-<link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="/assets/favicon.svg?v=kc" type="image/svg+xml">
 <link rel="preload" href="/assets/fonts/body.woff2" as="font" type="font/woff2" crossorigin>
 <script src="/js/motion-settings.js?v={ASSET_VERSION}"></script>
 <link rel="stylesheet" href="/css/tokens.css?v={ASSET_VERSION}">
