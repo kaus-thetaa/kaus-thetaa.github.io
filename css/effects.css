@@ -417,7 +417,6 @@ html[data-ambient="still"] .code-loop { animation-play-state: paused !important;
 .constellation-node {
   flex-direction: row-reverse;
   justify-content: flex-end;
-  transform: translateX(var(--node-dx, 0px));
 }
 .constellation-node small {
   display: block;

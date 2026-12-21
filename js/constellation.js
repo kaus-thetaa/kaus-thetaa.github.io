@@ -5,7 +5,8 @@ export function startConstellation(canvas, reduced) {
   const stage = canvas.closest('.constellation-stage');
   const section = stage.closest('#network');
   const fields = [...stage.querySelectorAll('[data-filter]')];
-  const nodes = [...stage.querySelectorAll('.constellation-node')];
+  const group = stage.querySelector('.constellation-nodes');
+  const nodes = [...group.querySelectorAll('.constellation-node')];
   const preview = section.querySelector('#network-preview');
   const previewContent = preview.querySelector('[data-preview-content]');
   const previews = section.querySelector('#network-project-previews').content;
@@ -15,7 +16,7 @@ export function startConstellation(canvas, reduced) {
   }));
   let selected = -1, active = null, frame = 0, visible = false;
   let width, height, shift = 0, target = 0;
-  let pointer = null, lastFrame = 0;
+  let pointer = null, lastFrame = 0, pointerBounds;
   const mobile = matchMedia('(max-width: 700px)');
 
   function measure() {
@@ -27,8 +28,9 @@ export function startConstellation(canvas, reduced) {
     canvas.height = Math.round(height * ratio);
     ctx?.setTransform(ratio, 0, 0, ratio, 0, 0);
     target = shift = 0;
+    pointerBounds = null;
     pointer = null;
-    nodes.forEach(node => node.style.setProperty('--node-dx', '0px'));
+    group.style.transform = 'none';
     for (const edge of connections) {
       const a = edge.field.getBoundingClientRect();
       const b = edge.node.getBoundingClientRect();
@@ -50,7 +52,7 @@ export function startConstellation(canvas, reduced) {
     const focus = active || nodes[selected];
     if (Math.abs(target - shift) > .01) {
       shift += (target - shift) * .12;
-      nodes.forEach(node => node.style.setProperty('--node-dx', shift.toFixed(2) + 'px'));
+      group.style.transform = 'translate3d(' + shift.toFixed(2) + 'px,0,0)';
     }
     connections.forEach((edge, index) => {
       const {field, node, color, x, y, endX, endY} = edge;
@@ -109,11 +111,11 @@ export function startConstellation(canvas, reduced) {
   reduced.addEventListener('change', measure);
   stage.addEventListener('pointermove', event => {
     if (reduced.matches || mobile.matches || event.pointerType === 'touch') return;
-    const bounds = stage.getBoundingClientRect();
-    pointer = {x: event.clientX - bounds.left, y: event.clientY - bounds.top};
-    target = 8 * ((event.clientX - bounds.left) / width - .5);
+    pointerBounds ??= stage.getBoundingClientRect();
+    pointer = {x: event.clientX - pointerBounds.left, y: event.clientY - pointerBounds.top};
+    target = 8 * (pointer.x / width - .5);
   });
-  function release() { target = 0; pointer = null; }
+  function release() { target = 0; pointer = pointerBounds = null; }
   stage.addEventListener('pointerleave', release);
   window.addEventListener('scroll', release, {passive: true});
 
