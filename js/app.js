@@ -1,9 +1,10 @@
+import './pointer.js?v=portfolio-fluid-1';
 import {getJSON,getNow,safeURL,sendMessage} from './api.js';
-import {particleName} from './particle-name.js?v=portfolio-syntax-map-1';
-import {startSculpture} from './sculpture.js?v=portfolio-syntax-map-1';
-import {startConstellation} from './constellation.js?v=portfolio-syntax-map-1';
-import {requestFrame as requestAnimationFrame,motion as reduced,ambientMotion} from './frame.js?v=portfolio-syntax-map-1';
-import {installWorkTools} from './interactions.js?v=portfolio-syntax-map-1';
+import {particleName} from './particle-name.js?v=portfolio-fluid-1';
+import {startSculpture} from './sculpture.js?v=portfolio-fluid-1';
+import {startConstellation} from './constellation.js?v=portfolio-fluid-1';
+import {requestFrame as requestAnimationFrame,motion as reduced,ambientMotion} from './frame.js?v=portfolio-fluid-1';
+import {installWorkTools} from './interactions.js?v=portfolio-fluid-1';
 
 const portrait = document.querySelector('.about-portrait');
 if (portrait) {
@@ -11,7 +12,7 @@ if (portrait) {
   function loadPortrait() {
     if (!nearby || initialized || ambientMotion.matches) return;
     initialized = true;
-    import('./liquid.js?v=portfolio-syntax-map-1')
+    import('./liquid.js?v=portfolio-fluid-1')
       .then(module => module.startLiquid(portrait, ambientMotion))
       .catch(error => console.error('Portrait liquid effect failed to load.', error));
   }

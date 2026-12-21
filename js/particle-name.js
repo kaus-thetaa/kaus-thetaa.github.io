@@ -1,4 +1,4 @@
-import {requestFrame} from './frame.js?v=portfolio-syntax-map-1';
+import {requestFrame} from './frame.js?v=portfolio-fluid-1';
 
 export function particleName(title, reduced) {
   const stage = title.parentElement;
@@ -15,7 +15,7 @@ export function particleName(title, reduced) {
   canvas.setAttribute('aria-hidden', 'true');
   stage.append(canvas);
 
-  let dots = [];
+  let dots = [], titleBox, assembled = false;
   const palette = getComputedStyle(stage);
   const text = palette.color;
   const accents = ['--phosphor', '--muted'].map(token => {
@@ -23,6 +23,7 @@ export function particleName(title, reduced) {
     return getComputedStyle(canvas).color;
   });
   canvas.style.removeProperty('color');
+  let dirty = null;
   let start = 0;
   let frame = 0;
   let pointer = null;
@@ -38,6 +39,8 @@ export function particleName(title, reduced) {
     const bounds = title.getBoundingClientRect();
     const stageBounds = stage.getBoundingClientRect();
     if (!bounds.width || !bounds.height || !stageBounds.width || !stageBounds.height) return;
+    assembled = false;
+    dirty = null;
     const scale = Math.min(devicePixelRatio, 1.5);
     mask.width = Math.ceil(bounds.width);
     mask.height = Math.ceil(bounds.height);
@@ -70,6 +73,7 @@ export function particleName(title, reduced) {
     const step = Math.max(2, Math.sqrt(mask.width * mask.height / 15000));
     const titleX = bounds.left - stageBounds.left;
     const titleY = bounds.top - stageBounds.top;
+    titleBox = {left: titleX, top: titleY, right: titleX + bounds.width, bottom: titleY + bounds.height};
     const periodBounds = title.querySelector('.title-period')?.getBoundingClientRect();
     const period = periodBounds ? {
       left: periodBounds.left - bounds.left,
@@ -98,6 +102,9 @@ export function particleName(title, reduced) {
         });
       }
     }
+    // Keep paint changes out of the hot loop when the pointer scatters the letters.
+    for (const dot of dots) dot.color = dot.isPeriod ? accents[0] : dot.muted ? accents[1] : text;
+    dots.sort((a, b) => a.color < b.color ? -1 : a.color > b.color ? 1 : 0);
     if (dots.length) {
       pointer = null;
       wake();
@@ -110,20 +117,49 @@ export function particleName(title, reduced) {
     if (!start) start = now;
     const progress = Math.min(1, (now - start) / arrivalDuration);
     if (pointer && now - pointer.time > 180) pointer = null;
-    const interacting = Boolean(pointer);
-    let settling = false;
+    // A pointer in empty space needs no particle redraw. The wave and
+    // cursor trail have their own frames and continue independently.
+    if (assembled && !dirty && !pointer) return;
+    const speed = pointer ? Math.min(1, Math.hypot(pointer.vx, pointer.vy)) : 0;
+    let settling = false, lastColor;
+    // Clip to the columns swept by moving dots. Round out to whole device
+    // pixels so stationary letter edges remain identical as the clip moves.
+    let left = 0, right = stageWidth;
+    if (assembled) {
+      const ratio = context.getTransform().a;
+      const minX = Math.min(dirty?.left ?? stageWidth, pointer ? pointer.x - 228 : stageWidth);
+      const maxX = Math.max(dirty?.right ?? 0, pointer ? pointer.x + 228 : 0);
+      left = Math.floor(minX * ratio) / ratio;
+      right = Math.ceil(maxX * ratio) / ratio;
+    }
+    const partial = left > 0 || right < stageWidth;
+    if (partial) {
+      context.save();
+      context.beginPath();
+      context.rect(left, 0, right - left, stageHeight);
+      context.clip();
+    }
     context.clearRect(0, 0, stageWidth, stageHeight);
-    canvas.style.opacity = String(.52 + .48 * progress);
-
+    if (!assembled) canvas.style.opacity = String(.52 + .48 * progress);
+    let min = stageWidth, max = 0;
     for (const dot of dots) {
+      if (partial && (dot.x + dot.size < left || dot.x > right)) continue;
+      if (lastColor !== dot.color) {
+        lastColor = dot.color;
+        context.fillStyle = dot.color;
+      }
+      const dx = pointer ? dot.x - pointer.x : 0;
+      const dy = pointer ? dot.y - pointer.y : 0;
+      const near = pointer && dx * dx + dy * dy < 220 * 220;
+      if (progress === 1 && !near && !dot.dx && !dot.dy && !dot.vx && !dot.vy) {
+        context.fillRect(dot.x, dot.y, dot.size, dot.size);
+        continue;
+      }
       let targetX = 0;
       let targetY = 0;
-      if (pointer) {
-        const dx = dot.x - pointer.x;
-        const dy = dot.y - pointer.y;
-        const distance = Math.hypot(dx, dy) || 1;
-        const reach = Math.max(0, 1 - distance / 220);
-        const speed = Math.min(1, Math.hypot(pointer.vx, pointer.vy));
+      if (near) {
+        const distance = Math.sqrt(dx * dx + dy * dy) || 1;
+        const reach = 1 - distance / 220;
         const spread = reach * reach * (44 + speed * 58);
         targetX = dx / distance * spread + pointer.vx * reach * 25;
         targetY = dy / distance * spread + pointer.vy * reach * 25;
@@ -135,7 +171,9 @@ export function particleName(title, reduced) {
       dot.dy += dot.vy;
       if (Math.abs(dot.dx) + Math.abs(dot.dy) + Math.abs(dot.vx) + Math.abs(dot.vy) > .08) {
         settling = true;
-      } else if (!pointer) {
+        min = Math.min(min, dot.x + Math.min(0, dot.dx) - 24);
+        max = Math.max(max, dot.x + Math.max(0, dot.dx) + dot.size + 24);
+      } else {
         dot.dx = 0;
         dot.dy = 0;
         dot.vx = 0;
@@ -146,7 +184,6 @@ export function particleName(title, reduced) {
       const settled = 1 - Math.min(1, displacement / 20);
       const size = dot.size * (.68 + settled * .32);
       const drift = progress === 1 ? 0 : (1 - Math.max(0, Math.min(1, (progress - dot.delay) / .42))) ** 3;
-      context.fillStyle = dot.isPeriod ? accents[0] : dot.muted ? accents[1] : text;
       context.fillRect(
         dot.x + dot.scatterX * drift + dot.dx,
         dot.y + dot.scatterY * drift + dot.dy,
@@ -155,17 +192,28 @@ export function particleName(title, reduced) {
       );
     }
 
+    if (partial) context.restore();
+    dirty = progress === 1 && settling ? {left: min, right: max} : null;
+    // Finish a partial animation with one full paint, clearing any
+    // antialiasing at the old boundaries before going idle.
+    assembled = progress === 1 && !(partial && !settling && !pointer);
     if (dots.length && !title.classList.contains('has-particles')) {
       title.classList.add('has-particles', 'particle-title-active');
       canvas.classList.add('is-visible');
     }
-    if (progress < 1 || settling || interacting) wake();
+    if (!assembled || settling) wake();
   }
 
   function move(event) {
+    if (!titleBox || reduced.matches) return;
     const bounds = canvas.getBoundingClientRect();
     const x = event.clientX - bounds.left;
     const y = event.clientY - bounds.top;
+    if (x > titleBox.right + 220 || x < titleBox.left - 220 ||
+        y > titleBox.bottom + 220 || y < titleBox.top - 220) {
+      if (pointer) leave();
+      return;
+    }
     const now = performance.now();
     const elapsed = pointer ? Math.max(1, now - pointer.time) : 16;
     pointer = {

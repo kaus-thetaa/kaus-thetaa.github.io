@@ -1,4 +1,4 @@
-import {requestFrame, cancelFrame} from './frame.js?v=portfolio-syntax-map-1';
+import {requestFrame, cancelFrame} from './frame.js?v=portfolio-fluid-1';
 
 export function startSculpture(canvas, reduced) {
   const ctx = canvas.getContext('2d');
@@ -7,7 +7,7 @@ export function startSculpture(canvas, reduced) {
   const style = getComputedStyle(canvas);
   const colors = ['--keyword', '--variable', '--control', '--string'].map(key =>
     style.getPropertyValue(key).trim());
-  let width, height, scale, visible = false, frame = 0;
+  let columns, width, height, scale, visible = false, frame = 0;
   let x = 0, y = 0, targetX = 0, targetY = 0;
 
   function easeToward(current, target) {
@@ -26,8 +26,7 @@ export function startSculpture(canvas, reduced) {
     x = easeToward(x, targetX);
     y = easeToward(y, targetY);
     ctx.clearRect(0, 0, width, height);
-    const rows = width < 420 ? 36 : 52;
-    const steps = Math.ceil(width / 4);
+    const rows = width < 420 ? 32 : 40;
     const sway = Math.sin(time) * .048 + x * .075;
     const lift = .39 + Math.cos(time * .8) * .04 - y * .09;
     for (let row = 0; row <= rows; row++) {
@@ -38,12 +37,13 @@ export function startSculpture(canvas, reduced) {
       const drift = .045 * Math.sin(phase * 2 + time * .5);
       const base = height * .5 + scale * (.28 * depth - .045);
       ctx.beginPath();
-      for (let i = 0; i <= steps; i++) {
-        const u = i / steps;
+      const offset = phase * 1.7 - time;
+      const a = Math.cos(offset), b = Math.sin(offset);
+      for (const {u, px, sin, cos} of columns) {
         const ridge = gain * peak(u, crest, .125 + depth * .065);
         const shoulder = .13 * peak(u, .27 + depth * .13 + drift, .14);
-        const fold = .085 * Math.sin(10 * u + phase * 1.7 - time) * Math.sin(Math.PI * u);
-        ctx.lineTo(u * width, base - scale * (ridge + shoulder + fold));
+        const fold = sin * a + cos * b;
+        ctx.lineTo(px, base - scale * (ridge + shoulder + fold));
       }
       ctx.strokeStyle = colors[Math.floor(depth * (colors.length - .01))];
       ctx.globalAlpha = (.26 + .48 * Math.sin(phase)) * (row % 4 ? .76 : 1);
@@ -60,6 +60,12 @@ export function startSculpture(canvas, reduced) {
     width = bounds.width;
     height = bounds.height;
     scale = Math.min(width, height * 1.1);
+    // Sample the wave once per column and reuse its spatial terms across rows.
+    const steps = Math.max(48, Math.ceil(width / 8));
+    columns = Array.from({length: steps + 1}, (_, i) => {
+      const u = i / steps, envelope = .085 * Math.sin(Math.PI * u);
+      return {u, px: u * width, sin: envelope * Math.sin(10 * u), cos: envelope * Math.cos(10 * u)};
+    });
     const ratio = Math.min(devicePixelRatio, 1.5);
     canvas.width = Math.round(width * ratio);
     canvas.height = Math.round(height * ratio);

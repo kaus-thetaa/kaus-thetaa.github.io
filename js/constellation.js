@@ -1,4 +1,4 @@
-import {requestFrame, cancelFrame} from './frame.js?v=portfolio-syntax-map-1';
+import {requestFrame, cancelFrame} from './frame.js?v=portfolio-fluid-1';
 
 export function startConstellation(canvas, reduced) {
   const ctx = canvas.getContext('2d');
@@ -15,6 +15,7 @@ export function startConstellation(canvas, reduced) {
   }));
   let selected = -1, active = null, frame = 0, visible = false;
   let width, height, shift = 0, target = 0;
+  let pointer = null, lastFrame = 0;
   const mobile = matchMedia('(max-width: 700px)');
 
   function measure() {
@@ -26,10 +27,12 @@ export function startConstellation(canvas, reduced) {
     canvas.height = Math.round(height * ratio);
     ctx?.setTransform(ratio, 0, 0, ratio, 0, 0);
     target = shift = 0;
+    pointer = null;
     nodes.forEach(node => node.style.setProperty('--node-dx', '0px'));
     for (const edge of connections) {
       const a = edge.field.getBoundingClientRect();
       const b = edge.node.getBoundingClientRect();
+      edge.offset = edge.velocity = 0;
       edge.x = a.right - bounds.left - 3;
       edge.y = a.top - bounds.top + a.height / 2;
       edge.endX = b.left - bounds.left + 2;
@@ -42,18 +45,32 @@ export function startConstellation(canvas, reduced) {
     frame = 0;
     if (!visible || !ctx) return;
     ctx.clearRect(0, 0, width, height);
+    const step = Math.min(1.6, (now - lastFrame) / 16.67);
+    lastFrame = now;
     const focus = active || nodes[selected];
     if (Math.abs(target - shift) > .01) {
       shift += (target - shift) * .12;
       nodes.forEach(node => node.style.setProperty('--node-dx', shift.toFixed(2) + 'px'));
     }
-    connections.forEach(({field, node, color, x, y, endX, endY}, index) => {
+    connections.forEach((edge, index) => {
+      const {field, node, color, x, y, endX, endY} = edge;
       const lit = focus === node || focus === field;
       const dx = endX + shift - x, dy = endY - y;
       const bend = .48 + .05 * (index % 3);
+      // Pluck the lines near the pointer while both endpoints stay fixed.
+      let pull = 0;
+      if (pointer && dx > 0 && !focus) {
+        const u = Math.max(0, Math.min(1, (pointer.x - x) / dx));
+        const distance = pointer.y - (y + dy * u * u * (3 - 2 * u));
+        pull = distance * Math.exp(-((distance / 68) ** 2)) * Math.sin(Math.PI * u) * 1.55;
+      }
+      edge.velocity += (pull - edge.offset) * .105 * step;
+      edge.velocity *= Math.pow(.76, step);
+      edge.offset += edge.velocity * step;
+      const offset = edge.offset;
       ctx.beginPath();
       ctx.moveTo(x, y);
-      ctx.bezierCurveTo(x + dx * bend, y, x + dx * (1 - bend), endY, x + dx, endY);
+      ctx.bezierCurveTo(x + dx * bend, y + offset, x + dx * (1 - bend), endY + offset, x + dx, endY);
       ctx.strokeStyle = color;
       ctx.lineWidth = lit ? 2 : 1.25;
       ctx.globalAlpha = lit ? .95 : focus ? .14 : .5;
@@ -65,7 +82,7 @@ export function startConstellation(canvas, reduced) {
       const u = 3 * q * t * (q * bend + t * (1 - bend)) + t ** 3;
       const v = t * t * (3 - 2 * t);
       ctx.beginPath();
-      ctx.arc(x + u * dx, y + v * dy, lit ? 3.5 : 2.3, 0, Math.PI * 2);
+      ctx.arc(x + u * dx, y + v * dy + 3 * q * t * offset, lit ? 3.5 : 2.3, 0, Math.PI * 2);
       ctx.globalAlpha = .92;
       ctx.fillStyle = color;
       ctx.fill();
@@ -93,9 +110,12 @@ export function startConstellation(canvas, reduced) {
   stage.addEventListener('pointermove', event => {
     if (reduced.matches || mobile.matches || event.pointerType === 'touch') return;
     const bounds = stage.getBoundingClientRect();
+    pointer = {x: event.clientX - bounds.left, y: event.clientY - bounds.top};
     target = 8 * ((event.clientX - bounds.left) / width - .5);
   });
-  stage.addEventListener('pointerleave', () => { target = 0; });
+  function release() { target = 0; pointer = null; }
+  stage.addEventListener('pointerleave', release);
+  window.addEventListener('scroll', release, {passive: true});
 
   function highlight(control) {
     active = control;

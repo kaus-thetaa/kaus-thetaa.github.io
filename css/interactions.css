@@ -238,3 +238,87 @@ html[data-motion="off"] .clear-saved.is-holding::before { transform: scaleX(0); 
 @media (min-width: 901px) {
   .work-tools { min-width: 345px; justify-content: flex-end; }
 }
+
+/* Pointer decoration never replaces the native cursor or intercepts input. */
+.pointer-ink {
+  position: fixed;
+  top: 0;
+  left: 0;
+  z-index: 90;
+  pointer-events: none;
+  user-select: none;
+  contain: strict;
+}
+.work-media .media-open {
+  gap: 0;
+  width: auto;
+  font-size: 12px;
+  border-radius: 24px;
+  color: var(--text);
+  z-index: 2;
+}
+.media-open > span { width: 0; overflow: hidden; opacity: 0; }
+.work-media:is(:hover, :focus-visible) .media-open > span { width: 80px; opacity: 1; }
+.work-media .media-open .arrow { flex: none; color: var(--field); }
+@media (any-hover: hover) and (any-pointer: fine) and (forced-colors: none) {
+  html[data-motion="on"] .media-open > span {
+    transition: width 380ms var(--ease), opacity 200ms ease;
+  }
+  html[data-motion="on"] .work-media:is(:hover, :focus-visible) .media-open > span {
+    transition-delay: 0ms, 70ms;
+  }
+  html[data-motion="on"] :is(.site-header nav a, .contact-bottom a, .site-footer a, .network-links a) {
+    position: relative;
+  }
+  html[data-motion="on"] :is(.site-header nav a, .contact-bottom a, .site-footer a, .network-links a)::after {
+    content: "";
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 12%;
+    height: 1px;
+    background: var(--variable);
+    transform: scaleX(0);
+    transform-origin: right;
+    transition: transform 360ms var(--ease);
+    pointer-events: none;
+  }
+  html[data-motion="on"] :is(.site-header nav a, .contact-bottom a, .site-footer a, .network-links a):is(:hover, :focus-visible)::after {
+    transform: scaleX(1);
+    transform-origin: left;
+  }
+  html[data-motion="on"] :is(a .arrow, .constellation-node svg, .project-save .save-heart) {
+    transition: translate 400ms var(--ease), scale 440ms cubic-bezier(.2, 1.65, .32, 1), color 220ms ease;
+  }
+  html[data-motion="on"] :is(.work-actions, .site-header, .site-footer, .contact-section) a:hover .arrow,
+  html[data-motion="on"] .action-link:hover .arrow { translate: 3px -3px; }
+  html[data-motion="on"] .hero .action-link:hover .arrow { translate: 0 4px; }
+  html[data-motion="on"] .constellation-node:hover svg { scale: 1.12; }
+  html[data-motion="on"] .project-save:hover .save-heart { scale: 1.17; }
+  html[data-motion="on"] .work-media:not(.has-lens) .project-art {
+    transition: scale 700ms var(--ease), transform 900ms var(--ease), clip-path 900ms var(--ease);
+  }
+  html[data-motion="on"] .work-media.is-tracking:not(.has-lens) .project-art { scale: 1.032; }
+  .ideas-code { position: relative; }
+  .work-media::after, .ideas-code::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    pointer-events: none;
+    background: radial-gradient(ellipse 240px 210px at var(--light-x, 50%) var(--light-y, 50%),
+      color-mix(in srgb, var(--field, var(--variable)) 16%, transparent),
+      color-mix(in srgb, var(--field, var(--variable)) 9%, transparent) 36%,
+      color-mix(in srgb, var(--field, var(--variable)) 3%, transparent) 68%, transparent);
+    opacity: 0;
+    transition: opacity 380ms ease;
+  }
+  .is-tracking:is(.work-media:not(.has-lens), .ideas-code)::after { opacity: 1; }
+  .contact-section h2 a.is-tracking {
+    color: transparent;
+    background: radial-gradient(ellipse 285px 210px at var(--light-x, 50%) var(--light-y, 50%),
+      var(--variable) 6%, color-mix(in srgb, var(--control) 76%, white) 45%,
+      color-mix(in srgb, var(--control) 16%, var(--text)) 79%, var(--text));
+    background-clip: text;
+  }
+}

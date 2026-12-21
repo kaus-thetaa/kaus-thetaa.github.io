@@ -1,4 +1,4 @@
-import {requestFrame,cancelFrame} from './frame.js?v=portfolio-syntax-map-1';
+import {requestFrame,cancelFrame} from './frame.js?v=portfolio-fluid-1';
 // Small stable-fluid grid: advection, vorticity confinement, pressure projection.
 export async function startLiquid(figure,reduced){
   if(reduced.matches)return;

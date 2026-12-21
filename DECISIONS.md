@@ -81,3 +81,7 @@ The homepage now opens with a skippable name reveal (once per browser session, o
 Journey media lives in role-specific folders under `assets/journey/`. Photos join the existing gallery; one MP4 per role gets a sticky, scroll-scrubbed film panel without visible player controls. Reduced-motion visitors see the paused opening frame. The supplied IREC launch clip is in the thrustMIT folder. Keep the `.gitkeep` files so empty role folders remain available in Git.
 
 The project gallery now includes the ThrustMIT tMIT Plotter repo, marked as in progress. Its configured Pages URL returned 404 during this update, so the card links to its repository rather than claiming a live demo. A footer bonus opens the official music video inside a closable dialog and only loads the embed after the visitor chooses it.
+
+## Retired neural design
+
+The portfolio now uses a responsive wave and a project map organized by field. The [neural design archive](docs/design-history/README.md) preserves the earlier hero, orbital map and interactive network with screenshots, source links, implementation notes and local replay instructions. The complete version is tagged `archive/neural-design`.

@@ -21,7 +21,7 @@ def link(url, label, cls=''):
     return f'<a class="{cls}" href="{ESC(url)}" rel="noopener">{ESC(label)}{ARROW}</a>'
 
 SITE_URL = 'https://kaus-thetaa.github.io'
-ASSET_VERSION = 'portfolio-syntax-map-1'
+ASSET_VERSION = 'portfolio-fluid-1'
 SOCIAL_IMAGE_ALTS = {
     'og.jpg': 'Kaustubh Chaturvedi, machine learning and software. Portfolio and selected work.',
     'ai-os-og.jpg': 'AI-OS project preview',
@@ -126,7 +126,7 @@ def project_markup():
             project_links.insert(0,link(f'/projects/{slug}/','Read case study','work-case-link'))
         actions=''.join(project_links)
         status='In progress' if p.get('status')=='building' else 'Ready to explore'
-        output.append(f'''<article class="work-item {layout}" data-project="{ESC(slug)}" data-field="{project_field(p)}" data-categories="{' '.join(p['category'])}"><a class="work-media" href="/projects/{p['slug']}/" aria-label="Explore {ESC(p['title'])}">{artwork(p)}<span class="media-open" aria-hidden="true">Case study {ARROW}</span></a><div class="work-meta"><div><span class="work-category"><span>{' / '.join(p['category'])}</span> <i>·</i> {status}</span><h3><a href="/projects/{p['slug']}/">{ESC(p['title'])}</a></h3></div><p>{ESC(description)}</p></div><div class="work-actions">{actions}<button class="project-save" type="button" aria-label="Save {ESC(p['title'])}" title="Save {ESC(p['title'])}" aria-pressed="false" hidden><span class="save-heart" aria-hidden="true"></span></button></div></article>''')
+        output.append(f'''<article class="work-item {layout}" data-project="{ESC(slug)}" data-field="{project_field(p)}" data-categories="{' '.join(p['category'])}"><a class="work-media" href="/projects/{p['slug']}/" aria-label="Explore {ESC(p['title'])}">{artwork(p)}<span class="media-open" aria-hidden="true"><span>Case study</span>{ARROW}</span></a><div class="work-meta"><div><span class="work-category"><span>{' / '.join(p['category'])}</span> <i>·</i> {status}</span><h3><a href="/projects/{p['slug']}/">{ESC(p['title'])}</a></h3></div><p>{ESC(description)}</p></div><div class="work-actions">{actions}<button class="project-save" type="button" aria-label="Save {ESC(p['title'])}" title="Save {ESC(p['title'])}" aria-pressed="false" hidden><span class="save-heart" aria-hidden="true"></span></button></div></article>''')
     return ''.join(output)
 
 def network_previews():

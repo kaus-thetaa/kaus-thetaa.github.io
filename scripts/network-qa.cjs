@@ -39,6 +39,19 @@ async function run(browser) {
   assert(await input.evaluate(el => el.matches(':focus')));
   await page.keyboard.press('Tab');
   await checkWidth(false);
+  const screenshot = page.locator('.work-lead .product-screen img');
+  await screenshot.hover();
+  const pointer = page.locator('.pointer-ink');
+  await pointer.waitFor({state:'visible'});
+  await page.waitForFunction(() => {
+    const el = document.querySelector('.pointer-ink');
+    return el.getContext('2d').getImageData(el.width/2, el.height/2, 1, 1).data[3] === 255;
+  });
+  assert.equal(await pointer.evaluate(el => getComputedStyle(el).pointerEvents), 'none');
+  await page.mouse.wheel(0, 80);
+  await pointer.waitFor({state:'hidden'});
+  await page.mouse.move(4, 4, {steps: 10});
+  await pointer.waitFor({state:'hidden'});
   await page.getByRole('link', {name:'Map', exact:true}).click();
   await page.waitForTimeout(950);
   const nodes = page.locator('.constellation-node');
@@ -61,6 +74,8 @@ async function run(browser) {
   const audit = await new Axe({page}).include('#network').withTags(['wcag2a','wcag2aa','wcag21aa']).analyze();
   assert.deepEqual(audit.violations.map(v => [v.id, v.nodes.map(n => n.target)]), []);
   await page.emulateMedia({reducedMotion: 'reduce'});
+  await page.mouse.move(40, 260, {steps: 8});
+  assert(!await pointer.isVisible());
   const canvas = page.locator('#constellation');
   await page.waitForTimeout(300);
   const before = await canvas.evaluate(el => el.toDataURL());
@@ -80,6 +95,7 @@ async function run(browser) {
   assert(await mobile.locator('#work-search').evaluate(el => el.matches(':focus')));
   await mobile.locator('#work-title').tap();
   assert.equal(await mobile.locator('.search-toggle').getAttribute('aria-expanded'), 'false');
+  assert.equal(await mobile.locator('.pointer-ink').count(), 0);
   assert.deepEqual(errors, []);
   console.log('Search, project previews, field connections, accessibility, reduced motion and viewport checks passed.');
 }
