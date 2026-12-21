@@ -1,7 +1,23 @@
 {
-  "updated": "2026-12-21T07:22:45.700Z",
+  "updated": "2026-12-21T08:10:04.157Z",
   "publicRepoCount": 9,
   "repos": [
+    {
+      "name": "kaus-thetaa.github.io",
+      "description": "Kaustubh Chaturvedi: ML, software and embedded systems portfolio",
+      "language": "HTML",
+      "topics": [],
+      "stars": 0,
+      "pushed_at": "2026-12-21T08:09:47Z",
+      "url": "https://github.com/kaus-thetaa/kaus-thetaa.github.io",
+      "archived": false,
+      "latestCommit": {
+        "message": "Curate the portfolio around AI-OS, DigiCam, and StockBin",
+        "date": "2026-12-21T08:09:40Z",
+        "url": "https://github.com/kaus-thetaa/kaus-thetaa.github.io/commit/579da2aa44a90fd933e8624243db8ebac612101b",
+        "repo": "kaus-thetaa.github.io"
+      }
+    },
     {
       "name": "kaus-thetaa",
       "description": null,
@@ -16,22 +32,6 @@
         "date": "2026-12-21T05:54:08Z",
         "url": "https://github.com/kaus-thetaa/kaus-thetaa/commit/bafe19fd7ad0ab965dc32e4a2b1995a1502d0c11",
         "repo": "kaus-thetaa"
-      }
-    },
-    {
-      "name": "kaus-thetaa.github.io",
-      "description": "Kaustubh Chaturvedi: ML, software and embedded systems portfolio",
-      "language": "HTML",
-      "topics": [],
-      "stars": 0,
-      "pushed_at": "2026-12-21T04:43:21Z",
-      "url": "https://github.com/kaus-thetaa/kaus-thetaa.github.io",
-      "archived": false,
-      "latestCommit": {
-        "message": "Update public GitHub activity",
-        "date": "2026-12-21T04:43:20Z",
-        "url": "https://github.com/kaus-thetaa/kaus-thetaa.github.io/commit/2d70aaa8c18755a34576e6c947a3b37f705b905f",
-        "repo": "kaus-thetaa.github.io"
       }
     },
     {
