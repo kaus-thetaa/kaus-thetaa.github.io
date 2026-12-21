@@ -1,10 +1,10 @@
-import './pointer.js?v=portfolio-fluid-1';
+import './pointer.js?v=portfolio-polish-1';
 import {getJSON,getNow,safeURL,sendMessage} from './api.js';
-import {particleName} from './particle-name.js?v=portfolio-fluid-1';
-import {startSculpture} from './sculpture.js?v=portfolio-fluid-1';
-import {startConstellation} from './constellation.js?v=portfolio-fluid-1';
-import {requestFrame as requestAnimationFrame,motion as reduced,ambientMotion} from './frame.js?v=portfolio-fluid-1';
-import {installWorkTools} from './interactions.js?v=portfolio-fluid-1';
+import {particleName} from './particle-name.js?v=portfolio-polish-1';
+import {startSculpture} from './sculpture.js?v=portfolio-polish-1';
+import {startConstellation} from './constellation.js?v=portfolio-polish-1';
+import {requestFrame as requestAnimationFrame,motion as reduced,ambientMotion} from './frame.js?v=portfolio-polish-1';
+import {installWorkTools} from './interactions.js?v=portfolio-polish-1';
 
 const portrait = document.querySelector('.about-portrait');
 if (portrait) {
@@ -12,7 +12,7 @@ if (portrait) {
   function loadPortrait() {
     if (!nearby || initialized || ambientMotion.matches) return;
     initialized = true;
-    import('./liquid.js?v=portfolio-fluid-1')
+    import('./liquid.js?v=portfolio-polish-1')
       .then(module => module.startLiquid(portrait, ambientMotion))
       .catch(error => console.error('Portrait liquid effect failed to load.', error));
   }
@@ -25,6 +25,7 @@ if (portrait) {
 }
 const hero = document.querySelector('.hero-stage');
 if (hero) {
+  installReturnNav(document.querySelector('.site-header nav'));
   let initialized = false;
   function startParticles() {
     if (initialized || ambientMotion.matches) return;
@@ -33,6 +34,63 @@ if (hero) {
   }
   ambientMotion.addEventListener('change', startParticles);
   startParticles();
+}
+
+function installReturnNav(nav) {
+  const destinations = [...nav.querySelectorAll('a')].map(link => {
+    // Stay in this document, including when a project filter is active.
+    link.setAttribute('href', link.hash);
+    return [link, document.querySelector(link.hash)];
+  });
+  let previous = scrollY, pending = false, exitTimer, current;
+  function dismiss() {
+    clearTimeout(exitTimer);
+    nav.classList.remove('is-returning', 'is-leaving');
+    current?.removeAttribute('aria-current');
+    current = null;
+  }
+  function update() {
+    pending = false;
+    const y = Math.max(0, scrollY);
+    const delta = y - previous;
+    const returning = nav.classList.contains('is-returning');
+    if (y < 145) {
+      if (returning) dismiss();
+      previous = y;
+      return;
+    } else if (Math.abs(delta) >= 16) {
+      previous = y;
+      if (delta < 0) {
+        clearTimeout(exitTimer);
+        nav.classList.remove('is-leaving');
+        nav.classList.add('is-returning');
+      } else if (returning && !nav.matches(':has(:focus-visible)') && !nav.classList.contains('is-leaving')) {
+        nav.classList.add('is-leaving');
+        exitTimer = setTimeout(dismiss, reduced.matches ? 0 : 180);
+      }
+    }
+    if (!returning && !nav.classList.contains('is-returning')) return;
+    const line = innerHeight * .36;
+    const active = destinations.find(([, section]) => {
+      const bounds = section.getBoundingClientRect();
+      return bounds.top <= line && bounds.bottom > line;
+    })?.[0];
+    if (active !== current) {
+      current?.removeAttribute('aria-current');
+      current = active;
+      current?.setAttribute('aria-current', 'location');
+    }
+  }
+  function schedule() {
+    if (!pending) requestAnimationFrame(update);
+    pending = true;
+  }
+  window.addEventListener('scroll', schedule, {passive: true});
+  window.addEventListener('resize', schedule);
+  // Keep the bar out of the way of keyboard focus in the content.
+  document.addEventListener('focusin', event => {
+    if (!nav.contains(event.target) && nav.classList.contains('is-returning')) dismiss();
+  });
 }
 
 document.querySelectorAll('[data-film-track]').forEach(track=>{
@@ -146,6 +204,19 @@ function workURL(href, filter) {
 const initialFilter = new URL(location.href).searchParams.get('work');
 const gallery = document.querySelector('.work-gallery');
 if (gallery) {
+  const views = gallery.querySelector('.trace-views');
+  if (views) {
+    const buttons = [...views.querySelectorAll('button')];
+    views.hidden = false;
+    for (const button of buttons) {
+      button.addEventListener('click', () => {
+        for (const option of buttons) {
+          option.setAttribute('aria-pressed', String(option === button));
+          document.getElementById(option.getAttribute('aria-controls')).hidden = option !== button;
+        }
+      });
+    }
+  }
   const items = [...gallery.querySelectorAll('.work-item')];
   const buttons = [...document.querySelectorAll('[data-filter]')];
   const status = document.querySelector('#project-count');

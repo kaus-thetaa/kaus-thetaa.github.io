@@ -1,4 +1,4 @@
-import {requestFrame} from './frame.js?v=portfolio-fluid-1';
+import {requestFrame} from './frame.js?v=portfolio-polish-1';
 
 export function particleName(title, reduced) {
   const stage = title.parentElement;
@@ -15,7 +15,7 @@ export function particleName(title, reduced) {
   canvas.setAttribute('aria-hidden', 'true');
   stage.append(canvas);
 
-  let dots = [], titleBox, assembled = false;
+  let dots = [], accentsOnly = [], titleBox, assembled = false;
   const palette = getComputedStyle(stage);
   const text = palette.color;
   const accents = ['--phosphor', '--muted'].map(token => {
@@ -27,6 +27,7 @@ export function particleName(title, reduced) {
   let start = 0;
   let frame = 0;
   let pointer = null;
+  let settled = false;
   let visible = false;
   let stageWidth = 0;
   let stageHeight = 0;
@@ -105,6 +106,7 @@ export function particleName(title, reduced) {
     // Keep paint changes out of the hot loop when the pointer scatters the letters.
     for (const dot of dots) dot.color = dot.isPeriod ? accents[0] : dot.muted ? accents[1] : text;
     dots.sort((a, b) => a.color < b.color ? -1 : a.color > b.color ? 1 : 0);
+    accentsOnly = dots.filter(dot => dot.muted || dot.isPeriod);
     if (dots.length) {
       pointer = null;
       wake();
@@ -125,6 +127,13 @@ export function particleName(title, reduced) {
     // Clip to the columns swept by moving dots. Round out to whole device
     // pixels so stationary letter edges remain identical as the clip moves.
     let left = 0, right = stageWidth;
+    // After the entrance, the HTML heading carries the stationary letters.
+    // Clear the full particle layer once, then paint only the displaced specks.
+    const sparks = settled && Boolean(pointer || dirty);
+    if (sparks && !canvas.classList.contains('is-scattering')) {
+      context.clearRect(0, 0, stageWidth, stageHeight);
+      canvas.classList.add('has-scattered', 'is-scattering');
+    }
     if (assembled) {
       const ratio = context.getTransform().a;
       const minX = Math.min(dirty?.left ?? stageWidth, pointer ? pointer.x - 228 : stageWidth);
@@ -140,9 +149,16 @@ export function particleName(title, reduced) {
       context.clip();
     }
     context.clearRect(0, 0, stageWidth, stageHeight);
-    if (!assembled) canvas.style.opacity = String(.52 + .48 * progress);
+    if (!settled) {
+      canvas.style.opacity = String(.52 + .48 * progress);
+      if (progress === 1) {
+        settled = true;
+        stage.classList.add('is-settled');
+        canvas.style.removeProperty('opacity');
+      }
+    }
     let min = stageWidth, max = 0;
-    for (const dot of dots) {
+    for (const dot of sparks ? accentsOnly : dots) {
       if (partial && (dot.x + dot.size < left || dot.x > right)) continue;
       if (lastColor !== dot.color) {
         lastColor = dot.color;
@@ -152,12 +168,12 @@ export function particleName(title, reduced) {
       const dy = pointer ? dot.y - pointer.y : 0;
       const near = pointer && dx * dx + dy * dy < 220 * 220;
       if (progress === 1 && !near && !dot.dx && !dot.dy && !dot.vx && !dot.vy) {
-        context.fillRect(dot.x, dot.y, dot.size, dot.size);
+        if (!sparks) context.fillRect(dot.x, dot.y, dot.size, dot.size);
         continue;
       }
       let targetX = 0;
       let targetY = 0;
-      if (near) {
+      if (near && (dot.muted || dot.isPeriod)) {
         const distance = Math.sqrt(dx * dx + dy * dy) || 1;
         const reach = 1 - distance / 220;
         const spread = reach * reach * (44 + speed * 58);
@@ -181,8 +197,9 @@ export function particleName(title, reduced) {
       }
 
       const displacement = Math.hypot(dot.dx, dot.dy);
-      const settled = 1 - Math.min(1, displacement / 20);
-      const size = dot.size * (.68 + settled * .32);
+      if (sparks && displacement < 3) continue;
+      const rest = 1 - Math.min(1, displacement / 20);
+      const size = dot.size * (.68 + rest * .32);
       const drift = progress === 1 ? 0 : (1 - Math.max(0, Math.min(1, (progress - dot.delay) / .42))) ** 3;
       context.fillRect(
         dot.x + dot.scatterX * drift + dot.dx,
@@ -196,12 +213,13 @@ export function particleName(title, reduced) {
     dirty = progress === 1 && settling ? {left: min, right: max} : null;
     // Finish a partial animation with one full paint, clearing any
     // antialiasing at the old boundaries before going idle.
-    assembled = progress === 1 && !(partial && !settling && !pointer);
+    assembled = progress === 1 && !((partial || sparks) && !settling);
+    if (!settling && !pointer) canvas.classList.remove('is-scattering');
     if (dots.length && !title.classList.contains('has-particles')) {
       title.classList.add('has-particles', 'particle-title-active');
       canvas.classList.add('is-visible');
     }
-    if (!assembled || settling) wake();
+    if (!assembled || settling || pointer) wake();
   }
 
   function move(event) {

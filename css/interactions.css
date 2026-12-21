@@ -322,3 +322,117 @@ html[data-motion="off"] .clear-saved.is-holding::before { transform: scaleX(0); 
     background-clip: text;
   }
 }
+
+/* Reuse the main links when the reader changes direction. */
+.site-header nav.is-returning {
+  position: fixed;
+  z-index: 50;
+  top: max(12px, env(safe-area-inset-top));
+  left: 50%;
+  transform: translateX(-50%);
+  width: max-content;
+  max-width: calc(100% - 16px);
+  margin: 0;
+  gap: clamp(8px, 3vw, 30px);
+  padding: 2px clamp(12px, 3vw, 24px);
+  border: 1px solid var(--steel);
+  border-radius: 32px;
+  background: rgb(20 22 27 / 94%);
+  box-shadow: 0 8px 28px var(--shadow);
+}
+.site-header nav.is-returning a { margin: 0; white-space: nowrap; color: var(--muted); position: relative; }
+.site-header nav.is-returning a:is(:hover,:focus-visible) { color: var(--text); }
+.site-header nav.is-returning a[aria-current] { color: var(--variable); }
+.site-header nav.is-returning a[aria-current]::before {
+  content: "";
+  position: absolute;
+  bottom: 4px;
+  left: 50%;
+  width: 4px;
+  height: 4px;
+  background: currentColor;
+  border-radius: 50%;
+}
+html[data-motion="on"] .site-header nav.is-returning { animation: return-nav .32s var(--ease) both; }
+html[data-motion="on"] .site-header nav.is-leaving { animation: return-nav .18s ease-in reverse both; }
+@keyframes return-nav {
+  from { opacity: 0; transform: translate(-50%, -24px) scale(.97); }
+  to { opacity: 1; transform: translate(-50%, 0); }
+}
+
+/* The screenshot and its search trace share a single, stable stage. */
+.trace-views { display: flex; gap: clamp(16px, 4cqw, 32px); padding: 10px 5cqw 0; }
+.trace-views button {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 0;
+  min-height: 44px;
+  background: none;
+  border: 0;
+  border-bottom: 2px solid transparent;
+  color: var(--muted);
+  font-size: 13px;
+  font-weight: 500;
+}
+.trace-views button:is(:hover, :focus-visible) { color: var(--text); }
+.trace-views button[aria-pressed="true"] { border-color: currentColor; color: var(--variable); }
+.lead-visual svg:not(.arrow) {
+  width: 17px;
+  height: 17px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.5;
+  stroke-linejoin: round;
+  stroke-linecap: round;
+}
+.trace-content { display: grid; align-items: center; }
+.trace-content > * { grid-area: 1 / 1; min-width: 0; }
+.trace-views:not([hidden]) + .trace-content > [hidden] { display: grid !important; visibility: hidden; }
+#work .lead-visual .project-art { padding: 2.5cqw 4cqw 4cqw; }
+#ai-trace {
+  display: grid;
+  list-style: none;
+  padding: clamp(16px, 5cqw, 50px) 7cqw;
+  margin: 0;
+  gap: clamp(14px, 4.5cqw, 40px);
+  background: radial-gradient(ellipse at 8% 55%, #9cdcfe0d, #9cdcfe05 47%, transparent 78%);
+}
+#ai-trace li {
+  --tone: var(--variable);
+  position: relative;
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: clamp(12px, 3cqw, 26px);
+}
+#ai-trace li:nth-child(2) { --tone: var(--control); }
+#ai-trace li:last-child { --tone: var(--type); }
+#ai-trace li:not(:last-child)::before {
+  content: "";
+  position: absolute;
+  top: 32px;
+  bottom: calc(-1 * clamp(6px, 3cqw, 30px));
+  left: 11px;
+  width: 1px;
+  background: var(--steel);
+}
+#ai-trace svg { width: 24px; height: 24px; color: var(--tone); }
+#ai-trace span { display: block; font: 500 12px/24px var(--mono); color: var(--tone); }
+#ai-trace strong { display: block; font-size: clamp(17px, 3.6cqw, 34px); font-weight: 500; letter-spacing: -.035em; line-height: 1.2; text-wrap: balance; }
+#ai-trace code { font: inherit; }
+#ai-trace p { max-width: 50ch; margin: 3px 0 0; font-size: clamp(13px, 2cqw, 17px); line-height: 1.45; }
+html[data-motion="on"] #ai-trace:not([hidden]) li { animation: trace-in .42s var(--ease) both; }
+html[data-motion="on"] #ai-trace li:nth-child(2) { animation-delay: .18s; }
+html[data-motion="on"] #ai-trace li:last-child { animation-delay: .36s; }
+html[data-motion="on"] #ai-trace:not([hidden]) li::before {
+  transform-origin: top;
+  animation: trace-line .38s var(--ease) .1s both;
+}
+html[data-motion="on"] #ai-trace:not([hidden]) li:nth-child(2)::before { animation-delay: .28s; }
+@keyframes trace-line { from { transform: scaleY(0); background: var(--tone); } }
+@keyframes trace-in { from { opacity: 0; transform: translateY(8px); } }
+@container (max-width: 360px) {
+  .trace-views { gap: 14px; padding-inline: 10px; }
+  .trace-views button { font-size: 12px; gap: 5px; }
+  #ai-trace { padding-inline: 4cqw; }
+}

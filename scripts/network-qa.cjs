@@ -53,6 +53,21 @@ async function run(browser) {
   await pointer.waitFor({state:'hidden'});
   await page.mouse.move(4, 4, {steps: 10});
   await pointer.waitFor({state:'hidden'});
+  const trace = page.getByRole('button', {name:'Trace a search'});
+  await trace.focus();
+  const height = await page.locator('.lead-visual').evaluate(el => el.offsetHeight);
+  await page.keyboard.press('Enter');
+  assert.equal(await trace.getAttribute('aria-pressed'), 'true');
+  assert(await page.locator('#ai-trace').isVisible());
+  assert(!await screenshot.isVisible());
+  assert.equal(await page.locator('.lead-visual').evaluate(el => el.offsetHeight), height);
+  await page.getByRole('button', {name:'Screenshot', exact:true}).click();
+  assert(await screenshot.isVisible());
+  await page.locator('.work-lead').evaluate(el => el.scrollIntoView({behavior:'instant'}));
+  await page.waitForTimeout(250);
+  await page.evaluate(() => scrollBy({top:-100, behavior:'instant'}));
+  await page.locator('.site-header nav.is-returning [aria-current="location"]').waitFor();
+  assert.equal(await page.locator('.site-header [aria-current]').textContent(), 'Work');
   await page.getByRole('link', {name:'Map', exact:true}).click();
   await page.waitForTimeout(950);
   const nodes = page.locator('.constellation-node');
@@ -97,6 +112,10 @@ async function run(browser) {
   await mobile.locator('#work-title').tap();
   assert.equal(await mobile.locator('.search-toggle').getAttribute('aria-expanded'), 'false');
   assert.equal(await mobile.locator('.pointer-ink').count(), 0);
+  await mobile.getByRole('button', {name:'Trace a search'}).tap();
+  assert(await mobile.locator('#ai-trace').isVisible());
+  await mobile.getByRole('button', {name:'Screenshot', exact:true}).tap();
+  assert(await mobile.locator('#ai-screen').isVisible());
   assert.deepEqual(errors, []);
   console.log('Search, project previews, field connections, accessibility, reduced motion and viewport checks passed.');
 }

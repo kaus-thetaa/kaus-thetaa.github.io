@@ -1,4 +1,4 @@
-import {motion, requestFrame} from './frame.js?v=portfolio-fluid-1';
+import {motion, requestFrame} from './frame.js?v=portfolio-polish-1';
 
 export function installWorkTools(items, onSearch) {
   const toolbar = document.querySelector('.work-toolbar');

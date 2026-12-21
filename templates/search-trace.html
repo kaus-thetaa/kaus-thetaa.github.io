@@ -1,0 +1,29 @@
+<div class="lead-visual">
+  <div class="trace-views" role="group" aria-label="AI-OS preview" hidden>
+    <button type="button" aria-pressed="true" aria-controls="ai-screen">
+      <svg aria-hidden="true" viewBox="0 0 20 20"><rect x="2" y="3" width="16" height="14" rx="2"/><path d="M2 7h16"/></svg>
+      Screenshot
+    </button>
+    <button type="button" aria-pressed="false" aria-controls="ai-trace">
+      <svg aria-hidden="true" viewBox="0 0 20 20"><circle cx="5" cy="4" r="2"/><circle cx="15" cy="16" r="2"/><path d="M7 4h6a3 3 0 0 1 0 6H7a3 3 0 0 0 0 6h6"/></svg>
+      Trace a search
+    </button>
+  </div>
+  <div class="trace-content">
+    <div id="ai-screen">$media</div>
+    <ol id="ai-trace" aria-label="Example search from the AI-OS prototype" hidden>
+      <li>
+        <svg aria-hidden="true" viewBox="0 0 24 24"><circle cx="10" cy="10" r="6.5"/><path d="m15 15 6 6"/></svg>
+        <div><span>Query</span><strong><code>“rock”</code></strong></div>
+      </li>
+      <li>
+        <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M2 10v4m4-8v12m4-16v20m4-15v10m4-13v16m4-11v6"/></svg>
+        <div><span>Semantic search</span><p>A sentence transformer encodes the query. ChromaDB finds passages with similar meaning in the local index.</p></div>
+      </li>
+      <li>
+        <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M5 2h9l5 5v15H5zM14 2v6h5M9 12h6m-6 4h4"/></svg>
+        <div><span>Top result</span><strong>Team 207’s technical report for IREC 2025</strong></div>
+      </li>
+    </ol>
+  </div>
+</div>

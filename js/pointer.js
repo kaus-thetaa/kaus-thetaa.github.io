@@ -1,4 +1,4 @@
-import {ambientMotion, requestFrame, cancelFrame} from './frame.js?v=portfolio-fluid-1';
+import {ambientMotion, requestFrame, cancelFrame} from './frame.js?v=portfolio-polish-1';
 
 // The cursor stays native. One small, non-interactive canvas travels with it.
 const fine = matchMedia('(any-hover: hover) and (any-pointer: fine)');

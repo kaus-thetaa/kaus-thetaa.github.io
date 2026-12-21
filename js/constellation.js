@@ -1,4 +1,4 @@
-import {requestFrame, cancelFrame} from './frame.js?v=portfolio-fluid-1';
+import {requestFrame, cancelFrame} from './frame.js?v=portfolio-polish-1';
 
 export function startConstellation(canvas, reduced) {
   const ctx = canvas.getContext('2d');

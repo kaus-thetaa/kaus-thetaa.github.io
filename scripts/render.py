@@ -21,7 +21,7 @@ def link(url, label, cls=''):
     return f'<a class="{cls}" href="{ESC(url)}" rel="noopener">{ESC(label)}{ARROW}</a>'
 
 SITE_URL = 'https://kaus-thetaa.github.io'
-ASSET_VERSION = 'portfolio-fluid-1'
+ASSET_VERSION = 'portfolio-polish-1'
 SOCIAL_IMAGE_ALTS = {
     'og.jpg': 'Kaustubh Chaturvedi, machine learning and software. Portfolio and selected work.',
     'ai-os-og.jpg': 'AI-OS project preview',
@@ -76,7 +76,7 @@ def head(title, description, path='/', image='og.jpg', *, noindex=False):
 </head><body><a class="skip-link" href="#main">Skip to content</a>{case_code}'''
 
 def nav():
-    return f'''<header class="site-header shell"><a class="brand" href="/" aria-label="KC — Kaustubh Chaturvedi home">K<span>C</span><span class="brand-dot">.</span></a><span class="header-location">Independent mind.<br>Manipal, India <span id="local-time"></span></span><nav aria-label="Main navigation"><a href="/#work">Work</a><a href="/#network">Map</a><a href="/#journey">Journey</a><a href="/#about">About</a><a href="/#contact">Let’s talk {ARROW}</a></nav></header>'''
+    return f'''<header class="site-header shell"><a class="brand" href="/" aria-label="KC — Kaustubh Chaturvedi home">K<span>C</span><span class="brand-dot">.</span></a><span class="header-location">Independent mind.<br>Manipal, India <span id="local-time"></span></span><nav aria-label="Main navigation"><a href="/#work">Work</a><a href="/#about">About</a><a href="/#network">Map</a><a href="/#journey">Journey</a><a href="/#contact">Let’s talk {ARROW}</a></nav></header>'''
 
 def footer():
     return f'''<footer class="site-footer shell"><div><span>Kaustubh Chaturvedi</span><span>Made with curiosity & code.</span><button class="surprise-trigger" id="open-surprise" type="button">One more thing?</button></div><div>{link(profile['zanskar'],'Zanskar')}{link(profile['github'],'GitHub')}<a href="#main">Back to top {ARROW}</a></div></footer><dialog class="surprise-dialog" id="surprise-dialog" aria-labelledby="surprise-title"><div class="surprise-dialog__top"><span>Bonus track / no redirects</span><button class="surprise-close" id="close-surprise" type="button" aria-label="Close surprise">×</button></div><div class="surprise-dialog__content"><div class="surprise-poster" aria-hidden="true"><span>♪</span><span>unexpected<br>but not unwelcome</span><i></i></div><div><h2 id="surprise-title">You found the<br><em>bonus track.</em></h2><p>Stay right here. The work will still be waiting when you get back.</p><button class="progress-button" id="play-surprise" type="button"><span>Play bonus track</span></button><p id="bonus-status" class="bonus-status" role="status"></p><div class="surprise-video" id="surprise-video" hidden><div class="bonus-player"></div><div class="video-shimmer" aria-hidden="true"></div></div></div></div></dialog><script type="module" src="/js/app.js?v={ASSET_VERSION}"></script></body></html>'''
@@ -125,7 +125,10 @@ def project_markup():
             project_links.insert(0,link(f'/projects/{slug}/','Read case study','work-case-link'))
         actions=''.join(project_links)
         status='In progress' if p.get('status')=='building' else 'Ready to explore'
-        output.append(f'''<article class="work-item {layout}" data-project="{ESC(slug)}" data-field="{project_field(p)}" data-categories="{' '.join(p['category'])}"><a class="work-media" href="/projects/{p['slug']}/" aria-label="Explore {ESC(p['title'])}">{artwork(p)}<span class="media-open" aria-hidden="true"><span>Case study</span>{ARROW}</span></a><div class="work-meta"><div><span class="work-category"><span>{' / '.join(p['category'])}</span> <i>·</i> {status}</span><h3><a href="/projects/{p['slug']}/">{ESC(p['title'])}</a></h3></div><p>{ESC(description)}</p></div><div class="work-actions">{actions}<button class="project-save" type="button" aria-label="Save {ESC(p['title'])}" title="Save {ESC(p['title'])}" aria-pressed="false" hidden><span class="save-heart" aria-hidden="true"></span></button></div></article>''')
+        media=f'''<a class="work-media" href="/projects/{p['slug']}/" aria-label="Explore {ESC(p['title'])}">{artwork(p)}<span class="media-open" aria-hidden="true"><span>Case study</span>{ARROW}</span></a>'''
+        if slug == 'ai-os':
+            media=Template((ROOT/'templates/search-trace.html').read_text()).substitute(media=media)
+        output.append(f'''<article class="work-item {layout}" data-project="{ESC(slug)}" data-field="{project_field(p)}" data-categories="{' '.join(p['category'])}">{media}<div class="work-meta"><div><span class="work-category"><span>{' / '.join(p['category'])}</span> <i>·</i> {status}</span><h3><a href="/projects/{p['slug']}/">{ESC(p['title'])}</a></h3></div><p>{ESC(description)}</p></div><div class="work-actions">{actions}<button class="project-save" type="button" aria-label="Save {ESC(p['title'])}" title="Save {ESC(p['title'])}" aria-pressed="false" hidden><span class="save-heart" aria-hidden="true"></span></button></div></article>''')
     return ''.join(output)
 
 def network_previews():

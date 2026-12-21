@@ -23,7 +23,7 @@
   background:var(--graphite);
   border-radius:5px;
 }
-.work-lead .work-media{grid-row:1/-1}
+.lead-visual{grid-row:1/-1;min-width:0;background:var(--well);container-type:inline-size}
 .work-lead .work-meta{
   display:block;
   align-self:center;
@@ -468,4 +468,26 @@ html[data-ambient="still"] .code-loop { animation-play-state: paused !important;
   .constellation-node::before { content: ""; width: 5px; height: 5px; border-radius: 50%; background: var(--field); }
   .constellation-node { width: 32vw; flex-direction: row; justify-content: flex-start; }
   .constellation-node::before { flex: none; }
+}
+
+/* Crossfade to real type, keeping the particle layer for pointer feedback. */
+.hero h1 { letter-spacing: -.066em; }
+@media (forced-colors: none) {
+  .hero-stage.is-settled .particle-title-active { color: var(--text); }
+  .hero-stage.is-settled .particle-title-active .title-period { color: var(--variable); }
+  .hero-stage.is-settled .particle-name { opacity: 0; }
+  html[data-motion="on"] .hero-stage.is-settled .particle-title-active,
+  html[data-motion="on"] .hero-stage.is-settled .particle-title-active .title-period {
+    transition: color .42s ease-out;
+  }
+  html[data-motion="on"] .hero-stage.is-settled .particle-name:not(.has-scattered) { transition: opacity .42s ease-out; }
+  html[data-motion="on"] .hero-stage.is-settled .particle-name.is-scattering {
+    opacity: .76;
+    transition: opacity .14s ease-out;
+  }
+}
+@media (max-width: 700px) {
+  .hero h1 { font-size: min(18vw, 96px); }
+  .hero-stage { padding-top: 32px; }
+  .hero-stage .hero-sculpture { top: clamp(165px, 41vw, 220px); }
 }
