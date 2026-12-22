@@ -19,7 +19,7 @@ const mlProjects=projects.filter(project=>project.category.includes('ML')).lengt
  assert.equal(await page.locator('#hero-title').isVisible(),true);
  for(const target of await page.locator('.scroll-reveal').all())await target.scrollIntoViewIfNeeded();
  await page.waitForTimeout(900);
- assert.equal(await page.locator('.scroll-headline:not(.is-revealed)').count(),0);
+ assert.equal(await page.locator('.decode-run').count(),0, 'Headings should resolve back to their original text');
  // The animated syntax field is decorative and hidden from assistive technology.
  const audit=await new AxeBuilder({page}).exclude('.syntax-field').withTags(['wcag2a','wcag2aa','wcag21aa']).analyze();
  console.log('Accessibility violations:',audit.violations.map(v=>({id:v.id,nodes:v.nodes.map(n=>n.target)})));
@@ -38,8 +38,24 @@ const mlProjects=projects.filter(project=>project.category.includes('ML')).lengt
  const codeCard=page.locator('.code-sheet'),tilted=await codeCard.evaluate(el=>getComputedStyle(el).transform);
  await codeCard.hover();await page.waitForTimeout(900);
  assert.notEqual(await codeCard.evaluate(el=>getComputedStyle(el).transform),tilted);
+ const lab=page.locator('#lab');
+ await lab.scrollIntoViewIfNeeded();
+ for (const count of [8,4,16,32]) {
+   await lab.getByRole('button',{name:String(count),exact:true}).click();
+   await page.waitForFunction(n=>document.querySelectorAll('.palette-chips span').length===n && !document.querySelector('#lab').classList.contains('processing'),count);
+   const colors=await lab.locator('canvas').evaluate(canvas=>{
+     const pixels=canvas.getContext('2d').getImageData(0,0,canvas.width,canvas.height).data;
+     return new Set(new Uint32Array(pixels.buffer)).size;
+   });
+   assert.equal(colors,count);
+ }
  await page.locator('#syntax-title').scrollIntoViewIfNeeded();
  await page.waitForFunction(()=>document.querySelector('.syntax-stage').classList.contains('is-in-view'));
+ const ascii=page.locator('.ascii-toggle');
+ await ascii.click();
+ assert.equal(await ascii.getAttribute('aria-pressed'),'true');
+ await ascii.click();
+ await page.waitForSelector('#syntax-title .decode-run',{state:'detached'});
  assert.match(await page.locator('#syntax-title').innerText(),/Think in systems/);
  assert.equal(await page.locator('#syntax-toggle').count(),0);
  assert.equal(await page.locator('#network-pulse').count(),0);
@@ -53,6 +69,14 @@ const mlProjects=projects.filter(project=>project.category.includes('ML')).lengt
  const soloPhoto=page.locator('.journey-entry.secondary');
  assert.equal(await soloPhoto.locator('.journey-gallery').count(),0);
  assert.equal(await soloPhoto.locator('.journey-photo img').count(),1);
+ const labPhotos=page.locator('#btech .moments a');
+ assert.equal(await labPhotos.count(),3);
+ await labPhotos.first().click();
+ const viewer=page.locator('.photo-viewer');
+ await page.keyboard.press('ArrowRight');
+ assert.equal(await viewer.locator('img').evaluate(img=>img.src),await labPhotos.nth(1).evaluate(link=>link.href));
+ await page.keyboard.press('Escape');
+ assert.equal(await viewer.isVisible(),false);
  await page.locator('.launch-gallery summary').click();
  await page.getByRole('button',{name:'Next photograph'}).click();
  assert.equal(await page.locator('.gallery-count').innerText(),'02 / 03');

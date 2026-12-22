@@ -52,7 +52,13 @@
           "emphasis": "secondary",
           "photo": "aiesec-team",
           "photoAlt": "AIESEC team members together in a classroom",
-          "photoCaption": "The people behind the work."
+          "photoCaption": "The people behind the work.",
+          "moments": [
+            {"photo": "discussion", "alt": "Kaustubh listening during a classroom discussion"},
+            {"photo": "camera", "alt": "A camera on a stabilizer, ready to shoot"},
+            {"photo": "team-selfie", "alt": "A candid selfie with teammates"},
+            {"photo": "class-group", "alt": "Teammates gathering for a group photo"}
+          ]
         }
       ]
     },
@@ -67,6 +73,11 @@
           "role": "Team Leader \u2014 Consideration, OGV",
           "type": "Leadership",
           "description": "Led a team in the consideration stage of the Outgoing Global Volunteers funnel, supporting communication and participant touchpoints.",
+          "moments": [
+            {"photo": "team-break", "alt": "Four teammates taking a break together"},
+            {"photo": "team-meeting", "alt": "A discussion around the meeting table"},
+            {"photo": "classmates", "alt": "A group portrait at the front of the classroom"}
+          ],
           "confirmed": true
         },
         {
@@ -75,8 +86,14 @@
           "dateLabel": "2025 \u2014 2029 \u00b7 In progress",
           "organization": "MIT Manipal",
           "role": "B.Tech, Computer Science & Engineering",
+          "anchor": "btech",
           "type": "Education",
           "description": "Studying computer science while building across AI, software and embedded systems.",
+          "moments": [
+            {"photo": "terminal", "alt": "Logs open in VS Code on a laptop"},
+            {"photo": "lab-jersey", "alt": "My jersey on a chair in the computer lab"},
+            {"photo": "camera-kit", "alt": "Camera and stabilizer on a worktable"}
+          ],
           "confirmed": true
         }
       ]

@@ -71,7 +71,7 @@ def head(title, description, path='/', image='og.jpg', *, noindex=False):
 <script src="/js/motion-settings.js?v={ASSET_VERSION}"></script>
 <link rel="stylesheet" href="/css/tokens.css?v={ASSET_VERSION}">
 <link rel="stylesheet" href="/css/style.css?v={ASSET_VERSION}">
-<link rel="stylesheet" href="/css/effects.css?v={ASSET_VERSION}-portrait">
+<link rel="stylesheet" href="/css/effects.css?v={ASSET_VERSION}-ascii">
 <link rel="stylesheet" href="/css/interactions.css?v={ASSET_VERSION}">
 </head><body><a class="skip-link" href="#main">Skip to content</a>{case_code}'''
 
@@ -79,7 +79,7 @@ def nav():
     return f'''<header class="site-header shell"><a class="brand" href="/" aria-label="KC — Kaustubh Chaturvedi home">K<span>C</span><span class="brand-dot">.</span></a><span class="header-location">Independent mind.<br>Manipal, India <span id="local-time"></span></span><nav aria-label="Main navigation"><a href="/#work">Work</a><a href="/#about">About</a><a href="/#network">Map</a><a href="/#journey">Journey</a><a href="/#contact">Let’s talk {ARROW}</a></nav></header>'''
 
 def footer():
-    return f'''<footer class="site-footer shell"><div><span>Kaustubh Chaturvedi</span><span>Made with curiosity & code.</span><button class="surprise-trigger" id="open-surprise" type="button">One more thing?</button></div><div>{link(profile['zanskar'],'Zanskar')}{link(profile['github'],'GitHub')}<a href="#main">Back to top {ARROW}</a></div></footer><dialog class="surprise-dialog" id="surprise-dialog" aria-labelledby="surprise-title"><div class="surprise-dialog__top"><span>Bonus track / no redirects</span><button class="surprise-close" id="close-surprise" type="button" aria-label="Close surprise">×</button></div><div class="surprise-dialog__content"><div class="surprise-poster" aria-hidden="true"><span>♪</span><span>unexpected<br>but not unwelcome</span><i></i></div><div><h2 id="surprise-title">You found the<br><em>bonus track.</em></h2><p>Stay right here. The work will still be waiting when you get back.</p><button class="progress-button" id="play-surprise" type="button"><span>Play bonus track</span></button><p id="bonus-status" class="bonus-status" role="status"></p><div class="surprise-video" id="surprise-video" hidden><div class="bonus-player"></div><div class="video-shimmer" aria-hidden="true"></div></div></div></div></dialog><script type="module" src="/js/app.js?v={ASSET_VERSION}-portrait"></script></body></html>'''
+    return f'''<footer class="site-footer shell"><div><span>Kaustubh Chaturvedi</span><span>Made with curiosity & code.</span><button class="surprise-trigger" id="open-surprise" type="button">One more thing?</button></div><div>{link(profile['zanskar'],'Zanskar')}{link(profile['github'],'GitHub')}<a href="#main">Back to top {ARROW}</a></div></footer><dialog class="surprise-dialog" id="surprise-dialog" aria-labelledby="surprise-title"><div class="surprise-dialog__top"><span>Bonus track / no redirects</span><button class="surprise-close" id="close-surprise" type="button" aria-label="Close surprise">×</button></div><div class="surprise-dialog__content"><div class="surprise-poster" aria-hidden="true"><span>♪</span><span>unexpected<br>but not unwelcome</span><i></i></div><div><h2 id="surprise-title">You found the<br><em>bonus track.</em></h2><p>Stay right here. The work will still be waiting when you get back.</p><button class="progress-button" id="play-surprise" type="button"><span>Play bonus track</span></button><p id="bonus-status" class="bonus-status" role="status"></p><div class="surprise-video" id="surprise-video" hidden><div class="bonus-player"></div><div class="video-shimmer" aria-hidden="true"></div></div></div></div></dialog><script type="module" src="/js/app.js?v={ASSET_VERSION}-ascii"></script></body></html>'''
 
 def project_image(slug):
     return ROOT/'assets/projects'/f'{slug}.png'
@@ -211,8 +211,15 @@ def timeline_markup():
                   <figure class="launch-still"><img src="/assets/photos/thrustmit-rocket.webp" width="1600" height="1200" loading="lazy" decoding="async" alt="Kaustubh holding the thrustMIT Vyom rocket at a campus display"><figcaption><strong>With Vyom</strong> At a thrustMIT display.</figcaption></figure>
                   <details class="launch-gallery"><summary>More thrustMIT photos</summary>{photo}</details>
                 </div>'''
+            if entry.get('moments'):
+                thumbs = ''.join(
+                    f'<a href="/assets/photos/{ESC(shot["photo"])}.webp"><img loading="lazy" decoding="async" src="/assets/photos/{ESC(shot["photo"])}.webp" alt="{ESC(shot["alt"])}"></a>'
+                    for shot in entry['moments']
+                )
+                media += f'<div class="moments" role="group" aria-label="{e["role"]} photos">{thumbs}</div>'
             org=link(entry['url'],entry['organization']) if entry.get('url') else e['organization']
-            entries.append(f'''<li class="journey-entry {e.get('emphasis','')}"><div class="journey-date"><time datetime="{e['start']}">{e['dateLabel']}</time>{'<span class="ongoing">Current role</span>' if ongoing else ''}</div><p class="journey-org">{org}</p><h4>{e['role']}</h4><p class="journey-description">{e['description']}</p><span class="journey-category">{e['type']}</span>{media}</li>''')
+            anchor = f' id="{e["anchor"]}"' if e.get("anchor") else ""
+            entries.append(f'''<li{anchor} class="journey-entry {e.get('emphasis','')}"><div class="journey-date"><time datetime="{e['start']}">{e['dateLabel']}</time>{'<span class="ongoing">Current role</span>' if ongoing else ''}</div><p class="journey-org">{org}</p><h4>{e['role']}</h4><p class="journey-description">{e['description']}</p><span class="journey-category">{e['type']}</span>{media}</li>''')
         year=ESC(group['year'])
         groups.append(f'<section class="journey-year-group" id="year-{year}" data-year="{year}" aria-labelledby="label-{year}"><h3 id="label-{year}">{year}</h3><ol>{"".join(entries)}</ol></section>')
     return ''.join(groups)

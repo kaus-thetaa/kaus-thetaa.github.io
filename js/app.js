@@ -1,11 +1,13 @@
 import './pointer.js?v=portfolio-polish-1';
 import {getJSON,getNow,safeURL,sendMessage} from './api.js';
-import {particleName} from './particle-name.js?v=portfolio-polish-1';
+import {particleName} from './particle-name.js?v=particles-2';
 import {startSculpture} from './sculpture.js?v=portfolio-polish-1';
 import {startConstellation} from './constellation.js?v=portfolio-polish-1';
 import {requestFrame as requestAnimationFrame,motion as reduced,ambientMotion} from './frame.js?v=portfolio-polish-1';
 import {installWorkTools} from './interactions.js?v=portfolio-polish-1';
 import {installPortraitReveal} from './portrait-reveal.js?v=1';
+import {installPalette} from './palette.js?v=1';
+import {installHeadings, installSilhouette, installPhotos} from './editorial.js?v=1';
 
 const portrait = document.querySelector('.about-portrait');
 if (portrait) {
@@ -27,6 +29,10 @@ if (portrait) {
 }
 const hero = document.querySelector('.hero-stage');
 if (hero) {
+  installPalette(document.querySelector('#lab'));
+  installHeadings(ambientMotion);
+  installSilhouette(ambientMotion);
+  installPhotos();
   installReturnNav(document.querySelector('.site-header nav'));
   let initialized = false;
   function startParticles() {
@@ -169,27 +175,23 @@ const sculpture=document.querySelector('#sculpture');
 if(sculpture)startSculpture(sculpture,ambientMotion);
 const constellation=document.querySelector('#constellation');if(constellation)startConstellation(constellation,ambientMotion);
 
-const revealTargets=[...document.querySelectorAll('.intro-section > div, .section-heading > h2, .section-heading > p, .work-intro, .work-item, .code-section > div, .syntax-top, .syntax-stage > h2, .journey-entry, .beyond-section h2, .team-photo, .beyond-links > a, .now-section > *, .contact-top, .contact-section h2, .contact-bottom')];
+const revealTargets=[...document.querySelectorAll('.intro-columns, .section-heading > p, .work-intro, .work-item, .code-frame, .syntax-top, .journey-entry, .team-photo, .beyond-links > a, .now-section > *, .contact-top, .contact-bottom')];
 if(revealTargets.length&&'IntersectionObserver' in window){
-  const revealObserverTargets=new Map();
   let projectOrder=0;
   revealTargets.forEach(target=>{
     target.classList.add('scroll-reveal');
-    if(target.matches('.section-heading > h2, .syntax-stage > h2, .beyond-section h2, .contact-section h2'))target.classList.add('scroll-headline');
     if(target.matches('.work-item'))target.style.setProperty('--reveal-delay',`${projectOrder++*80}ms`);
-    const observerTarget=target.classList.contains('scroll-headline')?target.parentElement:target;
-    const targets=revealObserverTargets.get(observerTarget)||[];
-    targets.push(target);
-    revealObserverTargets.set(observerTarget,targets);
   });
   const revealObserver=new IntersectionObserver(entries=>entries.forEach(entry=>{
-    if(entry.isIntersecting){revealObserverTargets.get(entry.target).forEach(target=>target.classList.add('is-revealed'));revealObserver.unobserve(entry.target);}
+    if (!entry.isIntersecting) return;
+    entry.target.classList.add('is-revealed');
+    revealObserver.unobserve(entry.target);
   }),{threshold:0,rootMargin:'0px 0px -5% 0px'});
   function updateReveals(){
     document.documentElement.classList.toggle('has-scroll-reveals', !reduced.matches);
     if(reduced.matches)revealObserver.disconnect();
-    else for(const [target, children] of revealObserverTargets){
-      if(children.some(child=>!child.classList.contains('is-revealed')))revealObserver.observe(target);
+    else for (const target of revealTargets) {
+      if (!target.classList.contains('is-revealed')) revealObserver.observe(target);
     }
   }
   reduced.addEventListener('change',updateReveals);
@@ -325,7 +327,7 @@ const sourceColumns = document.querySelector('.syntax-field')?.querySelectorAll(
 const rollingFields = new IntersectionObserver(entries => {
   for (const {target, isIntersecting} of entries) {
     target.classList.toggle('is-in-view', isIntersecting);
-    if (!isIntersecting || reduced.matches) continue;
+    if (!isIntersecting || reduced.matches || target === syntaxStage) continue;
     for (const source of target.querySelectorAll('.code-roll')) {
       if (!source.parentElement.classList.contains('code-loop')) loopSource(source);
     }
@@ -364,11 +366,11 @@ reduced.addEventListener('change', () => {
 const syntaxStage=document.querySelector('.syntax-stage');
 if(syntaxStage){
   rollingFields.observe(syntaxStage);
+  const field = syntaxStage.querySelector('.syntax-field');
   let x=0,y=0,frame=0;
   function updateBackground(){
     frame=0;
-    syntaxStage.style.setProperty('--syntax-x',`${x}px`);
-    syntaxStage.style.setProperty('--syntax-y',`${y}px`);
+    field.style.transform = `translate(${x}px, ${y}px)`;
   }
   function scheduleBackground(){if(!frame)frame=requestAnimationFrame(updateBackground);}
   function resetBackground(){x=y=0;scheduleBackground();}

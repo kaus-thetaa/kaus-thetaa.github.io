@@ -282,13 +282,13 @@ html[data-ambient="still"] .hero-stage .particle-title-active .title-period { co
 }
 .code-roll { width: 100%; }
 .code-roll > div { overflow: hidden; white-space: pre; }
-.syntax-column:nth-child(2n) { --period: 32s; --direction: reverse; }
+.syntax-column:nth-child(2n) { --period: 32s; }
 .syntax-column:nth-child(3) { --period: 23s; }
 .syntax-column:nth-child(4) { --period: 38s; }
 html[data-motion="on"] .code-loop {
   animation: scroll-source var(--period, 28s) linear infinite var(--direction, normal) paused;
 }
-html[data-motion="on"] :is(.syntax-stage.is-in-view, .code-ambient.is-in-view) .code-loop {
+html[data-motion="on"] .code-ambient.is-in-view .code-loop {
   animation-play-state: running;
 }
 @keyframes scroll-source { to { transform: translateY(-50%); } }
@@ -339,17 +339,15 @@ html[data-motion="on"] :is(.syntax-stage.is-in-view .syntax-column, .code-ambien
   22%, 48% { opacity: .92; }
   78%, 100% { transform: translate(12%, 414%); }
 }
-html[data-motion="on"] .syntax-stage.is-in-view .code-loop {
-  animation-name: scroll-source, source-pulse;
-  animation-duration: var(--period, 28s), 11s;
-  animation-delay: 0s, var(--phase, 0s);
-  animation-direction: var(--direction, normal), normal;
-  animation-timing-function: linear, ease-in-out;
+/* Use the extra source rows for travel without duplicating hundreds of lines. */
+html[data-motion="on"] .syntax-column > .code-roll {
+  animation: syntax-drift var(--period, 28s) ease-in-out var(--phase, 0s) infinite alternate paused;
 }
-@keyframes source-pulse {
-  0%, 78%, 100% { opacity: .68; }
-  26%, 46% { opacity: 1; }
+html[data-motion="on"] .syntax-column:nth-child(even) > .code-roll { animation-direction: alternate-reverse; }
+html[data-motion="on"]:not([data-ambient="still"]) .syntax-stage.is-in-view .code-roll {
+  animation-play-state: running;
 }
+@keyframes syntax-drift { to { transform: translateY(-55%); } }
 html[data-ambient="still"] :is(.syntax-column, .code-ambient)::after,
 html[data-ambient="still"] .code-loop { animation-play-state: paused !important; }
 
@@ -493,24 +491,197 @@ html[data-ambient="still"] .code-loop { animation-play-state: paused !important;
   .constellation-node::before { flex: none; }
 }
 
-/* Crossfade to real type, keeping the particle layer for pointer feedback. */
+/* The canvas remains the visible lettering after the entrance. */
 .hero h1 { letter-spacing: -.066em; }
 @media (forced-colors: none) {
-  .hero-stage.is-settled .particle-title-active { color: var(--text); }
-  .hero-stage.is-settled .particle-title-active .title-period { color: var(--variable); }
-  .hero-stage.is-settled .particle-name { opacity: 0; }
-  html[data-motion="on"] .hero-stage.is-settled .particle-title-active,
-  html[data-motion="on"] .hero-stage.is-settled .particle-title-active .title-period {
-    transition: color .42s ease-out;
-  }
-  html[data-motion="on"] .hero-stage.is-settled .particle-name:not(.has-scattered) { transition: opacity .42s ease-out; }
-  html[data-motion="on"] .hero-stage.is-settled .particle-name.is-scattering {
-    opacity: .76;
-    transition: opacity .14s ease-out;
+  html[data-motion="off"] .hero h1, html[data-ambient="still"] .hero h1 {
+    mask-image: radial-gradient(circle at center, #000 1.12px, transparent 1.4px);
+    mask-size: 3px 3px;
   }
 }
 @media (max-width: 700px) {
   .hero h1 { font-size: min(18vw, 96px); }
   .hero-stage { padding-top: 32px; }
   .hero-stage .hero-sculpture { top: clamp(165px, 41vw, 220px); }
+}
+
+/* Decode in the space occupied by the original type, including italic highlights. */
+.decode-run, .decode-run i { font: inherit; letter-spacing: inherit; }
+.decode-run [data-symbol] { position: relative; color: transparent; text-shadow: none; }
+.decode-run [data-symbol]::after {
+  content: attr(data-symbol) / "";
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  translate: -50% -50%;
+  font: 500 .66em/1 var(--mono);
+  color: var(--variable);
+  opacity: .72;
+}
+.decode-run [data-symbol]:nth-child(3n)::after { color: var(--control); opacity: .6; }
+.decode-run [data-symbol]:nth-child(4n)::after { color: var(--type); opacity: .54; }
+
+/* The photo and its ASCII rendition use the same silhouette and crop. */
+.syntax-section .syntax-stage {
+  display: flex;
+  align-items: center;
+  height: clamp(400px, 43vw, 640px);
+  margin: 0;
+}
+.syntax-section .syntax-field { pointer-events: none; }
+.syntax-section .syntax-stage .syntax-field { opacity: .34; }
+.syntax-section .syntax-stage h2 {
+  gap: clamp(16px, 3vw, 52px);
+  top: auto;
+  width: 72%;
+  height: auto;
+  font-size: clamp(42px, 6.25vw, 100px);
+}
+.syntax-section .syntax-stage h2 > span { padding: .1em 0; }
+.syntax-section .syntax-stage h2 > span:nth-child(2) { margin: .25em 0 0 5%; }
+.silhouette {
+  position: absolute;
+  right: -2%;
+  bottom: 0;
+  height: 100%;
+  aspect-ratio: 353 / 338;
+  max-width: 50%;
+  display: grid;
+  align-items: end;
+}
+.silhouette > svg { position: absolute; }
+.silhouette-frame {
+  width: 100%;
+  aspect-ratio: 353 / 530;
+  position: absolute;
+  top: 0;
+  translate: 0 -16%;
+  clip-path: url(#portrait-outline);
+  mask-image: linear-gradient(to bottom, #000 48%, #000e 57%, #0007 67%, #0001 76%, transparent 80%);
+}
+.silhouette-frame img, .silhouette-frame canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
+.silhouette-frame .glyph-accents { opacity: 0; }
+html[data-motion="on"]:not([data-ambient="still"]) .syntax-stage.is-in-view .glyph-accents {
+  animation: glyph-pulse 5s ease-in-out infinite;
+}
+@keyframes glyph-pulse {
+  0%, 85%, 100% { opacity: 0; }
+  36% { opacity: .38; }
+}
+.silhouette-frame img { filter: saturate(.66) contrast(1.08); }
+.silhouette-frame.rendered img {
+  mask-image: radial-gradient(ellipse 30% 37% at calc(43% + var(--scan, 0%)) 31%, #000 30%, #000f 46%, #000a 61%, #0002 79%, transparent 96%);
+}
+.silhouette-frame.all-ascii img { opacity: 0; }
+.ascii-toggle {
+  position: absolute;
+  bottom: 7%;
+  right: 18%;
+  min-height: 44px;
+  padding: 0 16px;
+  border: 1px solid var(--steel);
+  border-radius: 24px;
+  background: rgb(17 18 21 / .9);
+  font: 500 13px var(--mono);
+  color: var(--text);
+}
+.ascii-toggle::before { content: "< >"; color: var(--variable); margin-right: 10px; }
+.ascii-toggle:hover, .ascii-toggle[aria-pressed=true] { border-color: var(--variable); color: var(--variable); }
+html[data-motion="on"] .silhouette-frame img { transition: opacity .46s var(--ease); }
+html[data-motion="on"]:not([data-ambient="still"]) .syntax-stage.is-in-view .silhouette-frame.rendered:not(.all-ascii) img {
+  animation: portrait-in 1.25s var(--ease) both;
+}
+@keyframes portrait-in { 0%, 15% { opacity: 0; } 100% { opacity: 1; } }
+@media (max-width: 700px) {
+  .syntax-section .syntax-stage { align-items: start; height: clamp(500px, 117vw, 610px); }
+  .syntax-section .syntax-stage h2 { width: 100%; margin-top: 16px; font-size: clamp(30px, 8.7vw, 58px); }
+  .syntax-section .syntax-stage h2 > span:nth-child(2) { margin-left: 0; }
+  .silhouette { right: 50%; translate: 50% 0; height: 70%; max-width: 110%; }
+  .silhouette-frame { top: auto; bottom: 0; translate: 0 20%; }
+  .ascii-toggle { right: 9%; bottom: 4%; }
+}
+
+/* The comparison slider sits directly over the before and after images. */
+.palette-lab {
+  display: grid;
+  grid-template-columns: minmax(0, .9fr) minmax(0, 1.1fr);
+  align-items: center;
+  gap: 6%;
+  padding-block: clamp(56px, 7vw, 120px);
+}
+.lab-copy .section-index { font: 500 13px var(--mono); color: var(--type); }
+.lab-copy h2 { font-size: clamp(32px, 4.55vw, 76px); line-height: 1.06; margin: .4em 0; letter-spacing: -.06em; text-wrap: balance; }
+.lab-copy h2 span { color: var(--control); }
+.lab-copy p { max-width: 42ch; color: var(--muted); font-size: clamp(14px, 1.1vw, 17px); line-height: 1.65; }
+.lab-options, .lab-samples { display: flex; align-items: center; gap: 6px; }
+.lab-options { margin: 28px 0 14px; }
+.lab-options button, .lab-samples button {
+  min-width: 44px;
+  min-height: 44px;
+  padding: 0;
+  background: none;
+  border: 1px solid transparent;
+  border-radius: 50%;
+  font: 500 14px var(--mono);
+  color: var(--muted);
+}
+.lab-options button:hover { background: var(--graphite); color: var(--text); }
+.lab-options button[aria-pressed=true] { background: var(--wash); color: var(--variable); }
+.lab-options > span, .lab-samples > span { color: var(--muted); font-size: 13px; margin-left: 6px; }
+.palette-chips { display: flex; height: 24px; max-width: 380px; border-radius: 4px; overflow: hidden; background: var(--graphite); }
+.palette-chips > span { flex: 1; }
+.lab-copy .action-link { margin-top: 22px; color: var(--variable); }
+.comparison { position: relative; aspect-ratio: 6/5; background: var(--graphite); border-radius: 5px; }
+.comparison img, .comparison canvas, .comparison input { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; border-radius: inherit; }
+.comparison canvas { clip-path: inset(0 0 0 var(--split,43%)); }
+.comparison input { opacity: 0; cursor: ew-resize; touch-action: pan-y; margin: 0; }
+.comparison:has(:focus-visible) { outline: 2px solid var(--variable); outline-offset: 6px; }
+.divider { position: absolute; top: 0; bottom: 0; left: var(--split,43%); width: 2px; background: var(--text); translate: -50% 0; }
+.divider span { position: absolute; top: 50%; left: 50%; translate: -50% -50%; background: var(--text); color: var(--panel); display: grid; place-items: center; border-radius: 50%; width: 38px; height: 38px; font-size: 20px; box-shadow: 0 2px 14px var(--shadow); }
+.lab-samples { margin-top: 16px; gap: 10px; }
+.lab-samples button { border-radius: 6px; padding: 3px; }
+.lab-samples button img { width: 48px; height: 40px; display: block; object-fit: cover; border-radius: 3px; }
+.lab-samples button[aria-pressed=true] { border-color: var(--variable); }
+.lab-samples button:hover { border-color: var(--text); }
+.lab-samples > span { margin-left: auto; text-align: right; }
+.processing .palette-chips { opacity: .5; }
+@media (max-width: 740px) {
+  .palette-lab { grid-template-columns: minmax(0, 1fr); gap: 24px; }
+  .lab-copy h2 { font-size: clamp(35px, 8.5vw, 56px); }
+  .lab-copy p { max-width: 54ch; }
+  .lab-options { margin-top: 14px; }
+  .lab-copy .action-link { margin-top: 10px; }
+  .divider span { width: 30px; height: 30px; }
+  .lab-samples { gap: 6px; }
+}
+
+/* Additional photos stay next to their role. Each link opens the full frame. */
+@media (max-width: 700px) {
+  .journey-entry[id] { scroll-margin-top: 92px; }
+}
+.moments { margin-top: 24px; display: grid; grid-auto-columns: minmax(0, 1fr); grid-auto-flow: column; gap: clamp(6px, 1vw, 14px); }
+.moments a { display: block; overflow: hidden; border-radius: 4px; }
+.moments img { display: block; width: 100%; aspect-ratio: 4 / 5; object-fit: cover; }
+html[data-motion="on"] .moments img { transition: scale .65s var(--ease); }
+.moments a:is(:hover,:focus-visible) img { scale: 1.045; }
+.moments a:has([src$="class-group.webp"]) img { object-position: 57% center; }
+html:has(.photo-viewer[open]) { overflow: hidden; }
+.photo-viewer { width: fit-content; margin: auto; border: 0; padding: 0; background: transparent; color: var(--text); max-width: 94vw; max-height: 96svh; }
+.photo-viewer::backdrop { background: rgb(8 9 12 / .94); }
+.photo-viewer img { display: block; max-width: 92vw; max-height: 78svh; object-fit: contain; border-radius: 4px; }
+.photo-viewer button { color: var(--text); background: var(--panel); border-radius: 50%; border: 1px solid var(--line); width: 44px; height: 44px; font-size: 20px; }
+.photo-viewer button:hover { color: var(--variable); }
+.photo-viewer button:focus-visible { outline-offset: -3px; }
+.photo-viewer > div { display: flex; gap: 20px; justify-content: center; align-items: center; font: 13px var(--mono); margin-top: 12px; }
+.photo-close { position: absolute; right: 12px; top: 12px; }
+@media(max-width:600px) {
+  .moments:has(a:nth-child(4)) { grid-auto-flow: row; grid-template-columns: 1fr 1fr; }
+  .moments:has(a:nth-child(4)) img { aspect-ratio: 1; }
+}
+.lab-jump { display: block; width: fit-content; color: var(--variable); padding-top: 8px; text-decoration: underline; text-underline-offset: 4px; text-decoration-color: var(--keyword); }
+.lab-jump:hover { color: var(--text); }
+@media (min-width: 741px) and (max-width: 960px) {
+  .palette-lab { gap: 4%; }
+  .lab-copy h2 { font-size: 3.95vw; }
+  .lab-copy p { font-size: 14px; }
 }
