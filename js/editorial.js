@@ -95,6 +95,69 @@ function drawSilhouette(image) {
   return [canvas, accents];
 }
 
+function syncPortraitScroll(stage, reveal, canvas, motion) {
+  const field = stage.querySelector('.syntax-field');
+  const columns = canvas.width / 10;
+  const rows = canvas.height / 14;
+  const firstRow = Math.floor(rows * .20);
+  const lastRow = Math.ceil(rows * .77);
+  const cellCount = (lastRow - firstRow) * columns;
+  let active = false;
+  let pending = false;
+  let previous = -1;
+
+  function update() {
+    pending = false;
+    if (motion.matches) {
+      reveal.style.removeProperty('clip-path');
+      field.style.removeProperty('--scroll-drift');
+      previous = -1;
+      return;
+    }
+    const {top, bottom, height} = stage.getBoundingClientRect();
+    const travel = Math.min(innerHeight * .46, height * .88);
+    const progress = Math.max(0, Math.min(1,
+      (innerHeight * .87 - top) / travel,
+      (bottom - innerHeight * .12) / travel
+    ));
+    field.style.setProperty('--scroll-drift', `${(top + height / 2 - innerHeight / 2) * .036}px`);
+    const cells = Math.round(progress * cellCount);
+    if (cells === previous) return;
+    previous = cells;
+    if (cells === cellCount) {
+      reveal.style.removeProperty('clip-path');
+      return;
+    }
+    // Keep complete rows and just the typed characters on the current row.
+    const row = firstRow + Math.floor(cells / columns);
+    const x = (cells % columns) / columns * 100;
+    const y = row / rows * 100;
+    const nextY = (row + 1) / rows * 100;
+    reveal.style.clipPath = `polygon(0 0,100% 0,100% ${y}%,${x}% ${y}%,${x}% ${nextY}%,0 ${nextY}%)`;
+  }
+
+  function schedule() {
+    if (pending) return;
+    pending = true;
+    requestFrame(update);
+  }
+  const visibility = new IntersectionObserver(([entry]) => {
+    if (entry.isIntersecting === active) return;
+    active = entry.isIntersecting;
+    if (active) {
+      window.addEventListener('scroll', schedule, {passive:true});
+      window.addEventListener('resize', schedule);
+    } else {
+      window.removeEventListener('scroll', schedule);
+      window.removeEventListener('resize', schedule);
+    }
+    schedule();
+  });
+  visibility.observe(stage);
+  motion.addEventListener('change', schedule);
+  update();
+}
+
 export function installSilhouette(motion) {
   const frame = document.querySelector('.silhouette-frame');
   const image = frame.querySelector('img');
@@ -105,7 +168,11 @@ export function installSilhouette(motion) {
     try { await image.decode(); } catch { return; }
     const layers = drawSilhouette(image);
     if (!layers) return;
-    frame.prepend(...layers);
+    const reveal = document.createElement('div');
+    reveal.className = 'silhouette-reveal';
+    reveal.append(...layers, image);
+    frame.append(reveal);
+    syncPortraitScroll(frame.closest('.syntax-stage'), reveal, layers[0], motion);
     frame.classList.add('rendered');
     button.hidden = false;
     button.addEventListener('click', () => {
