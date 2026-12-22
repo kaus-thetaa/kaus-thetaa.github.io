@@ -7,7 +7,7 @@ import {requestFrame as requestAnimationFrame,motion as reduced,ambientMotion} f
 import {installWorkTools} from './interactions.js?v=portfolio-polish-1';
 import {installPortraitReveal} from './portrait-reveal.js?v=1';
 import {installPalette} from './palette.js?v=1';
-import {installHeadings, installSilhouette, installPhotos} from './editorial.js?v=1';
+import {installHeadings, installSilhouette, installPhotos} from './editorial.js?v=2';
 
 const portrait = document.querySelector('.about-portrait');
 if (portrait) {

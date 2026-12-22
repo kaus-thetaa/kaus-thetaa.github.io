@@ -76,20 +76,18 @@ function drawSilhouette(image) {
   const theme = getComputedStyle(image);
   const colors = ['--control','--variable','--type','--text'].map(key => theme.getPropertyValue(key).trim());
   const tones = [' .:;+=s0M#@', ' .,~^-t6O%#', ' .;,~*v8W@#'];
-  ctx.fillStyle = theme.getPropertyValue('--panel').trim();
-  ctx.fillRect(0, 0, canvas.width, canvas.height);
   ctx.font = accent.font = 'bold 14px monospace';
   ctx.textAlign = accent.textAlign = 'center';
   for (let i = 0; i < data.length; i += 4) {
     const light = .3 * data[i] + .6 * data[i+1] + .1 * data[i+2];
-    const value = Math.max(0, Math.min(1, (light - 18) / 135));
+    const value = Math.max(0, Math.min(1, (light - 26) / 133));
     const col = (i / 4) % grid.width;
     const row = Math.floor(i / 4 / grid.width);
     ctx.fillStyle = colors[value > .73 ? 3 : (col + row * 7) % 11 < 2 ? 0 : value > .42 ? 1 : 2];
-    ctx.globalAlpha = .35 + value * .65;
+    ctx.globalAlpha = .24 + value * .59;
     const ramp = tones[(col * 17 + row * 7 + Math.floor(light)) % tones.length];
     ctx.fillText(ramp[Math.round(value * (ramp.length - 1))], col * 10 + 5, row * 14 + 12);
-    if (value > .14 && Math.random() < .24) {
+    if (value > .32 && Math.random() < .14) {
       accent.fillStyle = colors[3];
       accent.fillText(randomSymbol(), col * 10 + 5, row * 14 + 12);
     }
