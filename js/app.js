@@ -5,9 +5,11 @@ import {startSculpture} from './sculpture.js?v=portfolio-polish-1';
 import {startConstellation} from './constellation.js?v=portfolio-polish-1';
 import {requestFrame as requestAnimationFrame,motion as reduced,ambientMotion} from './frame.js?v=portfolio-polish-1';
 import {installWorkTools} from './interactions.js?v=portfolio-polish-1';
+import {installPortraitReveal} from './portrait-reveal.js?v=1';
 
 const portrait = document.querySelector('.about-portrait');
 if (portrait) {
+  installPortraitReveal(portrait, ambientMotion);
   let nearby = false, initialized = false;
   function loadPortrait() {
     if (!nearby || initialized || ambientMotion.matches) return;
@@ -167,7 +169,7 @@ const sculpture=document.querySelector('#sculpture');
 if(sculpture)startSculpture(sculpture,ambientMotion);
 const constellation=document.querySelector('#constellation');if(constellation)startConstellation(constellation,ambientMotion);
 
-const revealTargets=[...document.querySelectorAll('.about-portrait, .intro-section > div, .section-heading > h2, .section-heading > p, .work-intro, .work-item, .code-section > div, .syntax-top, .syntax-stage > h2, .journey-entry, .beyond-section h2, .team-photo, .beyond-links > a, .now-section > *, .contact-top, .contact-section h2, .contact-bottom')];
+const revealTargets=[...document.querySelectorAll('.intro-section > div, .section-heading > h2, .section-heading > p, .work-intro, .work-item, .code-section > div, .syntax-top, .syntax-stage > h2, .journey-entry, .beyond-section h2, .team-photo, .beyond-links > a, .now-section > *, .contact-top, .contact-section h2, .contact-bottom')];
 if(revealTargets.length&&'IntersectionObserver' in window){
   const revealObserverTargets=new Map();
   let projectOrder=0;

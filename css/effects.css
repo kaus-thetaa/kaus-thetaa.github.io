@@ -1,5 +1,28 @@
 .about-portrait{position:relative;isolation:isolate}
 .liquid-portrait{position:absolute;inset:0;width:100%;height:400px;pointer-events:none;border-radius:3px}
+.portrait-characters {
+  position: absolute;
+  inset: 0 auto auto 0;
+  z-index: 1;
+  width: 100%;
+  pointer-events: none;
+  border-radius: 3px;
+  mask-image: radial-gradient(ellipse at 73% 48%, #000 32%, #000e 48%, #0008 72%, #0002 91%, transparent);
+  will-change: opacity;
+  animation: character-reveal 780ms var(--ease) both;
+}
+@keyframes character-reveal {
+  0%, 18% { opacity: 1; }
+  100% { opacity: 0; }
+}
+html[data-motion="off"] .portrait-characters,
+html[data-ambient="still"] .portrait-characters { display: none; }
+@media (forced-colors: active) {
+  .portrait-characters { display: none; }
+}
+@media (700px < width <= 900px) {
+  .about-portrait :is(img, .liquid-portrait) { height: min(40vw, 360px); }
+}
 .intro-sequence.is-exiting{clip-path:polygon(0 0,0 100%,0 100%,0 0,100% 0,100% 100%,0 100%,0 100%,100% 100%,100% 0);animation:path-open .75s cubic-bezier(.22,1,.36,1) forwards}
 @keyframes path-open{0%{clip-path:polygon(0 0,0 100%,49.8% 100%,49.8% 0,50.2% 0,50.2% 100%,0 100%,0 100%,100% 100%,100% 0)}100%{clip-path:polygon(0 0,0 100%,0 100%,0 0,100% 0,100% 100%,0 100%,0 100%,100% 100%,100% 0)}}
 .project-evidence{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:20px;margin:32px 0}
@@ -108,8 +131,7 @@
   .syntax-stage h2{font-size:clamp(32px,9vw,62px)}
   .journey-section .section-heading h2{font-size:clamp(45px,15vw,64px)}
   .journey-section .offset-word{margin-left:clamp(12px,5vw,24px)}
-  .about-portrait img{height:auto;aspect-ratio:3/4}
-  .about-portrait .liquid-portrait{height:auto;aspect-ratio:3/4}
+  .about-portrait :is(img, .liquid-portrait){height:min(115vw, 420px)}
   .launch-story .launch-still:first-child img{max-height:none;object-fit:contain}
   .journey-gallery .journey-slide-frame img{object-fit:contain}
 }
@@ -163,7 +185,6 @@
   .ai-case .case-heading{margin-bottom:24px}
   .launch-still:first-child img{max-height:300px}
 }
-@media(max-width:700px){.liquid-portrait{height:380px}}
 @scope (html[data-motion="off"]){.intro-sequence{display:none!important}.liquid-portrait{display:none}.constellation-node{transition:none!important}}
 
 @font-face {
@@ -334,6 +355,8 @@ html[data-ambient="still"] .code-loop { animation-play-state: paused !important;
 
 /* Syntax colors mark fields and actions on otherwise neutral surfaces. */
 .brand-dot, .hero .title-period, .contact-section h2 .arrow { color: var(--variable); }
+.contact-section h2 { font-size: clamp(44px, 10.25vw, 148px); }
+.contact-section h2 .arrow { width: .64em; height: .64em; }
 .availability i { background: var(--type); box-shadow: 0 0 10px color-mix(in srgb, var(--type) 34%, transparent); }
 .hero-bottom > p { max-width: 47ch; font-size: 14px; line-height: 1.55; }
 .hero .action-link, .intro-columns a, .work-lead .work-actions .work-case-link { color: var(--variable); }
