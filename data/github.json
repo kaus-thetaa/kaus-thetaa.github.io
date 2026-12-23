@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-23T17:16:46.009Z",
+  "updated": "2026-12-23T17:24:28.314Z",
   "publicRepoCount": 9,
   "repos": [
     {
@@ -8,13 +8,13 @@
       "language": "HTML",
       "topics": [],
       "stars": 0,
-      "pushed_at": "2026-12-23T17:16:29Z",
+      "pushed_at": "2026-12-23T17:24:12Z",
       "url": "https://github.com/kaus-thetaa/kaus-thetaa.github.io",
       "archived": false,
       "latestCommit": {
-        "message": "Add an interactive monocular depth demo",
-        "date": "2026-12-23T17:16:26Z",
-        "url": "https://github.com/kaus-thetaa/kaus-thetaa.github.io/commit/843a37fe39c31c5b05dba0766c3a0890ea1fb88c",
+        "message": "Fix transparent portrait compositing on mobile Safari",
+        "date": "2026-12-23T17:24:10Z",
+        "url": "https://github.com/kaus-thetaa/kaus-thetaa.github.io/commit/48750b12108bf70598469652411aed541ad51141",
         "repo": "kaus-thetaa.github.io"
       }
     },
