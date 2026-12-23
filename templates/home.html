@@ -74,9 +74,15 @@ $nav
 </section>
 <section class="palette-lab shell" id="lab" aria-labelledby="lab-title" hidden>
   <div class="lab-copy">
-    <span class="section-index">Machine learning / K-means</span>
-    <h2 id="lab-title">How few colors<br>does a photo need<span>?</span></h2>
-    <p>Pick one of my photos. K-means groups similar pixels and learns a color for each group, right here in your browser.</p>
+    <span class="section-index">Computer vision / Monocular depth</span>
+    <h2 id="lab-title">How deep is<br>one photo<span>?</span></h2>
+    <p class="lab-explanation">I ran Depth Anything V2 Small on each photo ahead of time. Your browser turns the predicted depths into points. Rotate far enough and you’ll see gaps behind objects.</p>
+    <div class="lab-modes" role="group" aria-label="Visualization">
+      <button type="button" data-mode="cloud" aria-pressed="true">Point cloud</button>
+      <button type="button" data-mode="depth" aria-pressed="false">Depth map</button>
+      <button type="button" data-mode="palette" aria-pressed="false">K-means</button>
+    </div>
+    <div class="color-controls" hidden>
     <div class="lab-options" role="group" aria-label="Number of colors">
       <button type="button" aria-pressed="false">4</button>
       <button type="button" aria-pressed="true">8</button>
@@ -85,12 +91,14 @@ $nav
       <span>colors</span>
     </div>
     <div class="palette-chips" aria-hidden="true"></div>
-    <a class="action-link" href="/js/k-means.js">Read the algorithm $arrow</a>
+    </div>
+    <a class="action-link" href="/scripts/depth_maps.py">How I generated the maps $arrow</a>
   </div>
   <div class="lab-media">
-    <div class="comparison">
+    <div class="comparison" data-view="cloud">
       <img alt="" class="lab-original">
       <canvas aria-hidden="true"></canvas>
+      <div class="cloud-axis" aria-hidden="true"><span>−60°</span><b>0°</b><span>+60°</span></div>
       <div class="divider" aria-hidden="true"><span>↔</span></div>
       <input type="range" min="0" max="100" value="43" aria-label="Compare original on the left with clustered colors on the right">
     </div>

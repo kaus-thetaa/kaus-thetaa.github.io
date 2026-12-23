@@ -29,7 +29,7 @@
 <script src="/js/motion-settings.js?v=portfolio-polish-1"></script>
 <link rel="stylesheet" href="/css/tokens.css?v=portfolio-polish-1">
 <link rel="stylesheet" href="/css/style.css?v=portfolio-polish-1">
-<link rel="stylesheet" href="/css/effects.css?v=portfolio-polish-1-ascii-3">
+<link rel="stylesheet" href="/css/effects.css?v=portfolio-polish-1-depth">
 <link rel="stylesheet" href="/css/interactions.css?v=portfolio-polish-1">
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "Person", "name": "Kaustubh Chaturvedi", "url": "https://kaus-thetaa.github.io/", "email": "kaussthetaa5@gmail.com", "sameAs": ["https://github.com/kaus-thetaa", "https://linkedin.com/in/kaustubh-chaturvedi-644865374", "https://instagram.com/itskaustheta"], "affiliation": {"@type": "CollegeOrUniversity", "name": "MIT Manipal"}, "description": "Computer Science and Engineering student building AI and software systems."}</script></head><body><a class="skip-link" href="#main">Skip to content</a><header class="site-header shell"><a class="brand" href="/" aria-label="KC — Kaustubh Chaturvedi home">K<span>C</span><span class="brand-dot">.</span></a><span class="header-location">Independent mind.<br>Manipal, India <span id="local-time"></span></span><nav aria-label="Main navigation"><a href="/#work">Work</a><a href="/#about">About</a><a href="/#network">Map</a><a href="/#journey">Journey</a><a href="/#contact">Let’s talk <svg class="arrow" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 19 19 5M5 5h14v14"/></svg></a></nav></header>
 <main id="main">
@@ -136,9 +136,15 @@
 </section>
 <section class="palette-lab shell" id="lab" aria-labelledby="lab-title" hidden>
   <div class="lab-copy">
-    <span class="section-index">Machine learning / K-means</span>
-    <h2 id="lab-title">How few colors<br>does a photo need<span>?</span></h2>
-    <p>Pick one of my photos. K-means groups similar pixels and learns a color for each group, right here in your browser.</p>
+    <span class="section-index">Computer vision / Monocular depth</span>
+    <h2 id="lab-title">How deep is<br>one photo<span>?</span></h2>
+    <p class="lab-explanation">I ran Depth Anything V2 Small on each photo ahead of time. Your browser turns the predicted depths into points. Rotate far enough and you’ll see gaps behind objects.</p>
+    <div class="lab-modes" role="group" aria-label="Visualization">
+      <button type="button" data-mode="cloud" aria-pressed="true">Point cloud</button>
+      <button type="button" data-mode="depth" aria-pressed="false">Depth map</button>
+      <button type="button" data-mode="palette" aria-pressed="false">K-means</button>
+    </div>
+    <div class="color-controls" hidden>
     <div class="lab-options" role="group" aria-label="Number of colors">
       <button type="button" aria-pressed="false">4</button>
       <button type="button" aria-pressed="true">8</button>
@@ -147,12 +153,14 @@
       <span>colors</span>
     </div>
     <div class="palette-chips" aria-hidden="true"></div>
-    <a class="action-link" href="/js/k-means.js">Read the algorithm <svg class="arrow" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 19 19 5M5 5h14v14"/></svg></a>
+    </div>
+    <a class="action-link" href="/scripts/depth_maps.py">How I generated the maps <svg class="arrow" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 19 19 5M5 5h14v14"/></svg></a>
   </div>
   <div class="lab-media">
-    <div class="comparison">
+    <div class="comparison" data-view="cloud">
       <img alt="" class="lab-original">
       <canvas aria-hidden="true"></canvas>
+      <div class="cloud-axis" aria-hidden="true"><span>−60°</span><b>0°</b><span>+60°</span></div>
       <div class="divider" aria-hidden="true"><span>↔</span></div>
       <input type="range" min="0" max="100" value="43" aria-label="Compare original on the left with clustered colors on the right">
     </div>
@@ -225,4 +233,4 @@
     <div><button type="button" aria-label="Previous image">←</button><span role="status"></span><button type="button" aria-label="Next image">→</button></div>
   </dialog>
 </main>
-<footer class="site-footer shell"><div><span>Kaustubh Chaturvedi</span><span>Made with curiosity & code.</span><button class="surprise-trigger" id="open-surprise" type="button">One more thing?</button></div><div><a class="" href="https://kaus-thetaa.github.io/zanskar/" rel="noopener">Zanskar<svg class="arrow" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 19 19 5M5 5h14v14"/></svg></a><a class="" href="https://github.com/kaus-thetaa" rel="noopener">GitHub<svg class="arrow" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 19 19 5M5 5h14v14"/></svg></a><a href="#main">Back to top <svg class="arrow" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 19 19 5M5 5h14v14"/></svg></a></div></footer><dialog class="surprise-dialog" id="surprise-dialog" aria-labelledby="surprise-title"><div class="surprise-dialog__top"><span>Bonus track / no redirects</span><button class="surprise-close" id="close-surprise" type="button" aria-label="Close surprise">×</button></div><div class="surprise-dialog__content"><div class="surprise-poster" aria-hidden="true"><span>♪</span><span>unexpected<br>but not unwelcome</span><i></i></div><div><h2 id="surprise-title">You found the<br><em>bonus track.</em></h2><p>Stay right here. The work will still be waiting when you get back.</p><button class="progress-button" id="play-surprise" type="button"><span>Play bonus track</span></button><p id="bonus-status" class="bonus-status" role="status"></p><div class="surprise-video" id="surprise-video" hidden><div class="bonus-player"></div><div class="video-shimmer" aria-hidden="true"></div></div></div></div></dialog><script type="module" src="/js/app.js?v=portfolio-polish-1-liquid-2"></script></body></html>
+<footer class="site-footer shell"><div><span>Kaustubh Chaturvedi</span><span>Made with curiosity & code.</span><button class="surprise-trigger" id="open-surprise" type="button">One more thing?</button></div><div><a class="" href="https://kaus-thetaa.github.io/zanskar/" rel="noopener">Zanskar<svg class="arrow" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 19 19 5M5 5h14v14"/></svg></a><a class="" href="https://github.com/kaus-thetaa" rel="noopener">GitHub<svg class="arrow" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 19 19 5M5 5h14v14"/></svg></a><a href="#main">Back to top <svg class="arrow" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 19 19 5M5 5h14v14"/></svg></a></div></footer><dialog class="surprise-dialog" id="surprise-dialog" aria-labelledby="surprise-title"><div class="surprise-dialog__top"><span>Bonus track / no redirects</span><button class="surprise-close" id="close-surprise" type="button" aria-label="Close surprise">×</button></div><div class="surprise-dialog__content"><div class="surprise-poster" aria-hidden="true"><span>♪</span><span>unexpected<br>but not unwelcome</span><i></i></div><div><h2 id="surprise-title">You found the<br><em>bonus track.</em></h2><p>Stay right here. The work will still be waiting when you get back.</p><button class="progress-button" id="play-surprise" type="button"><span>Play bonus track</span></button><p id="bonus-status" class="bonus-status" role="status"></p><div class="surprise-video" id="surprise-video" hidden><div class="bonus-player"></div><div class="video-shimmer" aria-hidden="true"></div></div></div></div></dialog><script type="module" src="/js/app.js?v=portfolio-polish-1-depth"></script></body></html>

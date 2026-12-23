@@ -40,6 +40,11 @@ const mlProjects=projects.filter(project=>project.category.includes('ML')).lengt
  assert.notEqual(await codeCard.evaluate(el=>getComputedStyle(el).transform),tilted);
  const lab=page.locator('#lab');
  await lab.scrollIntoViewIfNeeded();
+ await lab.locator('[data-view="cloud"] canvas').waitFor();
+ await lab.getByRole('slider').press('End');
+ assert.equal(await lab.getByRole('slider').getAttribute('aria-valuetext'),'60 degrees');
+ await lab.getByRole('button',{name:'Depth map'}).click();
+ await lab.getByRole('button',{name:'K-means'}).click();
  for (const count of [8,4,16,32]) {
    await lab.getByRole('button',{name:String(count),exact:true}).click();
    await page.waitForFunction(n=>document.querySelectorAll('.palette-chips span').length===n && !document.querySelector('#lab').classList.contains('processing'),count);

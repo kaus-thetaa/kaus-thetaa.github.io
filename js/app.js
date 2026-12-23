@@ -6,7 +6,7 @@ import {startConstellation} from './constellation.js?v=portfolio-polish-1';
 import {requestFrame as requestAnimationFrame,motion as reduced,ambientMotion} from './frame.js?v=portfolio-polish-1';
 import {installWorkTools} from './interactions.js?v=portfolio-polish-1';
 import {installPortraitReveal} from './portrait-reveal.js?v=1';
-import {installPalette} from './palette.js?v=1';
+import {installPalette} from './palette.js?v=depth';
 import {installHeadings, installSilhouette, installPhotos} from './editorial.js?v=3';
 
 const portrait = document.querySelector('.about-portrait');
@@ -29,7 +29,7 @@ if (portrait) {
 }
 const hero = document.querySelector('.hero-stage');
 if (hero) {
-  installPalette(document.querySelector('#lab'));
+  installPalette(document.querySelector('#lab'), ambientMotion);
   installHeadings(ambientMotion);
   installSilhouette(ambientMotion);
   installPhotos();

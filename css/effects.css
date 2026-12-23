@@ -689,3 +689,35 @@ html:has(.photo-viewer[open]) { overflow: hidden; }
   .lab-copy h2 { font-size: 3.95vw; }
   .lab-copy p { font-size: 14px; }
 }
+
+.lab-modes { display: flex; gap: 4px; margin-top: 22px; flex-wrap: wrap; }
+.lab-modes button {
+  min-height: 44px;
+  border: 0;
+  padding: 0 clamp(9px, 1vw, 16px);
+  border-radius: 30px;
+  background: transparent;
+  font: 500 14px var(--sans, sans-serif);
+  color: var(--muted);
+}
+.lab-modes button:hover { color: var(--text); }
+.lab-modes button[aria-pressed=true] { background: var(--wash); color: var(--variable); }
+.lab-copy .lab-options { margin-top: 12px; }
+.comparison[data-view=cloud] canvas { clip-path: none; }
+.comparison[data-view=cloud] :is(.divider,img),
+.comparison:not([data-view=cloud]) .cloud-axis { display: none; }
+.cloud-axis {
+  position: absolute;
+  inset: auto 6% 4%;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  color: var(--muted);
+  font: 500 12px var(--mono);
+  font-variant-numeric: tabular-nums;
+}
+.cloud-axis b { color: var(--variable); }
+@media (max-width: 960px) {
+  .lab-modes button { padding-inline: 9px; font-size: 13px; }
+  .lab-modes { gap: 0; }
+}
