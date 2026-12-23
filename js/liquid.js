@@ -7,22 +7,45 @@ export async function startLiquid(figure,reduced){
   const context2d=gl?null:canvas.getContext('2d',{alpha:true});
   if(!gl&&!context2d)return;
   const shader=(type,source)=>{const s=gl.createShader(type);gl.shaderSource(s,source);gl.compileShader(s);if(!gl.getShaderParameter(s,gl.COMPILE_STATUS))throw Error('Shader unavailable');return s;};
-  let program;
-  if(gl)try{program=gl.createProgram();gl.attachShader(program,shader(gl.VERTEX_SHADER,'attribute vec2 p;varying vec2 uv;void main(){uv=p*.5+.5;gl_Position=vec4(p,0.,1.);}'));gl.attachShader(program,shader(gl.FRAGMENT_SHADER,'precision mediump float;varying vec2 uv;uniform sampler2D field;uniform sampler2D photo;void main(){float d=texture2D(field,uv).r;vec4 c=texture2D(photo,vec2(uv.x,1.-uv.y));gl_FragColor=vec4(c.rgb,smoothstep(.02,.28,d));}'));gl.linkProgram(program);if(!gl.getProgramParameter(program,gl.LINK_STATUS))return;}catch{return;}
+  let program, photoScale;
+  if(gl){
+    try{
+      const vertexSource='attribute vec2 p;varying vec2 uv;void main(){uv=p*.5+.5;gl_Position=vec4(p,0.,1.);}';
+      const fragmentSource=`
+        precision mediump float;
+        varying vec2 uv;
+        uniform sampler2D field;
+        uniform sampler2D photo;
+        uniform vec2 photoScale;
+        void main(){
+          float density = texture2D(field, uv).r;
+          vec2 photoUV = (vec2(uv.x, 1. - uv.y) - .5) * photoScale + .5;
+          vec3 color = texture2D(photo, photoUV).rgb;
+          gl_FragColor = vec4(color, smoothstep(.02, .28, density));
+        }
+      `;
+      program=gl.createProgram();
+      gl.attachShader(program,shader(gl.VERTEX_SHADER,vertexSource));
+      gl.attachShader(program,shader(gl.FRAGMENT_SHADER,fragmentSource));
+      gl.linkProgram(program);
+      if(!gl.getProgramParameter(program,gl.LINK_STATUS))return;
+    }catch{return;}
+  }
   const image=new Image();image.src='/assets/photos/coding-workspace.webp';try{await image.decode();}catch{return;}
   const n=48,size=n*n;
-  let photoPixels,fieldCanvas,fieldContext,fieldImage;
+  let fieldCanvas,fieldContext,fieldImage;
+  let photoWidth, photoHeight;
   if(gl){
-    gl.useProgram(program);const buffer=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,buffer);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([-1,-1,1,-1,-1,1,-1,1,1,-1,1,1]),gl.STATIC_DRAW);const location=gl.getAttribLocation(program,'p');gl.enableVertexAttribArray(location);gl.vertexAttribPointer(location,2,gl.FLOAT,false,0,0);
+    gl.useProgram(program);
+    photoScale=gl.getUniformLocation(program,'photoScale');
+    const buffer=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,buffer);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([-1,-1,1,-1,-1,1,-1,1,1,-1,1,1]),gl.STATIC_DRAW);const location=gl.getAttribLocation(program,'p');gl.enableVertexAttribArray(location);gl.vertexAttribPointer(location,2,gl.FLOAT,false,0,0);
     function texture(unit){gl.activeTexture(gl.TEXTURE0+unit);const t=gl.createTexture();gl.bindTexture(gl.TEXTURE_2D,t);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MAG_FILTER,gl.LINEAR);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE);return t;}
     texture(1);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,image);gl.uniform1i(gl.getUniformLocation(program,'photo'),1);texture(0);gl.uniform1i(gl.getUniformLocation(program,'field'),0);
   }else{
     fieldCanvas=document.createElement('canvas');fieldCanvas.width=n;fieldCanvas.height=n;
     fieldContext=fieldCanvas.getContext('2d');
-    const photoCanvas=document.createElement('canvas');photoCanvas.width=n;photoCanvas.height=n;
-    const photoContext=photoCanvas.getContext('2d');
-    if(!fieldContext||!photoContext)return;
-    photoContext.drawImage(image,0,0,n,n);photoPixels=photoContext.getImageData(0,0,n,n).data;fieldImage=fieldContext.createImageData(n,n);
+    if(!fieldContext)return;
+    fieldImage=fieldContext.createImageData(n,n);
   }
   const u=new Float32Array(size),v=new Float32Array(size),density=new Float32Array(size),pressure=new Float32Array(size),div=new Float32Array(size),curl=new Float32Array(size),bytes=new Uint8Array(size);
   const at=(x,y)=>Math.max(0,Math.min(n-1,y))*n+Math.max(0,Math.min(n-1,x));
@@ -42,16 +65,40 @@ export async function startLiquid(figure,reduced){
       const pixels=fieldImage.data;
       for(let y=0;y<n;y++)for(let x=0;x<n;x++){
         const i=at(x,n-1-y),p=(y*n+x)*4,t=Math.max(0,Math.min(1,(density[i]-.02)/.26));
-        pixels[p]=photoPixels[p];pixels[p+1]=photoPixels[p+1];pixels[p+2]=photoPixels[p+2];pixels[p+3]=Math.round(t*t*(3-2*t)*255);
+        pixels[p+3]=Math.round(t*t*(3-2*t)*255);
       }
-      fieldContext.putImageData(fieldImage,0,0);context2d.clearRect(0,0,canvas.width,canvas.height);context2d.drawImage(fieldCanvas,0,0,canvas.width,canvas.height);
+      const {width,height}=canvas;
+      fieldContext.putImageData(fieldImage,0,0);
+      context2d.clearRect(0,0,width,height);
+      context2d.drawImage(image,(width-photoWidth)/2,(height-photoHeight)/2,photoWidth,photoHeight);
+      context2d.globalCompositeOperation='destination-in';
+      context2d.drawImage(fieldCanvas,0,0,width,height);
+      context2d.globalCompositeOperation='source-over';
     }
     if(now<until)frame=requestFrame(draw);
   }
   function wake(){if(!frame&&visible&&!reduced.matches)frame=requestFrame(draw);}
-  figure.addEventListener('pointermove',event=>{const r=canvas.getBoundingClientRect(),x=(event.clientX-r.left)/r.width*n,y=(1-(event.clientY-r.top)/r.height)*n;if(y<0||y>=n)return;const dx=pointer?x-pointer.x:0,dy=pointer?y-pointer.y:0;pointer={x,y};for(let j=1;j<n-1;j++)for(let i=1;i<n-1;i++){const weight=Math.exp(-((i-x)**2+(j-y)**2)/12),index=at(i,j);u[index]+=Math.max(-2,Math.min(2,dx)) *weight;v[index]+=Math.max(-2,Math.min(2,dy))*weight;density[index]=Math.min(1,density[index]+weight*.7);}until=performance.now()+5000;wake();});
-  figure.addEventListener('pointerleave',()=>{pointer=null;});
-  const resize=new ResizeObserver(()=>{const img=figure.querySelector('img');canvas.width=Math.round(img.clientWidth);canvas.height=Math.round(img.clientHeight);if(gl)gl.viewport(0,0,canvas.width,canvas.height);wake();});
-  figure.append(canvas);resize.observe(figure);new IntersectionObserver(([entry])=>{visible=entry.isIntersecting;if(visible)wake();else{cancelFrame(frame);frame=0;}},{threshold:.05}).observe(figure);
+  figure.addEventListener('pointermove',event=>{const r=canvas.getBoundingClientRect(),x=(event.clientX-r.left)/r.width*n,y=(1-(event.clientY-r.top)/r.height)*n;if(x<0||x>=n||y<0||y>=n||!Number.isFinite(x+y))return;const dx=pointer?x-pointer.x:0,dy=pointer?y-pointer.y:0;pointer={x,y};for(let j=1;j<n-1;j++)for(let i=1;i<n-1;i++){const weight=Math.exp(-((i-x)**2+(j-y)**2)/12),index=at(i,j);u[index]+=Math.max(-2,Math.min(2,dx)) *weight;v[index]+=Math.max(-2,Math.min(2,dy))*weight;density[index]=Math.min(1,density[index]+weight*.7);}until=performance.now()+5000;wake();});
+  function clearPointer(){pointer=null;}
+  figure.addEventListener('pointerleave',clearPointer);
+  figure.addEventListener('pointercancel',clearPointer);
+  figure.addEventListener('pointerup',clearPointer);
+  const portrait=figure.querySelector('img');
+  const resize=new ResizeObserver(()=>{
+    const width=portrait.clientWidth,height=portrait.clientHeight;
+    if(!width||!height)return;
+    canvas.width=width;
+    canvas.height=height;
+    // Keep the laptop at its native proportions and crop to the portrait frame.
+    const scale=Math.max(width/image.naturalWidth,height/image.naturalHeight);
+    photoWidth=image.naturalWidth*scale;
+    photoHeight=image.naturalHeight*scale;
+    if(gl){
+      gl.viewport(0,0,width,height);
+      gl.uniform2f(photoScale,width/photoWidth,height/photoHeight);
+    }
+    wake();
+  });
+  figure.append(canvas);resize.observe(portrait);new IntersectionObserver(([entry])=>{visible=entry.isIntersecting;if(visible)wake();else{cancelFrame(frame);frame=0;}},{threshold:.05}).observe(figure);
   reduced.addEventListener('change',()=>{canvas.hidden=reduced.matches;wake();});if(gl)canvas.addEventListener('webglcontextlost',event=>{event.preventDefault();canvas.hidden=true;cancelFrame(frame);frame=0;});
 }
