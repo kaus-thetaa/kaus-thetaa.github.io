@@ -3,7 +3,12 @@ import {requestFrame,cancelFrame} from './frame.js?v=portfolio-polish-1';
 export async function startLiquid(figure,reduced){
   if(reduced.matches)return;
   const canvas=document.createElement('canvas');canvas.className='liquid-portrait';canvas.setAttribute('aria-hidden','true');
-  const gl=canvas.getContext('webgl',{alpha:true,antialias:false,premultipliedAlpha:false,depth:false,stencil:false});
+  // Use Canvas 2D on touch-first devices so the photo and its mask
+  // are composited together before Safari overlays them on the portrait.
+  const touchFirst=matchMedia('(hover: none) and (pointer: coarse)').matches;
+  const gl=touchFirst?null:canvas.getContext('webgl',{
+    alpha:true,antialias:false,premultipliedAlpha:true,depth:false,stencil:false
+  });
   const context2d=gl?null:canvas.getContext('2d',{alpha:true});
   if(!gl&&!context2d)return;
   const shader=(type,source)=>{const s=gl.createShader(type);gl.shaderSource(s,source);gl.compileShader(s);if(!gl.getShaderParameter(s,gl.COMPILE_STATUS))throw Error('Shader unavailable');return s;};
@@ -21,7 +26,8 @@ export async function startLiquid(figure,reduced){
           float density = texture2D(field, uv).r;
           vec2 photoUV = (vec2(uv.x, 1. - uv.y) - .5) * photoScale + .5;
           vec3 color = texture2D(photo, photoUV).rgb;
-          gl_FragColor = vec4(color, smoothstep(.02, .28, density));
+          float alpha = smoothstep(.02, .28, density);
+          gl_FragColor = vec4(color * alpha, alpha);
         }
       `;
       program=gl.createProgram();
@@ -34,7 +40,7 @@ export async function startLiquid(figure,reduced){
   const image=new Image();image.src='/assets/photos/coding-workspace.webp';try{await image.decode();}catch{return;}
   const n=48,size=n*n;
   let fieldCanvas,fieldContext,fieldImage;
-  let photoWidth, photoHeight;
+  let croppedPhoto, photoContext;
   if(gl){
     gl.useProgram(program);
     photoScale=gl.getUniformLocation(program,'photoScale');
@@ -44,7 +50,9 @@ export async function startLiquid(figure,reduced){
   }else{
     fieldCanvas=document.createElement('canvas');fieldCanvas.width=n;fieldCanvas.height=n;
     fieldContext=fieldCanvas.getContext('2d');
-    if(!fieldContext)return;
+    croppedPhoto=document.createElement('canvas');
+    photoContext=croppedPhoto.getContext('2d');
+    if(!fieldContext||!photoContext)return;
     fieldImage=fieldContext.createImageData(n,n);
   }
   const u=new Float32Array(size),v=new Float32Array(size),density=new Float32Array(size),pressure=new Float32Array(size),div=new Float32Array(size),curl=new Float32Array(size),bytes=new Uint8Array(size);
@@ -70,7 +78,7 @@ export async function startLiquid(figure,reduced){
       const {width,height}=canvas;
       fieldContext.putImageData(fieldImage,0,0);
       context2d.clearRect(0,0,width,height);
-      context2d.drawImage(image,(width-photoWidth)/2,(height-photoHeight)/2,photoWidth,photoHeight);
+      context2d.drawImage(croppedPhoto,0,0);
       context2d.globalCompositeOperation='destination-in';
       context2d.drawImage(fieldCanvas,0,0,width,height);
       context2d.globalCompositeOperation='source-over';
@@ -91,11 +99,15 @@ export async function startLiquid(figure,reduced){
     canvas.height=height;
     // Keep the laptop at its native proportions and crop to the portrait frame.
     const scale=Math.max(width/image.naturalWidth,height/image.naturalHeight);
-    photoWidth=image.naturalWidth*scale;
-    photoHeight=image.naturalHeight*scale;
+    const photoWidth=image.naturalWidth*scale;
+    const photoHeight=image.naturalHeight*scale;
     if(gl){
       gl.viewport(0,0,width,height);
       gl.uniform2f(photoScale,width/photoWidth,height/photoHeight);
+    }else{
+      croppedPhoto.width=width;
+      croppedPhoto.height=height;
+      photoContext.drawImage(image,(width-photoWidth)/2,(height-photoHeight)/2,photoWidth,photoHeight);
     }
     wake();
   });

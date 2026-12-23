@@ -16,7 +16,7 @@ if (portrait) {
   function loadPortrait() {
     if (!nearby || initialized || ambientMotion.matches) return;
     initialized = true;
-    import('./liquid.js?v=2')
+    import('./liquid.js?v=3')
       .then(module => module.startLiquid(portrait, ambientMotion))
       .catch(error => console.error('Portrait liquid effect failed to load.', error));
   }
