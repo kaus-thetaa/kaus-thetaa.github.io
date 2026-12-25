@@ -71,7 +71,7 @@ def head(title, description, path='/', image='og.jpg', *, noindex=False):
 <script src="/js/motion-settings.js?v={ASSET_VERSION}"></script>
 <link rel="stylesheet" href="/css/tokens.css?v={ASSET_VERSION}">
 <link rel="stylesheet" href="/css/style.css?v={ASSET_VERSION}">
-<link rel="stylesheet" href="/css/effects.css?v={ASSET_VERSION}-depth">
+<link rel="stylesheet" href="/css/effects.css?v={ASSET_VERSION}-dotted-title">
 <link rel="stylesheet" href="/css/interactions.css?v={ASSET_VERSION}">
 </head><body><a class="skip-link" href="#main">Skip to content</a>{case_code}'''
 

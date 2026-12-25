@@ -491,12 +491,15 @@ html[data-ambient="still"] .code-loop { animation-play-state: paused !important;
   .constellation-node::before { flex: none; }
 }
 
-/* The canvas remains the visible lettering after the entrance. */
+/* Use dotted lettering until the first canvas frame, and when motion is off. */
 .hero h1 { letter-spacing: -.066em; }
-@media (forced-colors: none) {
-  html[data-motion="off"] .hero h1, html[data-ambient="still"] .hero h1 {
-    mask-image: radial-gradient(circle at center, #000 1.12px, transparent 1.4px);
-    mask-size: 3px 3px;
+.hero h1:not(.has-particles), html[data-motion="off"] .hero h1, html[data-ambient="still"] .hero h1 {
+  mask-image: radial-gradient(circle at center, #000 1.12px, transparent 1.4px);
+  mask-size: 3px 3px;
+}
+@media (forced-colors: active) {
+  .hero h1:not(.has-particles), html[data-motion="off"] .hero h1, html[data-ambient="still"] .hero h1 {
+    mask-image: none;
   }
 }
 @media (max-width: 700px) {
