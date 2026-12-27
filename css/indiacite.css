@@ -1,0 +1,126 @@
+#work .work-research {
+  grid-column: 1 / -1;
+  min-width: 0;
+}
+
+.art-indiacite {
+  display: flex;
+  align-items: center;
+  background: var(--well);
+}
+
+.citation-specimen {
+  display: grid;
+  gap: 12px;
+  width: 100%;
+  padding: clamp(20px, 3.5vw, 52px);
+}
+
+.citation-specimen .section-index { color: var(--variable); }
+
+.citation-specimen strong {
+  font-size: clamp(20px, 2.3vw, 34px);
+  font-weight: 500;
+  line-height: 1.12;
+  letter-spacing: -.045em;
+}
+
+.citation-specimen ul {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 20px;
+  padding: 0;
+  margin: 0;
+  list-style: none;
+  font: 500 clamp(11px, 1vw, 13px)/1.55 var(--mono);
+  color: var(--muted);
+}
+
+#work .work-research .art-indiacite {
+  aspect-ratio: auto;
+  min-height: 172px;
+}
+
+@media (min-width: 801px) {
+  #work .work-gallery:not(.is-filtered) .work-research {
+    display: grid;
+    grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr);
+    grid-template-rows: 1fr auto;
+    column-gap: clamp(20px, 4vw, 64px);
+    align-items: end;
+  }
+
+  #work .work-gallery:not(.is-filtered) .work-research .work-media {
+    grid-row: 1 / -1;
+    align-self: stretch;
+    display: grid;
+  }
+}
+
+.work-research .work-meta { display: block; }
+.work-research .work-meta > p {
+  max-width: 36ch;
+  padding-bottom: 0;
+  text-align: left;
+  font-size: .875rem;
+}
+
+.indiacite-case .case-heading { padding-bottom: 0; }
+
+.indiacite-case .case-heading h1 {
+  max-width: 19ch;
+  font-size: clamp(42px, 7.3vw, 108px);
+  text-wrap: balance;
+}
+
+.indiacite-case .case-heading > p {
+  max-width: 57ch;
+  font-size: clamp(18px, 2vw, 29px);
+  line-height: 1.4;
+}
+
+.indiacite-case .ai-case-flow { margin-top: clamp(42px, 6vw, 86px); }
+.indiacite-case .ai-case-flow li { gap: 5px; }
+.indiacite-case .case-layout article section + section { margin-top: clamp(38px, 5vw, 72px); }
+.indiacite-case .case-layout article p { font-size: clamp(14px, 1.12vw, 16px); }
+
+.citation-iterations {
+  list-style: decimal-leading-zero;
+  padding-inline-start: 1.85rem;
+  margin-block: 0;
+}
+
+.citation-iterations li { padding-inline-start: 8px; }
+.citation-iterations li + li { margin-top: 28px; }
+.citation-iterations li::marker { color: var(--variable); font: 500 12px var(--mono); }
+.citation-iterations h3 { font-size: clamp(18px, 2vw, 23px); margin-bottom: 8px; }
+.citation-iterations code { color: var(--call); font-family: var(--mono); }
+
+.citation-results {
+  width: 100%;
+  max-width: 34rem;
+  margin-bottom: 12px;
+  border-collapse: collapse;
+  font-size: 14px;
+}
+
+.citation-results caption {
+  color: var(--muted);
+  text-align: left;
+  font-size: 12px;
+  padding: 0 0 10px;
+}
+
+.citation-results :is(th, td) {
+  border-bottom: 1px solid var(--line);
+  padding: 9px 8px;
+  text-align: left;
+}
+
+.citation-results tbody th { font-weight: 400; }
+.citation-results :is(td, thead th:last-child) { text-align: right; }
+.citation-results td { font-variant-numeric: tabular-nums; }
+.citation-results tfoot { color: var(--variable); font-weight: 500; }
+.citation-result-note { max-width: 60ch; }
+
+.indiacite-case .case-layout aside .action-link { width: fit-content; }

@@ -40,6 +40,8 @@ def head(title, description, path='/', image='og.jpg', *, noindex=False):
     image_url = f'{SITE_URL}/assets/{image}'
     image_alt = ESC(SOCIAL_IMAGE_ALTS[image])
     robots = '<meta name="robots" content="noindex">' if noindex else ''
+    research_stylesheet = ('<link rel="stylesheet" href="/css/indiacite.css?v=1">\n'
+                           if path in ('/', '/projects/indiacite/') else '')
     return f'''<!doctype html>
 <html lang="en"><head>
 <meta charset="utf-8">
@@ -73,7 +75,7 @@ def head(title, description, path='/', image='og.jpg', *, noindex=False):
 <link rel="stylesheet" href="/css/style.css?v={ASSET_VERSION}">
 <link rel="stylesheet" href="/css/effects.css?v={ASSET_VERSION}-dotted-title">
 <link rel="stylesheet" href="/css/interactions.css?v={ASSET_VERSION}">
-</head><body><a class="skip-link" href="#main">Skip to content</a>{case_code}'''
+{research_stylesheet}</head><body><a class="skip-link" href="#main">Skip to content</a>{case_code}'''
 
 def nav():
     return f'''<header class="site-header shell"><a class="brand" href="/" aria-label="KC — Kaustubh Chaturvedi home">K<span>C</span><span class="brand-dot">.</span></a><span class="header-location">Independent mind.<br>Manipal, India <span id="local-time"></span></span><nav aria-label="Main navigation"><a href="/#work">Work</a><a href="/#about">About</a><a href="/#network">Map</a><a href="/#journey">Journey</a><a href="/#contact">Let’s talk {ARROW}</a></nav></header>'''
@@ -86,6 +88,8 @@ def project_image(slug):
 
 def artwork(p):
     slug=p['slug']
+    if slug=='indiacite':
+        return (ROOT/'templates/indiacite-card.html').read_text().strip()
     if project_image(slug).is_file():
         extras={'digicam':['digicam-code','digicam-display'],'stockbin':['stockbin-sheet']}.get(slug,[])
         return f'<div class="project-art product-screen"><img src="/assets/projects/{slug}.png" alt="{ESC(p["title"])} project screenshot or prototype" loading="lazy"></div>'+('' if not extras else '<div class="project-evidence">'+''.join(f'<img src="/assets/projects/{name}.png" alt="{ESC(name.replace("-"," "))} development evidence" loading="lazy">' for name in extras)+'</div>')
@@ -109,22 +113,24 @@ def project_field(project):
 
 def project_markup():
     output=[]
-    featured=['ai-os','digicam','stockbin']
+    featured=['ai-os','indiacite','digicam','stockbin']
     priority={slug:index for index,slug in enumerate(featured)}
     ordered_projects=sorted(projects,key=lambda p: priority.get(p['slug'],len(featured)))
     for p in ordered_projects:
         slug=p['slug']
         layout='work-lead' if slug==featured[0] else 'work-feature' if slug in priority else 'work-compact'
+        if slug=='indiacite':
+            layout+=' work-research'
         description={
             'ai-os': 'I paired sentence embeddings and ChromaDB with Phi-3 Mini to search and summarize files offline. You review file changes before they happen.',
         }.get(slug, p['subtitle'])
         project_links=[link(p['repoUrl'],'View repository')]
         if p.get('demo'):
             project_links.insert(0,link(p['demo'],'Live demo'))
-        if layout=='work-lead':
+        if slug in ('ai-os','indiacite'):
             project_links.insert(0,link(f'/projects/{slug}/','Read case study','work-case-link'))
         actions=''.join(project_links)
-        status='In progress' if p.get('status')=='building' else 'Ready to explore'
+        status={'building':'In progress','research':'Research pilot'}.get(p.get('status'),'Ready to explore')
         media=f'''<a class="work-media" href="/projects/{p['slug']}/" aria-label="Explore {ESC(p['title'])}">{artwork(p)}<span class="media-open" aria-hidden="true"><span>Case study</span>{ARROW}</span></a>'''
         if slug == 'ai-os':
             media=Template((ROOT/'templates/search-trace.html').read_text()).substitute(media=media)
@@ -277,6 +283,15 @@ body=body.replace('aria-label="Explore ', 'aria-label="Case study: ')
 schema={'@context':'https://schema.org','@type':'Person','name':profile['displayName'],'url':'https://kaus-thetaa.github.io/','email':profile['publicEmail'],'sameAs':[profile['github'],profile['linkedin'],profile['instagram']],'affiliation':{'@type':'CollegeOrUniversity','name':'MIT Manipal'},'description':'Computer Science and Engineering student building AI and software systems.'}
 write('index.html',head('Kaustubh Chaturvedi — ML, software & a curious mind','Kaustubh Chaturvedi, CSE student at MIT Manipal. Explore my work in local AI, embedded hardware and inventory software.').replace('</head>','<script type="application/ld+json">'+json.dumps(schema)+'</script></head>')+body)
 for p in projects:
+    if p['slug']=='indiacite':
+        case=Template((ROOT/'templates/indiacite.html').read_text()).substitute(
+            headline=ESC(p['subtitle']),
+            source=link(p['repoUrl'],'GitHub repository','action-link'),
+            log=link(p['sourceUrl'],'Experiment log','action-link'),
+            results=link(p['resultsUrl'],'Saved results (CSV)','action-link'),
+        )
+        write('projects/indiacite/index.html',head(p['title']+' — Kaustubh Chaturvedi',p['problem'],'/projects/indiacite/')+nav()+case+footer())
+        continue
     if p['slug']=='ai-os':
         case=Template((ROOT/'templates/ai-os.html').read_text()).substitute(
             artwork=artwork(p), source=link(p['repoUrl'],'View source','action-link'),

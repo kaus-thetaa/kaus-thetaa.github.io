@@ -32,6 +32,21 @@
       "repoUrl": "https://github.com/kaus-thetaa/ai-os",
       "sourceUrl": "https://github.com/kaus-thetaa/ai-os/blob/main/README.md",
       "confirmed": true
+    },
+    {
+      "slug": "indiacite",
+      "title": "IndiaCite Bench",
+      "subtitle": "A citation can look real and still be wrong.",
+      "category": ["ML", "Software"],
+      "repo": "indiacite-bench",
+      "status": "research",
+      "problem": "An offline citation audit tool and a seven-case research pilot for Indian case law.",
+      "built": "I built an offline checker that reads supported citation formats, looks up cases in a local index, and checks paragraph numbers and quotes against available judgment text.",
+      "stack": ["Python", "Local case index", "Qwen2.5-1.5B-Instruct"],
+      "repoUrl": "https://github.com/kaus-thetaa/indiacite-bench",
+      "sourceUrl": "https://github.com/kaus-thetaa/indiacite-bench/blob/main/docs/experiment-log.md",
+      "resultsUrl": "https://github.com/kaus-thetaa/indiacite-bench/blob/main/experiments/pilot/results.csv",
+      "confirmed": true
     }
   ]
 }

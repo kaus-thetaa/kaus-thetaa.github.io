@@ -23,13 +23,15 @@ const mlProjects=projects.filter(project=>project.category.includes('ML')).lengt
  // The animated syntax field is decorative and hidden from assistive technology.
  const audit=await new AxeBuilder({page}).exclude('.syntax-field').withTags(['wcag2a','wcag2aa','wcag21aa']).analyze();
  console.log('Accessibility violations:',audit.violations.map(v=>({id:v.id,nodes:v.nodes.map(n=>n.target)})));
- assert.deepEqual(await page.locator('.work-item:visible').evaluateAll(cards=>cards.map(card=>card.dataset.project)),['ai-os','digicam','stockbin']);
- assert.deepEqual((await page.locator('.constellation-node').evaluateAll(nodes=>nodes.map(node=>node.getAttribute('href')))).sort(),['/projects/ai-os/','/projects/digicam/','/projects/stockbin/']);
+ assert.deepEqual(await page.locator('.work-item:visible').evaluateAll(cards=>cards.map(card=>card.dataset.project)),['ai-os','indiacite','digicam','stockbin']);
+ assert.deepEqual((await page.locator('.constellation-node').evaluateAll(nodes=>nodes.map(node=>node.getAttribute('href')))).sort(),['/projects/ai-os/','/projects/digicam/','/projects/indiacite/','/projects/stockbin/']);
  assert.equal(await page.locator('[data-filter="Flight"]').count(),0);
  await page.getByRole('button',{name:'Machine learning'}).click();
  assert.equal(await page.locator('.work-item:visible').count(),mlProjects);
- await page.locator('.work-case-link').click();
+ await page.locator('.work-lead .work-case-link').click();
+ await page.locator('.back-link[href*="work=ML"]').waitFor();
  await page.locator('.back-link').click();
+ await page.locator('#work [data-filter="ML"][aria-pressed="true"]').waitFor();
  assert.equal(await page.locator('#work [data-filter="ML"]').getAttribute('aria-pressed'),'true');
  assert.equal(await page.locator('.work-item:visible').count(),mlProjects);
  await page.locator('#work [data-filter="All"]').click();

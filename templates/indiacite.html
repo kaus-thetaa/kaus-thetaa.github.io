@@ -1,0 +1,67 @@
+<main id="main" class="case-page indiacite-case shell" data-field="ML">
+  <a class="back-link" href="/#work">Back to the work</a>
+  <header class="case-heading">
+    <span>IndiaCite Bench · Research pilot</span>
+    <h1>$headline</h1>
+    <p>I built an offline tool for checking Indian case citations and ran a small experiment to see what a language model gets wrong when it answers from memory.</p>
+  </header>
+
+  <section class="ai-case-flow" aria-labelledby="citation-checks-title">
+    <h2 id="citation-checks-title">Three separate checks</h2>
+    <ol>
+      <li><strong>Citation format</strong><span>Can the tool read the citation as a supported format? Looking right tells you little about which case it names.</span></li>
+      <li><strong>Case lookup</strong><span>Does the citation resolve in the local index, and does the case name match? A lookup miss is not proof that a citation is fake.</span></li>
+      <li><strong>Pinpoint or quote</strong><span>When I have the judgment text, can I find the cited paragraph or the quoted words?</span></li>
+    </ol>
+  </section>
+
+  <div class="case-layout">
+    <article aria-labelledby="indiacite-iterations">
+      <section>
+        <h2 id="indiacite-iterations">What changed along the way</h2>
+        <ol class="citation-iterations">
+          <li>
+            <h3>Wrong answers came in the right format</h3>
+            <p>In an early run, the model dated <em>Maneka Gandhi v. Union of India</em> to 2014 and gave <code>[2014] 3 SCC 569</code> as its citation. The year and citation agreed with each other, but both disagreed with the references for the case. The first parser also missed forms like square-bracket SCC and dotted SCR. I added those forms and kept format checks separate from case lookup.</p>
+          </li>
+          <li>
+            <h3>“I don’t know” cost correct answers too</h3>
+            <p>I added a prompt that let the model say it didn’t know. It gave seven abstentions and two refusals across nine questions, dropping all five fields it had answered correctly without the hint. I started recording uncertainty and refusal separately so the score would show what the model actually did.</p>
+          </li>
+          <li>
+            <h3>Reading the judgments changed the checker</h3>
+            <p>One decision can have several valid citations, and the year a case is reported can differ from the decision year. I kept alternate citations together in the local index and added support for the formats I saw in real case headers.</p>
+            <p>Text extracted from a judgment PDF split words across lines and attached footnote markers to them. Both tripped up the first quote matcher. In that test, rejoining a hyphenated word restored the quote match. I also checked that the paragraph parser could pick out numbered paragraphs from an excerpt with footnotes and page numbers.</p>
+          </li>
+        </ol>
+      </section>
+
+      <section aria-labelledby="indiacite-results">
+        <h2 id="indiacite-results">Model results</h2>
+        <p>One model, Qwen2.5-1.5B-Instruct in 4-bit NF4, answered 21 questions from memory. I asked for the court, decision year and reporter citation for each of seven Supreme Court of India cases.</p>
+        <table class="citation-results">
+          <caption>Matches against the saved references</caption>
+          <thead><tr><th scope="col">Question</th><th scope="col">Matches</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">Court</th><td>7 of 7</td></tr>
+            <tr><th scope="row">Decision year</th><td>2 of 7</td></tr>
+            <tr><th scope="row">Reporter citation</th><td>0 of 7</td></tr>
+          </tbody>
+          <tfoot><tr><th scope="row">Total</th><td>9 of 21</td></tr></tfoot>
+        </table>
+        <p class="citation-result-note">These are model results, not checker accuracy. All seven cases shared the same court. Three citation-shaped answers used formats the parser did not recognize.</p>
+      </section>
+
+      <section aria-labelledby="indiacite-limits">
+        <h2 id="indiacite-limits">What still needs review</h2>
+        <p>The pilot covers seven cases from one court. It gives no basis for a nationwide error rate or for relying on the checker in legal work. The local index can be incomplete, and finding a quote still leaves the question of whether the judgment supports the claim.</p>
+      </section>
+    </article>
+    <aside aria-labelledby="indiacite-sources">
+      <h2 id="indiacite-sources">Research materials</h2>
+      $source
+      $log
+      $results
+    </aside>
+  </div>
+</main>
