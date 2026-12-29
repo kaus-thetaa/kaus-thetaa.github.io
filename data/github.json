@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-28T08:20:47.012Z",
+  "updated": "2026-12-29T08:27:26.159Z",
   "publicRepoCount": 10,
   "repos": [
     {
@@ -8,14 +8,30 @@
       "language": "Python",
       "topics": [],
       "stars": 0,
-      "pushed_at": "2026-12-28T06:57:08Z",
+      "pushed_at": "2026-12-29T07:24:29Z",
       "url": "https://github.com/kaus-thetaa/kaus-thetaa",
       "archived": false,
       "latestCommit": {
         "message": "Update Git Koi",
-        "date": "2026-12-28T06:57:07Z",
-        "url": "https://github.com/kaus-thetaa/kaus-thetaa/commit/3bbb01fa816ce2834812f8ac06aa094f2ae56d86",
+        "date": "2026-12-29T07:24:28Z",
+        "url": "https://github.com/kaus-thetaa/kaus-thetaa/commit/33121fcf0d5cc4f89516a2f55738fc92387494ff",
         "repo": "kaus-thetaa"
+      }
+    },
+    {
+      "name": "nightly-tracker",
+      "description": "A phone-first tracker for habits, to-dos, focus time, and weekly planning, with optional Google Sheets sync.",
+      "language": "JavaScript",
+      "topics": [],
+      "stars": 0,
+      "pushed_at": "2026-12-29T06:17:40Z",
+      "url": "https://github.com/kaus-thetaa/nightly-tracker",
+      "archived": false,
+      "latestCommit": {
+        "message": "Polish Today’s read-only Dot checklist and distinguish sync failures",
+        "date": "2026-12-29T06:17:38Z",
+        "url": "https://github.com/kaus-thetaa/nightly-tracker/commit/9a3597bec9493b4bee768b014e4bff1fd3a97041",
+        "repo": "nightly-tracker"
       }
     },
     {
@@ -24,13 +40,13 @@
       "language": "HTML",
       "topics": [],
       "stars": 0,
-      "pushed_at": "2026-12-27T14:35:04Z",
+      "pushed_at": "2026-12-28T08:20:48Z",
       "url": "https://github.com/kaus-thetaa/kaus-thetaa.github.io",
       "archived": false,
       "latestCommit": {
         "message": "Update public GitHub activity",
-        "date": "2026-12-27T14:35:03Z",
-        "url": "https://github.com/kaus-thetaa/kaus-thetaa.github.io/commit/2b7f39b946b0f36d2774c846e58e4d653947b05d",
+        "date": "2026-12-28T08:20:47Z",
+        "url": "https://github.com/kaus-thetaa/kaus-thetaa.github.io/commit/f05946adc5d100182b8ea68fdb33d0f5813a7644",
         "repo": "kaus-thetaa.github.io"
       }
     },
@@ -48,22 +64,6 @@
         "date": "2026-12-27T14:29:07Z",
         "url": "https://github.com/kaus-thetaa/indiacite-bench/commit/e734edc584ddf922d4fe9111ac056f1511a1573f",
         "repo": "indiacite-bench"
-      }
-    },
-    {
-      "name": "nightly-tracker",
-      "description": "A phone-first tracker for habits, to-dos, focus time, and weekly planning, with optional Google Sheets sync.",
-      "language": "JavaScript",
-      "topics": [],
-      "stars": 0,
-      "pushed_at": "2026-12-27T12:23:52Z",
-      "url": "https://github.com/kaus-thetaa/nightly-tracker",
-      "archived": false,
-      "latestCommit": {
-        "message": "Add weekly creator workflow to Nightly Tracker",
-        "date": "2026-12-27T12:23:50Z",
-        "url": "https://github.com/kaus-thetaa/nightly-tracker/commit/343a9cdeac705b1265edb5d6912f2cb06ab0c403",
-        "repo": "nightly-tracker"
       }
     },
     {
@@ -87,7 +87,7 @@
       "description": "One-button ESP32-CAM camera prototype with an OLED menu and JPEG capture to microSD.",
       "language": "C++",
       "topics": [],
-      "stars": 1,
+      "stars": 2,
       "pushed_at": "2026-12-15T03:51:34Z",
       "url": "https://github.com/kaus-thetaa/digicam",
       "archived": false,
@@ -164,9 +164,9 @@
     }
   ],
   "latestCommit": {
-    "message": "Complete reproducible IndiaCite research pilot",
-    "date": "2026-12-27T14:29:07Z",
-    "url": "https://github.com/kaus-thetaa/indiacite-bench/commit/e734edc584ddf922d4fe9111ac056f1511a1573f",
-    "repo": "indiacite-bench"
+    "message": "Polish Today’s read-only Dot checklist and distinguish sync failures",
+    "date": "2026-12-29T06:17:38Z",
+    "url": "https://github.com/kaus-thetaa/nightly-tracker/commit/9a3597bec9493b4bee768b014e4bff1fd3a97041",
+    "repo": "nightly-tracker"
   }
 }
