@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-29T08:27:26.159Z",
+  "updated": "2026-12-30T08:01:38.798Z",
   "publicRepoCount": 10,
   "repos": [
     {
@@ -8,14 +8,30 @@
       "language": "Python",
       "topics": [],
       "stars": 0,
-      "pushed_at": "2026-12-29T07:24:29Z",
+      "pushed_at": "2026-12-30T06:50:24Z",
       "url": "https://github.com/kaus-thetaa/kaus-thetaa",
       "archived": false,
       "latestCommit": {
         "message": "Update Git Koi",
-        "date": "2026-12-29T07:24:28Z",
-        "url": "https://github.com/kaus-thetaa/kaus-thetaa/commit/33121fcf0d5cc4f89516a2f55738fc92387494ff",
+        "date": "2026-12-30T06:50:23Z",
+        "url": "https://github.com/kaus-thetaa/kaus-thetaa/commit/5b60723d2360514b45c44378efc6ff349933913d",
         "repo": "kaus-thetaa"
+      }
+    },
+    {
+      "name": "kaus-thetaa.github.io",
+      "description": "Kaustubh Chaturvedi: ML, software and embedded systems portfolio",
+      "language": "HTML",
+      "topics": [],
+      "stars": 0,
+      "pushed_at": "2026-12-29T08:27:27Z",
+      "url": "https://github.com/kaus-thetaa/kaus-thetaa.github.io",
+      "archived": false,
+      "latestCommit": {
+        "message": "Update public GitHub activity",
+        "date": "2026-12-29T08:27:26Z",
+        "url": "https://github.com/kaus-thetaa/kaus-thetaa.github.io/commit/750fdda0b4ed8687b6646ba97f90fa79d6f3a533",
+        "repo": "kaus-thetaa.github.io"
       }
     },
     {
@@ -32,22 +48,6 @@
         "date": "2026-12-29T06:17:38Z",
         "url": "https://github.com/kaus-thetaa/nightly-tracker/commit/9a3597bec9493b4bee768b014e4bff1fd3a97041",
         "repo": "nightly-tracker"
-      }
-    },
-    {
-      "name": "kaus-thetaa.github.io",
-      "description": "Kaustubh Chaturvedi: ML, software and embedded systems portfolio",
-      "language": "HTML",
-      "topics": [],
-      "stars": 0,
-      "pushed_at": "2026-12-28T08:20:48Z",
-      "url": "https://github.com/kaus-thetaa/kaus-thetaa.github.io",
-      "archived": false,
-      "latestCommit": {
-        "message": "Update public GitHub activity",
-        "date": "2026-12-28T08:20:47Z",
-        "url": "https://github.com/kaus-thetaa/kaus-thetaa.github.io/commit/f05946adc5d100182b8ea68fdb33d0f5813a7644",
-        "repo": "kaus-thetaa.github.io"
       }
     },
     {
